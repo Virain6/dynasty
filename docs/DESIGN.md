@@ -1,0 +1,113 @@
+# UI and interaction design
+
+## Visual direction
+
+Dynatasy should feel like a modern private fantasy league, with a utility-first event experience and a richer analytics experience. Take inspiration from Yahoo Fantasy's dense sortable tables, player cards and navigation patterns, not its logos, branding or exact visual assets.
+
+Proposed design defaults: neutral surfaces, one distinctive accent (orange is an option, not a requirement), team colors with text labels, green/red plus explicit W/L labels, tabular numerals for stats, compact spacing, light/dark themes. Use initials when no avatar exists. Do not invent a final logo or enforce a palette without design approval.
+
+## App shell
+
+- Three persistent bottom destinations: Home | Events | Stats. Preserve tab state and scroll when practical.
+- Respect iOS safe areas, keyboard and touch targets (aim for 44px minimum on primary controls).
+- Use a consistent back action and deep links for events and player cards. Browser back closes an overlay before leaving its page.
+- Member menu can provide sign-out, settings, roster access and owner-only access management. Avoid extra bottom tabs.
+
+## Screen blueprint
+
+### Home
+
+```text
+Dynatasy                           Settings
+Upcoming / active session          + Event
+[ Tue Dec 22 | 8 PM | 11 going       > ]
+[ Sat Dec 26 | 7 PM |  8 going       > ]
+Previous events
+[ Dec 15 | 11 players | 10 games     > ]
+[ Dec  8 | 13 players | 12 games     > ]
+        Home       Events       Stats
+```
+
+Active session, if explicitly started, appears first. Show concise date/time and confirmed count, with game count on past events. All cards navigate to the event details. Example values are illustrative only.
+
+### Event details
+
+```text
+< Back           Tuesday Runs        ...
+Date/time · optional location
+Attendance (11)                      +
+[Virain ×] [Dave ×] [Roach ×] ...
+Manage attendance                  v
+Team builder
+[ Random ] [ Balanced ]
+Target size 4 | Team count Auto
+[Generate teams]
+Team 1 (4) | Team 2 (4) | Team 3 (3)
+[Edit] [Reshuffle] [Share]
+Games (6)                            +
+Game 6 | Team 1 W · Team 3 L | 11–8
+Game 5 | Team 2 L · Team 3 W | —
+[Add game]
+```
+
+Attendance add opens a search sheet with checked states and inline creation. Expand full roster only when desired. Team builder may collapse after defaults are generated. Keep Add game easily reachable while scrolling; avoid competing sticky controls. On stale teams, show a compact warning with regenerate/edit action, never silently overwrite.
+
+### Add game
+
+```text
+< Cancel             Add game
+Side A [Team 1 v]     Side B [Team 3 v]
+Roach          ×     Virain       ×
+Nav Sandhu     ×     Sukh         ×
+Yousuf         ×     Rohan        ×
+Iqbal          ×     [+ Add player]
+[+ Add player]
+Winner     [ Side A ] [ Side B ]
+Score      [   ] – [   ]   optional
+[Save game]
+```
+
+Two editable side cards; offer custom/empty lineup in selectors. Show available players from attendance, including resting teams; add or borrow with a tap. Do not force full rosters. Keep side labels even for custom lineups. Scores use numeric keyboards; infer winner from unequal valid scores or allow direct winner selection. Show inline conflicts. Disable save during submission, return to event only after success, and provide undo/correct action. Preserve draft on recoverable error. Confirm before discarding a modified draft.
+
+### Events calendar
+
+Month navigation and day markers with selection state distinguishable without color. Below the calendar, show selected-day details and a chronological event list (upcoming then past). Add/edit supports multiple bookings on one day; empty date offers create. Event form uses sensible defaults and optional fields, with cancel/duplicate actions separated from save.
+
+### Stats leaderboard
+
+```text
+Stats                     [ All time v ]
+Events 24 | Games 218 | Players 18
+Games by month / league records
+Players                  [Search]
+[Min games v] [More stats v]
+Player      GP   W    L   WIN% v  STRK
+Roach       76   48   28   63.2%  5W
+Virain      92   57   35   62.0%  3W
+... horizontally scroll numeric columns ...
+        Home       Events       Stats
+```
+
+Tap a header to sort, tap again to reverse. Sticky first column and header where practical. Numeric cells right-aligned, consistent precision, explicit sort direction. Missing stats use em dash, never zero. Show date and minimum-game filters, no-data state, and eligible sample sizes. Preserve the filtered/sorted ID list when opening a profile so swipe order stays stable.
+
+### Player card
+
+Full-screen or near-full-screen modal on mobile; centered bounded dialog on desktop. Header: player name/initials/avatar, rank for selected filter (if eligible), close, previous/next and position in list. Vertical scrolling through:
+
+1. Overview: GP, W–L, WIN%, last 10, streak.
+2. Performance: recent form strip and win-rate trend with range labels.
+3. Teammates: sortable GP, W–L, WIN%; strongest observed combinations with sample size; with/without comparison.
+4. Opponents: same metrics when on opposite sides; best/toughest eligible opponents.
+5. Attendance and records: events played, best streak, most wins in an event.
+6. Game history: date, W/L, optional score, actual teammates/opponents; open event or game.
+
+Horizontal swipes switch player, vertical swipes scroll content. Avoid accidental switching while scrolling tables or charts; require a clear horizontal gesture, ignore interactive regions, provide arrow/keyboard alternatives. Reset scroll position to top on player switch (proposed default). Close returns to the same leaderboard position and filter. Name edit is available without leaving profile; keep permanent ID.
+
+## Interaction and quality checklist
+
+- Use clear empty, loading, failed, offline and permission-denied states. Never display fabricated production statistics.
+- Use optimistic UI only where rollback is safe. Never show game saved before the server confirms.
+- Avoid unnecessary confirmation for routine changes; confirm destructive operations or provide undo.
+- Fit narrow phones without page-level horizontal overflow; only dense tables intentionally scroll horizontally.
+- Test keyboard, focus management, screen readers, reduced motion, contrast and dark mode. Every icon-only control has an accessible name.
+- Keep event actions fast on poor gym Wi-Fi. Don't load expensive analytics/model code on the game editor route.

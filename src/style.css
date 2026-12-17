@@ -1,0 +1,90 @@
+@import "tailwindcss";
+:root {
+  color-scheme: light dark;
+  --panel: light-dark(white, #1e2533);
+  --accent: light-dark(#ad3900, #ff995f);
+  background: light-dark(#f3f5f9, #121723);
+  color: light-dark(#121723, #fafafa);
+  font-variant-numeric: tabular-nums;
+}
+header {
+  padding-top: env(safe-area-inset-top);
+  min-height: calc(72px + env(safe-area-inset-top));
+  border-bottom: 1px solid #8893a54d;
+}
+strong {
+  font-size: 1.55rem;
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  font-style: italic;
+}
+h1 {
+  font-size: 1.65rem;
+  line-height: 1.2;
+  font-weight: 800;
+  margin: 24px 0 16px;
+  letter-spacing: -0.035em;
+}
+h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 16px 0 4px;
+}
+section {
+  background: var(--panel);
+  border-radius: 20px;
+  padding: 40px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+section > svg,
+button {
+  color: var(--accent);
+}
+p {
+  opacity: 0.8;
+  max-width: 32ch;
+}
+button,
+.action {
+  cursor: pointer;
+  min-height: 44px;
+  font-weight: 600;
+}
+.action {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #ff914f;
+  color: #121723;
+  border-radius: 12px;
+  margin-top: 24px;
+  padding: 12px 20px;
+}
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  background: var(--panel);
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid #8893a54d;
+}
+nav a {
+  flex: 1;
+  max-width: 14rem;
+  display: grid;
+  justify-items: center;
+  padding: 10px;
+  font-size: 0.8rem;
+  border-top: 3px solid transparent;
+}
+nav a.active {
+  font-weight: 800;
+  color: var(--accent);
+  border-color: currentColor;
+}

@@ -1,0 +1,85 @@
+# Database design
+
+Foundation implements groups, active memberships and a private membership change log only. All basketball tables remain proposals. The log records the database session user, operation and row changes. Use individually attributable operator sessions for live onboarding. Browser roles have read-only access to their own active memberships and matching groups. Codex should implement versioned PostgreSQL migrations and verify constraints/RLS in a test database. Use UUID primary keys unless an existing project convention warrants otherwise. Timestamps are timestamptz; UI uses event timezone (default America/Toronto).
+
+## Relationships
+
+```mermaid
+erDiagram
+  GROUPS ||--o{ MEMBERSHIPS : authorizes
+  GROUPS ||--o{ PLAYERS : contains
+  GROUPS ||--o{ EVENTS : schedules
+  EVENTS ||--o{ EVENT_ATTENDANCE : records
+  PLAYERS ||--o{ EVENT_ATTENDANCE : responds
+  EVENTS ||--o{ SOFT_TEAMS : defaults
+  PLAYERS ||--o{ SOFT_TEAMS : assigned
+  EVENTS ||--o{ GAMES : contains
+  GAMES ||--o{ GAME_PLAYERS : snapshots
+  PLAYERS ||--o{ GAME_PLAYERS : participates
+```
+
+Six basketball tables implement the three primary entities (players, events, games). Groups, membership and audit are supporting infrastructure, not UI entities.
+
+## Core tables
+
+| Table | Fields (logical types) | Constraints / notes |
+| --- | --- | --- |
+| `players` | id, group_id, display_name, aliases (text[] optional), avatar_url optional, roster_type (regular/guest), archived_at, created_at, updated_at, created_by | Nonblank trimmed name, stable ID; name not unique; warn on possible duplicates |
+| `events` | id, group_id, title, starts_at, ends_at nullable, timezone, location nullable, notes nullable, status (scheduled/in_progress/completed/cancelled), target_team_size default 4, soft_team_revision, game_sequence_counter, created_at, updated_at, created_by | End after start; positive target size; multiple events on same day allowed |
+| `event_attendance` | group_id, event_id, player_id, status (yes/no/maybe/pending), updated_at, updated_by | PK(event_id, player_id); missing row = unanswered; only yes joins pool |
+| `soft_teams` | group_id, event_id, team_number positive int, player_id, position optional | PK(event_id, player_id); team_number identifies an event-local default group; position optional for stable display |
+| `games` | id, group_id, event_id, sequence, winner_side (A/B), score_a nullable, score_b nullable, source_team_a/b nullable, source_soft_revision nullable, played_at nullable, submission_id, version, archived_at, created_at, updated_at, created_by, updated_by | Unique(event_id, sequence); unique(group_id, submission_id); source teams are informational snapshots, not mutable FKs to defaults |
+| `game_players` | group_id, game_id, player_id, side (A/B), position optional | PK(game_id, player_id) prevents duplicates across either side; references actual players, not soft teams |
+
+A separate soft-team group table is unnecessary for MVP if teams are represented by numbered assignment rows. Empty teams cannot be represented by this schema; require nonempty saved soft teams, and represent custom/empty sides in a local game draft. If persistent empty teams or custom labels are needed later, introduce a team header table and migrate without changing saved game lineups.
+
+### Supporting tables
+
+- `groups`: id, name, created_at. Initial app has one private group; seed only through authorized setup.
+- `memberships`: group_id, user_id (Auth identity), role (`owner` or `member`), approved/active state, optional linked_player_id, timestamps. Unique(group_id, user_id). Only owner/privileged onboarding can change role or approval. Do not conflate member identity with player identity.
+- `audit_log`: id, group_id, actor_user_id, action, entity_type, entity_id, before/after JSON as needed, created_at. Restrict reads and prevent client tampering; write in mutation transaction or trusted triggers/functions. Audit only necessary data; no secrets.
+
+All group-owned references must be group-consistent (composite FKs with unique group/id keys, or equally strong database constraints). Use restricted FK deletion for historical player/event records; archive instead of cascading deletion through valid games. `created_by` and `updated_by` must be set/validated by trusted database context, not user-supplied arbitrary IDs.
+
+## Database invariants and transactions
+
+1. A saved game has exactly two nonempty sides and a winner in A/B. Enforce cross-row checks in a transaction/RPC or deferred constraint mechanism, not only in UI. Ordinary clients must not bypass atomic game operations through raw table writes that leave invalid records.
+2. Scores: both null, or both nonnegative integers; unequal and winner consistent. MVP disallows ties. Enforce using a check that handles NULL explicitly.
+3. Same player appears at most once in any game. Uneven sizes allowed. Source soft team labels are optional.
+4. `game_players` is the historical source of truth. Changes to event attendance or soft teams cannot cascade into it. Name changes display current name via ID join; historical alias/name snapshots are optional later.
+5. Game save checks event/group membership and participants belong to group. If a nonconfirmed participant is added, the UI offers to confirm them and transaction may upsert RSVP to Yes; never silently omit them from game. Archived players may remain in existing games, but restoring/explicitly selecting them is required for new games (proposed).
+6. Soft-team replacement validates unique players and confirmed pool, updates revision atomically. If attendance changes later, retain existing defaults and mark stale (derived by comparing assignments with confirmed pool or a saved attendance revision). Reconciliation is explicit.
+7. Allocate sequence safely within event (lock/update event counter in transaction). Idempotency key survives retries. A correction increments version; reject stale version. Preserve sequence for archived games.
+8. Audited archive/restore; a cancelled event with existing valid games must not silently erase those results. Event deletion with games is restricted; cancel with confirmation and keep history, or explicitly archive games if erroneous.
+
+## Example of game snapshot
+
+```json
+{
+  "event_id": "example-event",
+  "sequence": 1,
+  "source_team_a": 1,
+  "source_team_b": 3,
+  "winner_side": "B",
+  "score_a": null,
+  "score_b": null,
+  "participants": [
+    {"player_id":"p1","side":"A"}, {"player_id":"p2","side":"A"},
+    {"player_id":"p3","side":"A"}, {"player_id":"p4","side":"A"},
+    {"player_id":"p5","side":"B"}, {"player_id":"p6","side":"B"},
+    {"player_id":"p7","side":"B"}, {"player_id":"p8","side":"B"}
+  ]
+}
+```
+
+Example IDs are schematic, not database seed values. p8 may belong to a resting soft team; the actual game credits p8 a win on B. The next game loads defaults again.
+
+## Read model and indexes
+
+Build a canonical authorized participation relation joining valid games to game_players and events. Fields: player_id, game_id, event_id, game order/time, side, won, score_for/against nullable. Use this for individual and pairwise statistics. Pairwise teammate records join on game_id and same side with distinct player IDs; opponent records join on game_id and opposite side. For league duo aggregation use one canonical ordering of IDs to avoid double count.
+
+Suggested indexes: events(group_id, starts_at); games(event_id, sequence); games(group_id, archived_at); game_players(player_id, game_id); attendance(player_id, event_id); memberships(user_id, group_id). Add others based on measured queries. Use date range filtering based on event start (MVP), deterministic game order by event start, sequence and game ID. Avoid storing wins/losses directly in player rows.
+
+## Security and verification
+
+Enable RLS on exposed tables and secure views/functions. Test anonymous, unapproved, member and owner access; cross-group IDs must not pass. Restrict direct writes to multi-row data where necessary; use authorized RPCs with explicit checks and narrow grants. Test transaction rollback, concurrent sequence allocation, stale edit conflicts, retry idempotency and orphan prevention. Use synthetic fixtures and migrations; confirm backup/restore before production data collection.

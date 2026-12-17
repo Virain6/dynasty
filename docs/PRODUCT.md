@@ -1,0 +1,103 @@
+# Product requirements
+
+## 1. Purpose and users
+
+Dynatasy is a private basketball group companion for weekly Tuesday runs and occasional extra bookings. The group typically plays 4v4 with around 8–16 players, though the app must not enforce this range. The group already coordinates through Messenger; Dynatasy should complement that workflow, not require migrating the chat.
+
+Members are trusted collaborators. Anyone authorized to use the app can create players, events and games, modify attendance, shuffle teams, and correct results. A guest can exist in the roster without an account. The owner retains access-management and destructive maintenance privileges only (proposed safeguard).
+
+## 2. Primary entities
+
+| Entity | Meaning |
+| --- | --- |
+| Player | Permanent identity with editable display name, optional avatar, historical stats |
+| Event | One basketball run/booking, with date/time, attendance, soft teams, games |
+| Game | One actual matchup with two independently saved lineups, winner and optional scores |
+
+Attendance, soft teams, participants and authentication are supporting concepts, not separate main navigation destinations.
+
+## 3. Home
+
+- Stack upcoming events by ascending start time; previous events by descending date.
+- Show event title, date/time, optional location, confirmed attendance count; previous events also show recorded game count.
+- Open the same event detail screen from any entry point.
+- Provide create-event action. If an event is in progress, surface it first with quick access (proposed).
+- Empty state offers create-event action, not a fabricated history.
+
+## 4. Events calendar
+
+- Month calendar is the primary view; navigate previous/next months and return to today.
+- Mark days with events; selecting a day shows all events on that day (multiple bookings allowed).
+- Add/edit event from selected date. Event list below shows upcoming and old events.
+- Required: date/start time (proposed minimum); defaults: title `Basketball Runs`, target size 4, timezone America/Toronto. Optional: location, end time, notes.
+- Event state: scheduled, in progress, completed, cancelled. Do not automatically equate a past date with games actually played.
+- Duplicate event shortcut may copy booking metadata, not attendance, teams or games. Recurring templates are optional later; no need to build recurrence for MVP.
+- Share event link that opens after sign-in. Links grant no implicit membership.
+
+## 5. Event details
+
+### Attendance
+
+Default is a compact list/chips of confirmed players and a count. Add (`+`) opens searchable roster with multi-select or tap-to-add. If no matching player, create a permanent player inline and immediately mark Yes for this event. Removing from the compact list excludes that player from the pool; it must not delete their global profile or past records.
+
+Expanded `Manage attendance` lists all eligible roster players, allowing Yes / No / Maybe; unanswered is a distinct internal state. Proposed semantics: quick removal clears to unanswered; an explicit No is only set from the expanded view. Unselected/No/Maybe/unanswered are all excluded from shuffle. Keep this simple; no separate check-in requirement during MVP. Actual played-in-event counts are derived from saved game participation; confirmed RSVP is a different metric.
+
+### Team builder
+
+- Appears near the top of the event page, immediately after compact attendance or as a visible quick action.
+- Two modes: Random (Fisher–Yates) and Balanced (historical predictions, with disclosed fallback).
+- Default 4 players per team; configurable number and distribution. See ANALYTICS.md for rules and examples.
+- Generated results are **soft teams**: event-specific, editable default groups. Allow add/remove, move/swap and reshuffle, and copy/share formatted results to Messenger.
+- Save current soft teams; if confirmed attendance changes, flag defaults as potentially stale and offer regenerate/reconcile. Never silently reshuffle or remove people from historical games. A late player can be included in a game directly after adding to attendance.
+- A soft team need not be full. Members may create uneven game lineups or borrow a resting player.
+- Changes affect future game drafts only; an already-open draft remains independent unless the member explicitly reloads defaults.
+
+### Games
+
+The game list shows chronological sequence, matchup labels, winning side, optional score, and expandable actual lineups. Add game opens a compact editor:
+
+1. Select two distinct default soft teams; copy their player IDs into local draft sides A/B.
+2. Edit either lineup with add/remove. Search all available event players not on either side; adding a late/guest player updates event attendance or prompts to do so. Support manual/custom lineups even without generated teams (proposed flexibility).
+3. Select winner (A or B). Optionally enter both final scores. If scores are entered, infer the winner or validate against explicit selection; conflicting scores cannot save.
+4. Save one game atomically, including lineups and result. Return to event with confirmation and undo/correction affordance.
+5. Next ordinary Add game begins with soft teams again, not prior changes. Rematch is an optional separate action using prior actual lineups.
+
+A player may appear on either side in different games, but at most once per game. Each side must have at least one player. 3v4, 3v3, 5v5 and other nonempty uneven sizes are valid. Do not force scores or require four players. A game is not required to have a source soft team. Winner is required; ties are not supported initially (documented default). A saved game credits every actual participant on the winning side with one win and every participant on the losing side with one loss. Players not on court receive no result.
+
+Historical correction: authorized members can edit actual lineups, winner and scores; changes immediately affect derived stats. Archive accidental games instead of irreversible deletion; expose restore/undo. Log who changed records and when. A reshuffle never edits completed games.
+
+## 6. Player lifecycle
+
+- Create from attendance search or a roster action in Stats; minimum display name.
+- Permanent ID, editable display name; optional aliases, photo/initials. Do not assume names are unique (warn on likely duplicates).
+- Guests are ordinary profiles; optional guest/regular designation only affects roster convenience, not stats.
+- Inactive/archived player remains visible in history and can be restored; exclude from default add list with a filter to include archived if needed.
+- Profile rename updates displayed identity everywhere without moving or duplicating results. Duplicate merge is an advanced owner operation, not required for initial release.
+
+## 7. Stats
+
+League overview: completed/played event count, games, unique participating players, games per played event; charts and league records. Player leaderboard: dense sortable table with search, date filter, minimum games filter, sticky name column, horizontal scroll. Default sort win percentage descending, with minimum sample default to be decided. Player card: full-screen mobile modal, vertical scroll, horizontal swipe across the current filtered/sorted list, previous/next buttons and close. Show performance trends, recent form, teammates, opponents, records and game history. All metrics derive from actual valid game data. See ANALYTICS.md for exact definitions.
+
+## 8. MVP acceptance scenarios
+
+| Scenario | Expected behavior |
+| --- | --- |
+| 11 confirmed, target 4 | Random soft teams of 4/4/3 (order may vary); each player exactly once |
+| 3-player team borrows Dave | Dave counts only on the actual side played; original default unchanged |
+| Next ordinary game | Loads current saved soft teams, not previous substitution |
+| Player sits out or goes home | Remove from draft lineup; no result for them in that game |
+| Late player or one-time guest | Create/add in flow, use permanent ID, track game as usual |
+| Rename K.P to Karan | Same ID and history, new display name |
+| Extra Saturday booking | Independent event, no effect on Tuesday's data |
+| Scoreless game | Valid with two nonempty distinct lineups and winner |
+| One score missing / score contradicts winner | Block save and explain correction |
+| Player twice in game | Reject in UI and backend |
+| Reshuffle after game | Previously saved lineups unchanged |
+| Two users retry same save | Same submission ID creates at most one game; conflicting edits detected |
+| Archive a game | Excluded from stats, restorable; no orphaned participants |
+| Unauthorized visitor | No private data or write access, even via direct API |
+| No data yet | Meaningful empty states; no fake stats or confident predictions |
+
+## 9. Outside MVP
+
+Recurring schedules, game rematch, awards/recaps, sophisticated balance models, player photo customization and advanced duplicate merge can follow core data collection. Messenger integration is manual share/copy; no automatic poll-reading bot is assumed. No live play-by-play, payments, public matchmaking or per-player box scores.

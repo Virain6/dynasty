@@ -1,0 +1,93 @@
+# Analytics and team generation
+
+## Canonical data and filters
+
+Every non-archived, valid saved game contributes one result per actual participant. Team assignments, RSVPs and resting players do not contribute game results. Filter by event start date in the selected timezone (MVP); order by event start, game sequence and ID. Corrections and archives recalculate affected metrics. Do not count scheduled or cancelled-without-games events as played events. Keep completed/held events distinct from events with recorded games if that distinction is displayed.
+
+Default range: all time. Also support this year/month, last 30 days, custom date range. Use half-open date intervals in event timezone. For zero denominators, show unavailable (—), not 0%. Round for display only, sort full precision. For percentage leaders show counts and a configurable minimum games filter; initial suggested eligibility: 10 games for league win-rate ranking and 5 shared games for pair records, adjustable and explicitly labeled. Allow browsing every player regardless of eligibility.
+
+## Individual metrics
+
+| Metric | Definition |
+| --- | --- |
+| GP | Number of valid games containing player |
+| W / L | Count of games where player's side won / lost |
+| WIN% | W / GP × 100 |
+| EV | Distinct events containing at least one valid game with player |
+| L10 | Wins/losses across up to 10 most recent games within selected range |
+| STRK | Consecutive W or L ending at last game in range; skipped games do not break streak |
+| BWS | Maximum consecutive wins in range |
+| DIFF | Mean score_for − score_against across games with both scores, with scored-game count |
+| Rank | Position among eligible players by selected ranking metric; ties share rank, stable secondary order |
+| RTG | Estimated player strength, only after model validation; not raw win rate |
+| Unique teammates | Distinct other players appearing on same side |
+| Most wins in one event | Maximum per-event wins by player in selected range |
+
+Attendance reliability is a later feature: distinguish Yes RSVP, explicit No, Maybe, unanswered and actually played. No-show status cannot be inferred confidently from missing game records if someone attended but did not play or games weren't recorded.
+
+## League overview
+
+- Played events: distinct events with at least one valid game.
+- Games: count of valid game IDs, not participant rows.
+- Unique players: distinct actual participants.
+- Games per played event: games / played events.
+- Monthly activity: count by local event month; label empty months as zero only when coverage is known.
+- Records: longest streak, most games, eligible best duo, largest scored winning margin. Clearly state thresholds and sample sizes.
+
+## Teammates, opponents and combinations
+
+For focal player A and player B, compute GP, W, L, WIN% over games containing both players on the same side (teammate), or opposite sides (opponent). The focal player's side determines win/loss; teammate W/L is symmetric, opponent W/L complementary. Do not double count ordered pairs in league-level duo rankings. Generate trio/four-player combinations from subsets of actual lineups; label exact lineup vs subset explicitly (MVP duo stats; later exact four-player lineup records and trio subsets).
+
+Observed chemistry difference = win percentage with teammate − win percentage in games without that teammate on the same side. State whether games against teammate are included (default yes, since not on same side). Display both sample sizes and rates; this is descriptive, not causal. Other teammates, opponents, selection effects and small samples can distort it. For 'most wins with' sort by wins; for 'best win rate with' sort by rate with minimum sample. Do not confuse these categories.
+
+## Unbiased random teams (MVP)
+
+Input: unique confirmed player IDs, target size (default 4), optional team count, distribution mode. Validate that the requested grouping is feasible; do not create empty persistent teams. If fewer than two players, no valid opposing game is possible; if fewer than 8 for 4v4, warn, but smaller games are valid. Default team count = ceil(N / target size); for N >= 2 ensure at least two nonempty teams. If manually selecting fewer teams than needed, allow larger groups or explicit bench mode with clear UI; never silently discard players. For MVP, require configurations to assign all players; optional bench mode may follow.
+
+Fisher–Yates descending loop:
+
+```ts
+// rngInclusive(max) returns a uniform integer from 0 through max.
+function fisherYates<T>(input: readonly T[], rngInclusive: (max: number) => number): T[] {
+  const result = [...input];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = rngInclusive(i);
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+```
+
+Production proposal: use `crypto.getRandomValues` with rejection sampling for unbiased bounded integers (avoid modulo bias). Inject deterministic RNG in unit tests. Uniform RNG + Fisher–Yates yields equal probability over permutations; slicing those permutations into fixed team slots yields unbiased player allocations for the chosen sizes. Random mode does not use ratings, history, skill or manual rerolls disguised as randomness. A user may explicitly reshuffle or edit after seeing results; call edited teams manual.
+
+Distribution: default fill-first for auto count (e.g. 11 -> 4/4/3, 13 -> 4/4/4/1), optional even distribution (e.g. 13 -> 4/3/3/3). With fewer than target size + 1, split evenly into two nonempty groups where possible. Explicit team count uses even distribution initially, with warnings about exceeding target size. These are proposed defaults; see DECISIONS.md. No player omitted. Each new game can independently borrow players from resting teams.
+
+Tests: preserves multiset, no mutation, no duplicate/omitted players, deterministic mock RNG, boundary cases, distribution sizes and stale attendance. A repeated-sample uniformity check may supplement mathematical correctness; avoid flaky random tests in CI.
+
+## Balanced teams (after data collection)
+
+Goal: minimize disparity in predicted matchup probabilities, not maximize all teams' win rates (opposing probabilities sum to one). The UI can include the Balanced option from day one, but must show an explicit insufficient-data/random-fallback state until validated.
+
+### Initial model proposal
+
+Train a regularized team-outcome logistic regression from historical actual lineups. Each game is one observation with x_p = +1 for side A, −1 for side B, 0 for absent player; y = 1 if A wins. Estimate player coefficients with shrinkage toward a common prior. Use consistent orientation or swapped examples (avoid leakage across folds). A size-difference term may be needed for uneven games; validate it rather than assuming it. Guest/new players use a neutral prior with high uncertainty. Optional score margins are not required; train on winners first. Elo or TrueSkill is an alternative if simpler to maintain.
+
+P(A beats B) = sigmoid(sum(A ratings) − sum(B ratings) + optional calibrated size term).
+
+Train/evaluate chronologically, with whole events held together in validation, preventing future games leaking into past predictions. Compare Brier score, log loss and calibration with 50/50 baseline and simpler rating baselines. Repeated lineups limit independent signal; use event-level validation. Proposed initial gates (not final guarantees): at least 50 valid games across 5 events and adequate lineup diversity, with sufficient holdout data and meaningful out-of-sample improvement. If gates fail, keep balanced predictions unavailable or label experimental and fall back to Fisher–Yates. Store model version, training cutoff and validation summary before displaying predictions. Do not present estimated skill as objective truth.
+
+### Search procedure
+
+1. Choose target size/count/distribution; include every confirmed player exactly once.
+2. Enumerate distinct feasible partitions for small N, using canonical team order to eliminate symmetric duplicates; cap computational work and use randomized candidates/local swaps for larger groups.
+3. For equal-sized teams, predict each unordered matchup. For short teams, evaluate plausible legal borrowed players from resting groups to complete lineups where possible; average probabilities over a documented random-borrow policy. If not enough players to fill both sides, model actual uneven sizes only if validated; otherwise disclose fallback/uncertainty.
+4. Minimize mean squared distance from 0.5 across pairwise matchup scenarios; optionally include a worst-matchup penalty so one poor matchup is not hidden by average balance.
+5. Tie-break randomly among equally good candidates. Return editable soft teams, predicted matchups and confidence/limitations. If edited, recompute predictions or remove stale values.
+
+For T teams, objective = sum over i<j of (P(i beats j) − 0.5)^2 divided by number of unordered pairs. Optional future variety term penalizes repeated combinations, but should not be silently enabled in random or balanced modes.
+
+Evaluate incomplete teams under the same substitute assumptions used by the UI. Do not directly compare a 3-player roster and a 4-player roster as if it were an even game. Predictions describe potential matchups, not guaranteed outcomes.
+
+## Future engagement and model extensions
+
+Awards (Player of the Night, Dynamic Duo, Iron Man, streaks), Messenger-friendly weekly recap, season filters, trends, model-estimated improvement, lineup diversity and upset wins based on pre-game saved predictions. Add model snapshots/generation history when needed for reproducibility. Avoid a 'carry rating' or causal chemistry claim until modeling and validation support an accurately labeled estimate. No individual scoring/rebounds/assists are collected, so never infer those box-score stats from team scores.

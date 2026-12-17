@@ -1,0 +1,40 @@
+import { validConfig } from "./src/config";
+import { defineConfig, loadEnv } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwind from "@tailwindcss/vite";
+import { VitePWA } from "vite-plugin-pwa";
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "VITE_SUPABASE_");
+  if (
+    env.VITE_SUPABASE_PUBLISHABLE_KEY &&
+    !validConfig(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_PUBLISHABLE_KEY)
+  )
+    throw Error("Expected Supabase origin and public sb_publishable_ key");
+  return {
+    base: process.env.PAGES_BASE || "/",
+    plugins: [
+      react(),
+      tailwind(),
+      VitePWA({
+        injectRegister: "script",
+        manifest: {
+          description: "Private basketball runs and player stats",
+          name: "Dynatasy",
+          short_name: "Dynatasy",
+          display: "standalone",
+          theme_color: "#121723",
+          background_color: "#121723",
+          icons: [192, 512].map((size) => ({
+            src: "ball-" + size + ".png",
+            sizes: size + "x" + size,
+            type: "image/png",
+          })),
+        },
+        workbox: {
+          globPatterns: ["**/*.{js,css,html,png,webmanifest}"],
+          navigateFallback: null,
+        },
+      }),
+    ],
+  };
+});
