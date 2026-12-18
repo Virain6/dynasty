@@ -106,6 +106,70 @@ def concurrent_saves():
     print("concurrent retry, independent writes and conflict passed")
 
 
+def play_checks():
+    unknown, inactive, member, owner = [token("00000000-0000-4000-8000-00000000000" + i) for i in "1234"]
+    other = "10000000-0000-4000-8000-000000000002"
+    def sql(statement):
+        subprocess.run(["psql", "-X", "-h", directory, "postgres", "-v", "ON_ERROR_STOP=1", "-c", statement], check=True)
+    def run(**cmd):
+        return request(member, "rpc/save_run_change", 200, "POST", dict(g=group, request_id=str(uuid.uuid4()), command=cmd))
+    def event(title):
+        return run(op="event", version=0, title=title, starts_at="2030-01-01T10:00Z", status="scheduled", target_team_size=4)
+    e = event("Team race")
+    def play(jwt, cmd, rid=None, status=200, g=group):
+        return request(jwt, "rpc/save_play_change", status, "POST", dict(g=g, request_id=rid or str(uuid.uuid4()), command=dict(event_id=e, **cmd)))
+    def read(jwt):
+        return request(jwt, "rpc/event_play_snapshot", 200, "POST", dict(booking=e))
+    a,b = [run(op="player", version=0, display_name="Race "+i, roster_type="guest", event_id=e) for i in "AB"]
+    teams = dict(op="teams", version=0, teams=[[a],[b]])
+    with ThreadPoolExecutor(2) as pool:
+        def race(fn):
+            return list(pool.map(fn, [member,owner]))
+        assert sorted(race(lambda jwt: play(jwt, teams, status=(200,409)))) == [200,409]
+        rid = str(uuid.uuid4())
+        game = dict(op="game", version=0, a=[a], b=[b], winner_side="A", reviewed=1)
+        one,two = race(lambda _: play(member,game,rid))
+        assert one == two
+        play(member,dict(game,winner_side="B"),rid,409)
+        play(owner,game,rid,409)
+        race(lambda jwt: play(jwt,game))
+        assert [x["sequence"] for x in read(owner)["games"]] == [3,2,1]
+        edit = dict(game,id=one,version=1,winner_side="B")
+        archive = dict(op="archive",id=one,version=1,archived=True)
+        assert sorted(race(lambda jwt: play(jwt, edit if jwt==member else archive,status=(200,409)))) == [200,409]
+        results = race(lambda jwt: play(jwt,dict(teams,version=1),status=(200,409)) if jwt==member else
+                       run(op="rsvp",id=b,event_id=e,status="maybe",version=1))
+        assert read(owner)["revision"] == (2 if results[0]==200 else 1)
+        play(member,dict(teams,version=read(owner)["revision"]),status=409)
+    for table in ("games","soft_teams","game_players","game_lineups"):
+        request(None, table, 401)
+        assert request(owner,table,200)
+        for method in ("POST","PATCH","DELETE"):
+            request(member,table,(403,405),method,{"group_id":group} if method!="DELETE" else None)
+    request(member,"changes",404)
+    play(member,game,status=403,g=other)
+    play(None,game,status=401)
+    request(None,"rpc/event_play_snapshot",401,"POST",dict(booking=e))
+    sql("update memberships set active=false where role='member'")
+    for jwt in (unknown,inactive,member):
+        assert not read(jwt)
+        play(jwt,game,rid,403)
+        for table in ("games","soft_teams","game_players","game_lineups"):
+            assert not request(jwt,table,200)
+    sql("update memberships set active=true where user_id='00000000-0000-4000-8000-000000000003'")
+    assert play(member,game,rid)==one
+    sql(f"insert into memberships(group_id,user_id,role,active) values ('{other}','00000000-0000-4000-8000-000000000001','member',true)")
+    assert not read(unknown)
+    play(unknown,game,status=400,g=other)
+    print("Play concurrency, journal, group isolation, revocation and retries passed")
+    fixture = event("Eleven")
+    for i in range(1,15):
+        p=run(op="player",version=0,display_name=f"Court {i:02}",roster_type="regular",event_id=fixture if i<=11 else None)
+        if i in (12,13):
+            run(op="rsvp",version=0,id=p,event_id=fixture,status="no" if i==12 else "maybe")
+    return fixture
+
+
 env = dict(PATH=os.environ["PATH"], PGRST_DB_URI="postgres://api_client@/postgres?host=" + directory,
            PGRST_DB_ANON_ROLE="anon", PGRST_SERVER_UNIX_SOCKET=endpoint,
            PGRST_JWT_SECRET=secret, PGRST_LOG_LEVEL="error")
@@ -137,6 +201,7 @@ try:
     request(None, "rpc/save_run_change", 401, "POST", dict(
         g=group, request_id=str(uuid.uuid4()), command={"op": "player"}))
     concurrent_saves()
+    os.environ["TEST_EVENT"] = play_checks()
     if sys.argv[-1] == "integration":
         identities = ["00000000-0000-4000-8000-000000000003", "00000000-0000-4000-8000-000000000004"]
         subprocess.run(["npm", "run", "test:e2e"], check=True, env=dict(

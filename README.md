@@ -4,7 +4,7 @@
 
 Dynatasy helps a group of friends organize basketball runs, confirm attendance, generate teams, record results, and discover how they perform with and against each other. It is inspired by the information density and player-card experience of Yahoo Fantasy, without requiring anyone to track individual box-score statistics.
 
-**Status:** Foundation deployed at [Dynatasy](https://virain6.github.io/dynasty/) from [Virain6/dynasty](https://github.com/Virain6/dynasty). Google sign-in, persisted sessions, membership changes and iPhone installation verified by the owner. The hosted database has M1. The Pages frontend still runs Foundation. See the [implementation plan](docs/PLAN.md).
+**Status:** [Milestone 1](docs/M1-RELEASE.md) released and complete at [Dynatasy](https://virain6.github.io/dynasty/), commit [3bf1ec8](https://github.com/Virain6/dynasty/commit/3bf1ec8). The owner confirmed GitHub Actions deployment and physical iPhone PWA verification. [Milestone 2 — Teams and Games](docs/M2-PLAN.md) passed manual testing against the hosted database. See the [verification and release gates](docs/M2-VERIFICATION.md). The hosted database runs M2. Pages remains on M1 pending frontend release approval.
 
 ## Product principles
 
@@ -14,14 +14,14 @@ Dynatasy helps a group of friends organize basketball runs, confirm attendance, 
 - **Accurate:** historical games store their own player lineups. Changing a name, attendance or soft teams does not rewrite past results.
 - **Fun off the court:** sortable rankings, player cards, trends, teammate chemistry, rivalries and eventually balanced-team predictions.
 
-## Core workflow
+## Product workflow (includes planned features)
 
 1. Any member creates an event for a court booking or weekly run.
 2. Members add confirmed players to attendance; create new players inline if needed.
-3. Generate editable **soft teams** using Fisher–Yates or, when supported by enough data, balanced generation.
+3. Generate editable **soft teams** using Fisher–Yates in M2. Predictive balance is deferred to M5.
 4. Add a game and select two soft teams. Copy their lineups into the game draft, then add/remove players freely.
 5. Select the winner, optionally enter both final scores, and save.
-6. The next game starts from the current event's default soft teams, not the previous game's substitutions. An optional rematch shortcut copies the previous game's actual lineups.
+6. The next game starts from the current event's default soft teams, not the previous game's substitutions. A separate rematch shortcut is deferred.
 7. Explore automatically derived league and player stats.
 
 ## Navigation
@@ -54,7 +54,7 @@ GitHub Pages hosts the static frontend, not a writable SQLite database or applic
 
 Use Node 22.17+ and npm. Run `npm ci` and `npm run dev` at http://127.0.0.1:5173/. Missing configuration shows setup guidance. For a credential-free walkthrough of the automated flows use `npm run test:e2e` with Chrome installed. CI uses Playwright Chromium.
 
-The hosted project already has both migrations and an owner. Never bootstrap it again. Use an isolated database for test data. For local UI against an approved environment supply only the two public settings from `.env.example`. Keep database passwords in separate operator tooling.
+The hosted project has the Foundation, M1 and M2 migrations and an owner. Never bootstrap it again. Use an isolated database for test data. For local UI against an approved environment supply only the two public settings from `.env.example`. Keep database passwords in separate operator tooling.
 
 1. For a completely separate local stack, use Docker and Supabase CLI. In ignored root `.env` set `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` and `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET` for a development web client. Register Google's callback as `http://127.0.0.1:54321/auth/v1/callback`. Keep provider secrets out of VITE variables.
 2. Run `supabase start` on a fresh local stack. Copy `.env.example` to `.env.local`, set the CLI's publishable key and restart Vite. Sign in with Google. An account alone grants no access.
@@ -68,9 +68,9 @@ insert into public.memberships(group_id,user_id,role,active)
 select id, '<verified-auth-uuid>'::uuid, 'owner', true from initial;
 ```
 
-Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:db` (PostgreSQL tools on PATH), `npm run build` and `npm run test:e2e`. The database harness starts a disposable socket-only cluster with Auth stubs. To exercise Supabase itself run `psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 54322 -U postgres -d postgres -f test/roles.sql` on a fresh local migrated instance.
+Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:db` (PostgreSQL 15+ tools on PATH, tested with 18), `npm run build` and `npm run test:e2e`. The database harness starts a disposable socket-only cluster with Auth stubs. To exercise Supabase itself run `psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 54322 -U postgres -d postgres -f test/roles.sql` on a fresh local migrated instance.
 
-For direct authenticated HTTP checks run `npm run test:api` with PostgreSQL tools, Python 3 and PostgREST (tested with 16.8) on PATH. This includes the SQL suite and uses only a private temporary socket and generated local JWTs. No hosted login or project key is required. Run `npm run test:integration` for the full SQL, HTTP and Playwright suite with two browser sessions. CI is configured for this path. Standalone `test:e2e` skips the database-backed case. Regenerate the selected read-model row types with `npm run types:db`. Use only synthetic local data.
+For direct authenticated HTTP checks run `npm run test:api` with PostgreSQL tools, Python 3 and PostgREST (tested with 16.8) on PATH. This includes the SQL suite and uses only a private temporary socket and generated local JWTs. No hosted login or project key is required. Run `npm run test:integration` for the full SQL, HTTP and Playwright suite with two browser sessions. CI is configured for this path. Standalone `test:e2e` skips the database-backed cases. Regenerate the selected read-model row types with `npm run types:db`. Use only synthetic local data.
 
 ## Milestone 1 walkthrough
 
@@ -93,7 +93,9 @@ The workflow checks PRs and supports manual dispatch. Publishing requires explic
 | [M1 release review](docs/M1-RELEASE.md) | Dry run, security, compatibility and rollback |
 | [Backup and recovery](docs/BACKUPS.md) | Free-plan coverage, manual export, key custody and local restore drill |
 | [Foundation review](docs/FOUNDATION.md) | Authorization evidence, operational risks and outstanding checks |
-| [Implementation plan](docs/PLAN.md) | Milestone 1 implementation and review status |
+| [Implementation plan](docs/PLAN.md) | Milestones and M1 implementation |
+| [UI feedback](docs/UI-FEEDBACK.md) | Observations for the M4 redesign |
+| [Teams and Games](docs/M2-PLAN.md) | Approved M2 workflow, decisions and acceptance tests |
 | [Roadmap](docs/ROADMAP.md) | Implementation milestones, tests and definition of done |
 | [Decisions](docs/DECISIONS.md) | Agreed direction, proposed defaults and open decisions |
 

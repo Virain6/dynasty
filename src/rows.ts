@@ -21,6 +21,35 @@ export type BookingRow = {
   version: number;
   created_at: string;
   updated_at: string;
+  soft_team_revision: number;
+  game_sequence_counter: number;
+  teams_saved_at: string | null;
+  teams_saved_by: string | null;
+};
+export type ParticipantRow = {
+  group_id: string;
+  game_id: string;
+  player_id: string;
+  side: string;
+  position: number;
+};
+export type GameRow = {
+  id: string;
+  group_id: string;
+  event_id: string;
+  sequence: number;
+  submission_id: string;
+  winner_side: string;
+  score_a: number | null;
+  score_b: number | null;
+  source_team_a: number | null;
+  source_team_b: number | null;
+  source_soft_revision: number | null;
+  lineup_kind: string;
+  version: number;
+  archived_at: string | null;
+  created_at: string;
+  updated_at: string;
 };
 export type PlayerRow = {
   id: string;
@@ -31,4 +60,11 @@ export type PlayerRow = {
   version: number;
   created_at: string;
   updated_at: string;
+};
+export type TeamRow = {
+  group_id: string;
+  event_id: string;
+  player_id: string;
+  team_number: number;
+  position: number;
 };

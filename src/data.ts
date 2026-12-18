@@ -18,3 +18,24 @@ export async function writeRun(
   if (error) throw error;
   return data as string;
 }
+
+import type { Mutation, Play } from "./play";
+export async function readPlay(booking: string) {
+  const { data, error } = await client!.rpc("event_play_snapshot", { booking });
+  if (error) throw error;
+  return data as Play | null;
+}
+export async function writePlay(
+  g: string,
+  event_id: string,
+  request_id: string,
+  change: Mutation,
+) {
+  const { data, error } = await client!.rpc("save_play_change", {
+    g,
+    request_id,
+    command: { ...change, event_id },
+  });
+  if (error) throw error;
+  return data as string;
+}

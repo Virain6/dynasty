@@ -13,7 +13,7 @@ This document separates user-approved direction from implementation proposals. T
 | D05 | Home, Events, Stats bottom navigation | Reduce redundant screens |
 | D06 | Home stacks upcoming/past events; Events uses calendar + list | Quick access and scheduling |
 | D07 | Compact confirmed attendance, searchable inline add/create, expanded manager | Low friction and control |
-| D08 | Editable event-level soft teams, random Fisher–Yates and balanced option | Flexibility and competitive games |
+| D08 | Editable event-level soft teams, random Fisher–Yates in M2 and balanced option in M5 | Flexibility and competitive games |
 | D09 | Ordinary games start from original/current event defaults; edit actual participants per game | Temporary substitutes don't persist into next game |
 | D10 | Winner required, scores optional | Minimal result entry, accurate wins |
 | D11 | Guests are real player records, names editable with stable history | Track everyone without mandatory accounts |
@@ -42,14 +42,9 @@ This document separates user-approved direction from implementation proposals. T
 
 - Decide who approves initial members and whether membership links to players.
 - Review actual use of explicit No and Maybe. Quick removal is settled by P15.
-- Confirm handling of 9, 10, 13 and 14 players: fill-first, even distribution or bench rotation preference. Default 4/4/3 for 11 is established use case; configurations should remain adjustable.
-- Confirm whether a reshuffle should immediately replace defaults or require explicit Apply (proposal: preview then apply, so accidental taps don't change shared data).
-- Confirm whether partial in-game substitutes need tracking; initial model treats each listed player as a participant for that game and doesn't track minutes. Do not silently assign minutes or individual contribution stats.
-- Confirm whether games may be saved without an event RSVP update for a guest; proposal: offer a single-step confirm+add action.
 - Confirm visual brand, colors, icon and whether photo uploads are desirable; initials suffice.
 - Confirm league ranking defaults, thresholds and model acceptance gates after observing real data; proposed values are not scientifically established cutoffs.
-- Confirm whether to preserve soft-team generation history now or later; current schema stores current defaults and source revision, actual game snapshots independently.
-- Confirm budget, backup retention and a restore drill before collecting real records.
+- Maintain backup retention and recovery checks. Confirm off-device storage of the latest encrypted archives.
 
 ## Change log
 
@@ -69,5 +64,13 @@ For future changes, add date, decision ID, reason, status (proposed/accepted/sup
 - 2026-12-17 D18 (implemented locally). Isolate operator credentials from Vite. Retain Google and document email-provider changes separately. Hosted configuration remains unchanged. See FOUNDATION.
 - 2026-12-17 D19 (implemented for Foundation). Free plan had no listed restore points or PITR. Use encrypted manual logical exports with a separately held local key and socket-only recovery checks. Off-device custody and retention schedule need operator follow-through. See BACKUPS and scripts/verify-foundation.sql.
 - 2026-12-17 D20 (confirmed). The owner disabled email authentication and verified Google login. Defer hosted second-account checks until inviting the first member. Keep the sole owner active. See FOUNDATION.
-- 2026-12-17 D21 (prepared, pending hosted approval). Retain the Foundation frontend while migrating the database independently. Require an isolated recovery rehearsal and protect the new private M1 journal in backups. See M1-RELEASE and BACKUPS.
+- 2026-12-17 D21 (preparation, executed in D22). Retain the Foundation frontend while migrating the database independently. Require an isolated recovery rehearsal and protect the new private M1 journal in backups. See M1-RELEASE and BACKUPS.
 - 2026-12-18 UTC D22 (executed). Applied only approved migration 20261217222624. Kept the existing Foundation frontend. The privileged write boundary and private audit denial were reviewed and retained. See M1-RELEASE and BACKUPS.
+
+## M1 release and M2 planning
+
+- 2026-12-17 Toronto · D23 (released). The owner confirmed M1 release at 3bf1ec8, including hosted testing, GitHub Actions and physical iPhone PWA verification. See [release record](M1-RELEASE.md). D20 remains open for the first invited member.
+- D24 (scope confirmed). M2 covers random editable defaults and independent actual game lineups with correction and recovery. No predictive generation or placeholder control until M5. The visual redesign stays in M4.
+- 2026-12-18 UTC · P16 (approved and implemented locally). The owner approved the M2 plan and decisions. Fill first, warn without forcing redistribution, review changes and explicitly save defaults. Every game starts from fresh shared data, then owns its actual sides. No rotation or stored win/loss totals.
+- D25 (local implementation). Use one restricted M2 write RPC and a private attendance trigger to coordinate existing clients. Keep the M1 journal, add before/after images and verify team provenance against the original revision. See DATABASE, test/m2.sql and test/api.py.
+- D26 (local implementation). Confirm and add persists an RSVP immediately. This game only persists participation solely when the game saves. Corrections can retain archived participants. See PRODUCT and test/e2e/runs.spec.ts.

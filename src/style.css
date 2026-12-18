@@ -186,3 +186,16 @@ nav a.active {
   color: var(--accent);
   border-color: currentColor;
 }
+summary {
+  cursor: pointer;
+  min-height: var(--target);
+  padding-block: var(--sm);
+  font-weight: 700;
+}
+button[aria-pressed="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.item button {
+  min-width: var(--target);
+}

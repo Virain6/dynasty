@@ -29,7 +29,7 @@ function Identity({
     </span>
   );
 }
-function PlayerForm({
+export function PlayerForm({
   data,
   save,
   player,
@@ -124,7 +124,11 @@ export function Roster(props: Screen) {
   return (
     <>
       <h1>Stats</h1>
-      <p>No games recorded</p>
+      <p>
+        {data.events.some((e) => e.game_count > 0)
+          ? "See event details for recorded games."
+          : "No games recorded"}
+      </p>
       <section>
         <div className="row">
           <h2>Players</h2>

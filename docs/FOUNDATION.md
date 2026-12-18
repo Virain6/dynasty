@@ -37,7 +37,7 @@ Google remains the only app login flow. The project owner changed the provider s
 - [x] Owner confirmed separate off-device custody of the earlier backup and recovery key.
 - [x] Applied only M1. Verified history, original records, owner access, anonymous denial, advisors, Pages navigation and encrypted M1 recovery. See [M1 release record](M1-RELEASE.md).
 - [ ] Store the new encrypted pre- and post-migration archives off-device, apart from the existing recovery key.
-- [ ] Run the new workflow on GitHub and verify physical iPhone sign-in, deep links, reconnect, refresh, installation updates and two-device attendance with authorized test data.
+- [x] GitHub Actions deployed M1 at 3bf1ec8. The owner confirmed physical iPhone PWA verification. Hosted multi-account testing stays deferred.
 
 ## Hosted owner session · 2026-12-17
 
@@ -56,4 +56,4 @@ PATCH and DELETE used a null user-ID filter that cannot match the primary key. P
 
 The user limited this run to the owner session. No second Auth account was created and no temporary membership was granted. An owner cannot demonstrate an actual ordinary-member promotion or loss of access without another identity. Hosted unapproved and inactive REST reads and same-token revocation remain open. The isolated PostgREST results above are supporting evidence only.
 
-The developer page now checks M1 reads and invalid write commands instead of Foundation membership write probes. To use it, run the development server on 127.0.0.1:5173, sign in through Dynatasy, open /test/hosted/ on that origin and select Run checks. For a future second-account run use a separate browser profile. Retain the same verification tab without reload through each authorized membership transition. Expect 200 with no protected rows before approval and after deactivation, and only the matching member and league while active. Keep the owner active. Close the tab after the drill.
+The developer page now checks M1 and M2 reads and invalid write commands instead of Foundation membership write probes. To use it, run the development server on 127.0.0.1:5173, sign in through Dynatasy, open /test/hosted/ on that origin and select Run checks. For a future second-account run use a separate browser profile. Retain the same verification tab without reload through each authorized membership transition. Expect 200 with no protected rows before approval and after deactivation, and only the matching member and league while active. Keep the owner active. Close the tab after the drill.

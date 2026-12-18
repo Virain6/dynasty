@@ -73,8 +73,15 @@ const m1Relations = [
   "public.event_attendance",
   "dynatasy_private.changes",
 ];
-function rowQueries(m1) {
-  return (m1 ? [...relations, ...m1Relations] : relations)
+const m2Relations = [
+  "public.soft_teams",
+  "public.games",
+  "public.game_players",
+];
+function rowQueries(m1, m2 = false) {
+  return (
+    m1 ? [...relations, ...m1Relations, ...(m2 ? m2Relations : [])] : relations
+  )
     .map(
       (t) =>
         `select '${t}',count(*),coalesce(jsonb_agg(to_jsonb(r) order by to_jsonb(r)::text collate "C"),'[]') from ${t} r;`,
@@ -90,8 +97,9 @@ function inspectFoundationRows(env) {
     .map(digest);
 }
 function inspect(env, schema) {
-  const m1 = schema === "m1";
-  const records = rowQueries(m1);
+  const m2 = schema === "m2";
+  const m1 = schema !== "foundation";
+  const records = rowQueries(m1, m2);
   const result = sql(
     env,
     `begin isolation level repeatable read read only;
@@ -110,7 +118,14 @@ function inspect(env, schema) {
    m1
      ? `
  select jsonb_agg(array[proname,prosecdef::text,proconfig::text,prosrc,has_function_privilege('anon',oid,'execute')::text,has_function_privilege('authenticated',oid,'execute')::text] order by proname)
- from pg_proc where pronamespace='public'::regnamespace and proname in ('run_snapshot','save_run_change');
+ from pg_proc where pronamespace='public'::regnamespace and proname in ('run_snapshot','save_run_change'${m2 ? ",'save_play_change','event_play_snapshot'" : ""});
+ ${
+   m2
+     ? `select jsonb_agg(array[relname,reloptions::text,pg_get_viewdef(oid)] order by relname) from pg_class where relnamespace='public'::regnamespace and relkind='v';
+ select pg_get_triggerdef(oid),tgenabled from pg_trigger where tgname='lock_pool';
+ select prosrc,proconfig,prosecdef from pg_proc where oid='dynatasy_private.lock_booking()'::regprocedure;`
+     : ""
+ }
  select jsonb_agg(array[indexname,indexdef] order by indexname) from pg_indexes where schemaname in ('public','dynatasy_private');
  select jsonb_agg(array[table_schema,table_name,column_name,data_type,is_nullable,column_default] order by table_schema,table_name,ordinal_position) from information_schema.columns where table_schema in ('public','dynatasy_private');
  `
@@ -120,9 +135,11 @@ function inspect(env, schema) {
   );
   requireCheck(
     result.startsWith(
-      m1
-        ? "on\n20261217210229,20261217222624\nevent_attendance,events,groups,memberships,players\n"
-        : "on\n20261217210229\ngroups,memberships\n",
+      m2
+        ? "on\n20261217210229,20261217222624,20261218043024\nevent_attendance,events,game_players,games,groups,memberships,players,soft_teams\n"
+        : m1
+          ? "on\n20261217210229,20261217222624\nevent_attendance,events,groups,memberships,players\n"
+          : "on\n20261217210229\ngroups,memberships\n",
     ),
     "Unexpected schema or migration history in read-only transaction",
   );
@@ -164,7 +181,12 @@ function capture(env) {
     env,
     "begin read only; select string_agg(version,',' order by version) from supabase_migrations.schema_migrations;commit;",
   );
-  const schema = versions === "20261217210229" ? "foundation" : "m1";
+  const schema =
+    versions === "20261217210229"
+      ? "foundation"
+      : versions.endsWith(",20261218043024")
+        ? "m2"
+        : "m1";
   const before = inspect(env, schema);
   const omit = sql(
     env,
@@ -229,7 +251,7 @@ function backup() {
 }
 function loadArchive() {
   requireCheck(
-    /^(foundation|m1)-[0-9TZ.-]+\.dynbackup$/.test(name),
+    /^(foundation|m1|m2)-[0-9TZ.-]+\.dynbackup$/.test(name),
     "Pass an archive filename",
   );
   privateFile(keyFile);
@@ -256,7 +278,10 @@ function decrypt(encrypted) {
   const archive = unpacked.subarray(split + 1);
   requireCheck(digest(archive) === sha256, "Archive digest mismatch");
   console.log("Authentication and archive digest passed");
-  requireCheck(["foundation", "m1"].includes(schema), "Unknown archive format");
+  requireCheck(
+    ["foundation", "m1", "m2"].includes(schema),
+    "Unknown archive format",
+  );
   return { schema, before, archive };
 }
 function compareFoundation() {
@@ -281,7 +306,8 @@ function compare() {
     "versions",
     "tables",
     ...relations,
-    ...(schema === "m1" ? m1Relations : []),
+    ...(schema !== "foundation" ? m1Relations : []),
+    ...(schema === "m2" ? m2Relations : []),
   ];
   const differences = current.flatMap((hash, i) =>
     hash === before[i] ? [] : [labels[i] ?? "schema metadata"],
@@ -350,7 +376,7 @@ function verify(encrypted, rehearse = false) {
       archive,
     ).toString();
     const compatible = restoreSQL.replace(
-      /^ALTER TABLE ONLY [a-z_.]+ ALTER COLUMN [a-z0-9_]+ SET \(pg_attver=[0-9]+\);$/gm,
+      /^ALTER TABLE ONLY [a-z_.]+ ALTER COLUMN (?:[a-z0-9_]+|"[a-z0-9_]+") SET \(pg_attver=[0-9]+\);$/gm,
       "",
     );
     run(
@@ -366,19 +392,66 @@ function verify(encrypted, rehearse = false) {
         before.findIndex((v, i) => v !== after[i]),
     );
     console.log(
-      `Schema, constraints, policies, grants, audit trigger and all ${schema === "m1" ? 10 : 6} record sets match`,
+      `Schema, constraints, policies, grants, audit trigger and all ${schema === "m2" ? 13 : schema === "m1" ? 10 : 6} record sets match`,
     );
     sql(env, read("scripts/verify-foundation.sql"));
     console.log(
       "Relationships, active owner, anonymous denial, authenticated visibility, revocation and audit passed",
     );
-    if (schema === "m1") {
+    if (schema !== "foundation") {
       sql(env, read("scripts/verify-m1.sql"));
       console.log(
         "M1 relationships, permissions, snapshot, guest retry and unauthorized denial passed",
       );
     }
-    if (rehearse) {
+    if (schema === "m2") {
+      sql(env, read("scripts/verify-m2.sql"));
+      if (rehearse === "drill") sql(env, read("scripts/check-drill.sql"));
+      console.log("M2 game integrity and permissions verified");
+    }
+    if (rehearse === "rehearse-m2") {
+      requireCheck(schema === "m1", "M2 rehearsal requires M1");
+      sql(
+        env,
+        "begin;" +
+          read("supabase/migrations/20261218043024_teams_games.sql") +
+          "\ncommit;",
+      );
+      const legacy = rowQueries(true)
+        .split("\n")
+        .map((q) =>
+          q.includes("public.events")
+            ? q.replaceAll(
+                "to_jsonb(r)",
+                "(to_jsonb(r)-'soft_team_revision'-'game_sequence_counter'-'teams_saved_at'-'teams_saved_by')",
+              )
+            : q.includes("private.changes")
+              ? q.replaceAll(
+                  "to_jsonb(r)",
+                  "(to_jsonb(r)-'before_state'-'after_state')",
+                )
+              : q,
+        )
+        .join("\n");
+      const rows = sql(
+        env,
+        "begin read only; set local timezone='UTC';" + legacy + "commit;",
+      ).split("\n");
+      requireCheck(
+        rows.length === 10 && rows.every((r, i) => digest(r) === before[3 + i]),
+        "M1 data changed",
+      );
+      sql(
+        env,
+        "insert into supabase_migrations.schema_migrations(version,name) values ('20261218043024','teams_games')",
+      );
+      sql(env, read("scripts/rehearse-m2.sql"));
+      verify(encrypt(capture(env)), "drill");
+      console.log(
+        "M1 preserved, encrypted M2 round trip, correction audit, restore, retry, next sequence and denial passed",
+      );
+    }
+    if (rehearse === "rehearse") {
       requireCheck(schema === "foundation", "Rehearsal requires Foundation");
       const migration = read(
         "supabase/migrations/20261217222624_players_events_attendance.sql",
@@ -411,11 +484,11 @@ try {
   if (mode === "backup") backup();
   else if (mode === "compare") compare();
   else if (mode === "compare-foundation") compareFoundation();
-  else if (mode === "verify" || mode === "rehearse")
-    verify(loadArchive(), mode === "rehearse");
+  else if (["verify", "rehearse", "rehearse-m2"].includes(mode))
+    verify(loadArchive(), mode);
   else
     throw Error(
-      "Use backup or verify/compare/compare-foundation/rehearse <filename>",
+      "Use backup or verify/compare/compare-foundation/rehearse/rehearse-m2 <filename>",
     );
 } catch (err) {
   console.error(err.message);

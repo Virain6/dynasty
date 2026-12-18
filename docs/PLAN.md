@@ -1,6 +1,6 @@
 # Implementation plan and inspection findings
 
-The original checkout contained guidance, seven design documents and empty source, database and test folders. No Git history, package scripts, migrations or hosting configuration existed. Work stops at each roadmap exit for review.
+M1 is released. The [approved M2 plan](M2-PLAN.md) passed manual testing against the hosted M2 database. Frontend publication remains pending. Work stops at each roadmap exit for review.
 
 | Stage | Implementation order | Evidence needed to advance |
 | --- | --- | --- |
@@ -9,18 +9,22 @@ The original checkout contained guidance, seven design documents and empty sourc
 | 2 Game recording | Pure shuffle and distribution → revisioned editable defaults → independent game drafts → transactional snapshots and corrections | Run the 11-player 4/4/3 borrowed-player scenario, retries and concurrent edits. Verify the next game resets and reshuffling preserves history. |
 | 3 Stats | Canonical participation → fixture calculations → dense sticky sortable table → swipeable profiles with keyboard alternatives | Reconcile the roadmap fixture after rename, correction and archive. Check sample counts, missing scores, scroll restoration and narrow phones. |
 | 4 Redesign | Validate real workflows → choose original branding → refine shared tokens and screens | Test touch, keyboard, contrast and small-screen density across core flows. |
-| 5 Balance | Chronological holdouts → compare calibration against baseline → partition search → optional extras | Keep explicit random fallback until validation supports predictions. Include uneven rosters in evaluation. |
+| 5 Balance | Chronological holdouts → compare calibration against baseline → partition search | Keep explicit random fallback until validation supports predictions. Include uneven rosters in evaluation. |
 | 6 Engagement | Assess awards, recaps and optional features using feedback | Protect basic workflows and verify data eligibility. |
 
 ## Later decisions
 
 - The schema allows multiple memberships while the UI assumes one active group. The client fails closed on multiple matches. Keep one group per environment until a selection rule exists.
-- M2 needs an explicit rule for a player added without a Yes RSVP and for stale defaults after attendance changes. Preserve saved history and open drafts. Decide how to handle a repeated submission ID with changed content before implementing retries.
+- At the first invitation, verify hosted same-session revocation and replay denial with a second account.
 - M3 should distinguish browsing from eligibility. Thresholds and balance gates remain proposals. Count played events from valid results even if booking status changes.
 
-## Milestone 1 · approved and implemented locally
+## Milestone 2 · hosted database verified, frontend pending
 
-Goal: two approved members can open the same booking, add a guest in one flow and see an accurate confirmed list after refresh. All five phases are implemented locally. The hosted database is on M1. Pages remains on Foundation.
+See [Teams and Games](M2-PLAN.md) for the schema, workflows, concurrency rules, recovery rehearsal and test matrix. See [local evidence and release gates](M2-VERIFICATION.md). M3 requires separate approval.
+
+## Milestone 1 · released and complete
+
+Goal: two approved members can open the same booking, add a guest in one flow and see an accurate confirmed list after refresh. All five phases shipped in 3bf1ec8.
 
 ### 1. Data boundary and permissions
 
@@ -61,5 +65,5 @@ Goal: two approved members can open the same booking, add a guest in one flow an
 
 - SQL checks cover both migrations, denied roles, cross-group references, invalid fields, archive/restore, optimistic versions, request replay, guest rollback and audit counts. An isolated 2,000-group fixture used the new membership index.
 - PostgREST tests cover real signed local requests, same-token revocation and restoration, concurrent creates, independent RSVP changes and conflicting writes.
-- Two Chrome contexts test shared links, calendar navigation, guest creation with a lost response, offline draft recovery, denied-access clearing, conflict recovery, cross-timezone display, rename, cancellation and archive/restore. Google is simulated. Hosted owner and anonymous API checks passed. M1 frontend device verification remains outstanding.
-- The local build requires the M1 migration. The authorized database migration is complete. Follow [operations and release gates](FOUNDATION.md) before rollout. Stop here until the user approves M2.
+- Two Chrome contexts test shared links, calendar navigation, guest creation with a lost response, offline draft recovery, denied-access clearing, conflict recovery, cross-timezone display, rename, cancellation and archive/restore. Google is simulated. Hosted owner and anonymous API checks passed. The owner verified the deployed PWA on a physical iPhone.
+- [M1 release record](M1-RELEASE.md). Hosted second-account checks remain deferred to the first member invitation.

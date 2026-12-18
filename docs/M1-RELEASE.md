@@ -1,6 +1,6 @@
 # M1 database release review · 2026-12-17
 
-**Hosted M1 migration applied and verified.** The frontend remains on Foundation. Deployment and M2 are outside this approval.
+**Released and complete.** [Commit 3bf1ec8](https://github.com/Virain6/dynasty/commit/3bf1ec8) contains the M1 database and frontend changes. The owner confirmed local functionality against the hosted database, push, successful GitHub Actions deployment and physical iPhone PWA verification. The Foundation smoke test below predates the frontend release.
 
 ## Pre-migration evidence
 
@@ -8,7 +8,7 @@
 - Both the hosted migration table and `supabase migration list --linked` showed only 20261217210229 applied. No conflicting table, explicit index or RPC names were found. One active owner remained. No M1 tables or group index were present after the preview.
 - `supabase db push --linked --dry-run` exited 0 and listed only `20261217222624_players_events_attendance.sql`. Reviewed file SHA-256: `6dbd085f8e5937a78be46b34921a5b7ce1787c677d7d74d4d12fb3fa2fb32e7b`. This checks the pending file list. It cannot prove hosted execution permissions, locking or runtime behavior.
 - The [backup rehearsal](BACKUPS.md) executed the exact migration locally on PostgreSQL 18 from both the original and refreshed Foundation exports. Groups, memberships, membership log, migration history, Auth users and identities matched before and immediately after SQL execution. A synthetic M1 dataset passed a second encrypted restore with all ten row sets matching. Restored role ownership and provider-specific metadata limitations are documented in the runbook.
-- The deployed bundle reads memberships by user ID and has no M1 RPC dependency. The restored application role passed the same group lookup after the migration. The existing site can stay live on Foundation during database verification. Post-migration smoke tests are recorded below.
+- At preflight the Foundation bundle read memberships by user ID and had no M1 RPC dependency. The restored application role passed the same group lookup after the migration. The existing site can stay live on Foundation during database verification. Post-migration smoke tests are recorded below.
 - Local SQL and PostgREST checks and three Playwright tests passed, including role isolation, duplicate requests, concurrent edits, and same-token revocation with synthetic users. Hosted second-account testing is deferred until inviting the first member. Never revoke the sole owner.
 
 ## Expected database delta and review
@@ -27,7 +27,7 @@ The final checksum matched the reviewed file. The last linked dry run showed onl
 - Verified three public tables and private changes journal, four explicit indexes, six constraint-backed indexes, 23 validated constraints, three SELECT policies and RLS on all four tables. Authenticated clients have read-only table access through RLS. Neither client role can read the private journal.
 - The hosted body hashes of both RPCs matched the reviewed SQL. Both have empty search paths and authenticated execution only among browser roles. The postgres-owned write function verifies the authenticated ID and locks active membership for the requested group before any replay or mutation. Edits use group and revision filters. Composite foreign keys prevent cross-group participant links.
 - Anonymous direct requests to all five public tables and both RPCs returned 401 / 42501. A real Google owner session saw only its league and active membership, read each M1 table and the scoped snapshot with 200, reached validation in its group (400 / 22023), and was denied for a random unrelated group (403 / 42501). No successful live mutation was attempted. Players, events, attendance and journal stayed empty. Positive writes, rollback and retry were verified on the isolated M1 restore.
-- Safari opened the existing Pages site with a persisted session and navigated Home, Events and Stats. Its bundle still uses the Foundation membership query. M1 frontend release, fresh device testing and the deferred second-account test remain separate.
+- Safari opened the existing Pages site with a persisted session and navigated Home, Events and Stats. That smoke test used the Foundation membership query. The later M1 deployment and iPhone check are recorded above.
 
 ## Hosted advisor review
 
@@ -36,9 +36,9 @@ The final checksum matched the reviewed file. The last linked dry run showed onl
 - Information for [RLS without policies](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy) on changes. Intentional default denial for clients.
 - Performance information covers [two attendance foreign keys](https://supabase.com/docs/guides/database/database-linter?lint=0001_unindexed_foreign_keys) without exact composite indexes, the [membership log without a primary key](https://supabase.com/docs/guides/database/database-linter?lint=0004_no_primary_key) and [four unused indexes](https://supabase.com/docs/guides/database/database-linter?lint=0005_unused_index). Event-first and player-first indexes already support individual ID lookups. Evaluate group-leading indexes and audit identifiers separately as data grows. No additional DDL was authorized.
 
-## Remaining release and recovery steps
+## Operational follow-up and recovery
 
-1. Copy the latest encrypted files off-device separately from the recovery key. Keep migration, scripts and tests together for a future approved commit.
-2. Keep the Foundation site deployed until a separately approved frontend rollout. Test the M1 UI on physical devices then.
+1. Copy the latest encrypted files off-device separately from the recovery key.
+2. At the first member invitation, verify unapproved, active and revoked access using the same hosted session with consent. Preserve the owner.
 3. If migration execution fails, stop. Inspect the transaction outcome, schema and history before any retry. Do not assume rollback or manually mark it applied. If committed but the new client fails, keep or restore the Foundation frontend and preserve all data. For an exposure, restrict the affected new RPC or grants through an approved emergency correction. Fix forward with a reviewed migration.
 4. If corruption is suspected, pause writes, preserve a fresh encrypted snapshot, restore a known-good archive in isolation and reconcile newer rows and Auth identity links before an explicitly approved recovery. No automatic down migration, table drops, live reset or blind backup overwrite.

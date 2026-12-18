@@ -2,6 +2,8 @@
 
 ## Canonical data and filters
 
+Archive confirmed synthetic games through the audited game workflow before calculating statistics. Exclude archived games from all result, participation and sample-size calculations, including event counts. A missing score or an entry timestamp alone does not identify a test game.
+
 Every non-archived, valid saved game contributes one result per actual participant. Team assignments, RSVPs and resting players do not contribute game results. Filter by event start date in the selected timezone (MVP); order by event start, game sequence and ID. Corrections and archives recalculate affected metrics. Do not count scheduled or cancelled-without-games events as played events. Keep completed/held events distinct from events with recorded games if that distinction is displayed.
 
 Default range: all time. Also support this year/month, last 30 days, custom date range. Use half-open date intervals in event timezone. For zero denominators, show unavailable (—), not 0%. Round for display only, sort full precision. For percentage leaders show counts and a configurable minimum games filter; initial suggested eligibility: 10 games for league win-rate ranking and 5 shared games for pair records, adjustable and explicitly labeled. Allow browsing every player regardless of eligibility.
@@ -58,15 +60,15 @@ function fisherYates<T>(input: readonly T[], rngInclusive: (max: number) => numb
 }
 ```
 
-Production proposal: use `crypto.getRandomValues` with rejection sampling for unbiased bounded integers (avoid modulo bias). Inject deterministic RNG in unit tests. Uniform RNG + Fisher–Yates yields equal probability over permutations; slicing those permutations into fixed team slots yields unbiased player allocations for the chosen sizes. Random mode does not use ratings, history, skill or manual rerolls disguised as randomness. A user may explicitly reshuffle or edit after seeing results; call edited teams manual.
+M2 uses `crypto.getRandomValues` with rejection sampling for unbiased bounded integers (avoid modulo bias). Inject deterministic RNG in unit tests. Uniform RNG + Fisher–Yates yields equal probability over permutations; slicing those permutations into fixed team slots yields unbiased player allocations for the chosen sizes. Random mode does not use ratings, history, skill or manual rerolls disguised as randomness. A user may explicitly reshuffle or edit after seeing results; call edited teams manual.
 
-Distribution: default fill-first for auto count (e.g. 11 -> 4/4/3, 13 -> 4/4/4/1), optional even distribution (e.g. 13 -> 4/3/3/3). With fewer than target size + 1, split evenly into two nonempty groups where possible. Explicit team count uses even distribution initially, with warnings about exceeding target size. These are proposed defaults; see DECISIONS.md. No player omitted. Each new game can independently borrow players from resting teams.
+Distribution: default fill-first for auto count (e.g. 11 -> 4/4/3, 13 -> 4/4/4/1), optional even distribution (e.g. 13 -> 4/3/3/3). With fewer than target size + 1, split evenly into two nonempty groups where possible. Explicit team count uses even distribution initially, with warnings about exceeding target size. M2 flags sides at or below half the target and sides over target. Warnings never force redistribution. No player omitted. Each new game can independently borrow players from resting teams.
 
 Tests: preserves multiset, no mutation, no duplicate/omitted players, deterministic mock RNG, boundary cases, distribution sizes and stale attendance. A repeated-sample uniformity check may supplement mathematical correctness; avoid flaky random tests in CI.
 
 ## Balanced teams (after data collection)
 
-Goal: minimize disparity in predicted matchup probabilities, not maximize all teams' win rates (opposing probabilities sum to one). The UI can include the Balanced option from day one, but must show an explicit insufficient-data/random-fallback state until validated.
+Goal: minimize disparity in predicted matchup probabilities, not maximize all teams' win rates (opposing probabilities sum to one). Introduce this option in M5 only. Disclose insufficient data and any random fallback until validated.
 
 ### Initial model proposal
 

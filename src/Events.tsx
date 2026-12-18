@@ -1,3 +1,4 @@
+import { EventPlay } from "./EventPlay";
 import { useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import {
@@ -111,7 +112,8 @@ export function Schedule({
         {events.map((e) => (
           <Link className="item" key={e.id} to={"/events/" + e.id}>
             <Summary event={e} />
-            <b>{confirmed(data, e.id).length} going</b>
+            <b>{confirmed(data, e.id).length} going</b> · {e.game_count ?? 0}{" "}
+            games
           </Link>
         ))}
       </section>
@@ -346,7 +348,9 @@ function Editor({ event, save }: Pick<Screen, "save"> & { event?: Booking }) {
     </>
   );
 }
-export function EventRoute(props: Screen & { edit?: boolean }) {
+export function EventRoute(
+  props: Screen & { edit?: boolean; refresh: () => Promise<unknown> },
+) {
   const { id } = useParams();
   const event = props.data.events.find((e) => e.id === id);
   const [share, setShare] = useState("");
@@ -400,7 +404,10 @@ export function EventRoute(props: Screen & { edit?: boolean }) {
         </div>
         {share && <p role="status">{share}</p>}
       </section>
-      <AttendancePanel {...props} event={event.id} />
+      <div id="attendance">
+        <AttendancePanel {...props} event={event.id} />
+      </div>
+      <EventPlay key={event.id} {...props} event={event} />
     </div>
   );
 }

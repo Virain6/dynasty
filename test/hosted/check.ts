@@ -61,7 +61,15 @@ async function probe() {
       : own && rows[0].role === "member"
         ? "Own active member and group only"
         : "Unexpected visibility";
-  const tables = ["players", "events", "event_attendance"];
+  const tables = [
+    "players",
+    "events",
+    "event_attendance",
+    "soft_teams",
+    "games",
+    "game_players",
+    "game_lineups",
+  ];
   const reads = await Promise.all(
     tables.map(async (table) => {
       const response = await call("/rest/v1/" + table + "?select=group_id");
@@ -85,8 +93,26 @@ async function probe() {
           ),
       )
     : empty && view === null;
-  async function denied(g: string, code: string) {
-    const response = await call("/rest/v1/rpc/save_run_change", "POST", {
+  const booking = valid && own ? view.events[0]?.id : undefined;
+  const play = await call("/rest/v1/rpc/event_play_snapshot", "POST", {
+    booking: booking ?? crypto.randomUUID(),
+  });
+  const event = await play.json();
+  const scoped = booking
+    ? Array.isArray(event?.teams) &&
+      Array.isArray(event?.games) &&
+      event.games.every(
+        (r: { group_id: string; event_id: string }) =>
+          r.group_id === view.group_id && r.event_id === booking,
+      ) &&
+      [event.players, event.attendance].every(
+        (list) =>
+          Array.isArray(list) &&
+          list.every((r: { group_id: string }) => r.group_id === view.group_id),
+      )
+    : event === null;
+  async function denied(g: string, code: string, rpc = "save_run_change") {
+    const response = await call("/rest/v1/rpc/" + rpc, "POST", {
       g,
       request_id: crypto.randomUUID(),
       command: { op: "verify_only", version: 0 },
@@ -101,6 +127,15 @@ async function probe() {
   return [
     visibility,
     ...reads,
+    "Event snapshot " + play.status + (scoped ? " scoped" : " failed"),
+    ...(own
+      ? [
+          "M2 invalid command " +
+            (await denied(groups[0].id, "22023", "save_play_change")),
+        ]
+      : []),
+    "M2 unrelated group " +
+      (await denied(crypto.randomUUID(), "42501", "save_play_change")),
     "Snapshot " + snapshot.status + (valid ? " scoped" : " failed"),
     ...(own
       ? ["Own group invalid command " + (await denied(groups[0].id, "22023"))]

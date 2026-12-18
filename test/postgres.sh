@@ -1,5 +1,12 @@
 #!/bin/sh
 set -eu
+if [ -x /Library/PostgreSQL/18/bin/initdb ] && [ "$(pg_config --version | cut -d' ' -f2 | cut -d. -f1)" -lt 15 ]; then
+  export PATH="/Library/PostgreSQL/18/bin:$PATH"
+fi
+if [ "$(initdb --version | cut -d' ' -f3 | cut -d. -f1)" -lt 15 ]; then
+  echo "PostgreSQL 15+ required for security_invoker views" >&2
+  exit 1
+fi
 dir=$(mktemp -d /tmp/dynatasy.XXXXXXXX)
 initdb -D "$dir/db" -A trust >/dev/null
 pg_ctl -D "$dir/db" -l "$dir/log" -o "-k $dir -c listen_addresses=''" start
@@ -13,8 +20,10 @@ create function auth.uid() returns uuid language sql as $$ select coalesce(nulli
 grant usage on schema auth to authenticated;
 \i supabase/migrations/20261217210229_foundation.sql
 \i supabase/migrations/20261217222624_players_events_attendance.sql
+\i supabase/migrations/20261218043024_teams_games.sql
 \i test/roles.sql
 \i test/m1.sql
+\i test/m2.sql
 SQL
 if [ "${1:-}" = api ] || [ "${1:-}" = integration ]; then
   psql -X -v ON_ERROR_STOP=1 -h "$dir" postgres <<'SQL'

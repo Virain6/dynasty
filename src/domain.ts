@@ -14,7 +14,10 @@ export const answers = {
   no: "No",
 };
 export type Player = PlayerRow & { roster_type: "guest" | "regular" };
-export type Booking = BookingRow & { status: keyof typeof statuses };
+export type Booking = BookingRow & {
+  game_count: number;
+  status: keyof typeof statuses;
+};
 export type Attendance = AttendanceRow & { status: keyof typeof answers };
 export type Snapshot = {
   group_id: string;

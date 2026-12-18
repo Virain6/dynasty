@@ -16,7 +16,7 @@ Exit: authenticated approved members see an empty app; unauthorized visitors can
 
 ## Milestone 1 — Players, Events and Attendance
 
-Implemented and verified locally. [Review and release gates](PLAN.md). Hosted database migrated to M1. Pages still serves Foundation.
+**Released and complete** at [3bf1ec8](M1-RELEASE.md). Pages continues to run M1. The hosted database has advanced to M2.
 
 - [x] Versioned schema, membership-scoped reads, audited atomic writes and concurrency checks.
 - [x] Create, rename, archive and restore players. Search and create inline at an event.
@@ -26,21 +26,28 @@ Implemented and verified locally. [Review and release gates](PLAN.md). Hosted da
 - [x] [Foundation backup and isolated recovery](BACKUPS.md) verified locally.
 - [x] Hosted [migration preview and local recovery rehearsal](M1-RELEASE.md). Email disabled, Google retained.
 - [x] Owner confirmed earlier backup and recovery key stored separately off-device. Applied only M1, checked hosted API and advisors, verified post-migration backup.
-- [ ] Copy the new encrypted archives off-device. Frontend deployment requires separate authorization. Verify physical devices at rollout.
+- [x] Local testing against the hosted database, push, GitHub Actions deployment and physical iPhone PWA verification confirmed by the owner.
+
+### Operational follow-up outside M1
+
+- [ ] Confirm separate off-device copies of the latest encrypted pre- and post-migration files. Earlier archive and key custody already confirmed.
 - [ ] Deferred until the first member invitation: repeat hosted API authorization and same-token revocation with a separate account.
 
-Event duplication is deferred. M2 requires separate approval.
+Event duplication is deferred. Local M2 implementation was subsequently approved.
 
 ## Milestone 2 — Teams and Games
 
-- [ ] Implement pure Fisher–Yates algorithm and distribution options, default 4, count overrides.
-- [ ] Team builder: save/edit/reshuffle/copy, stale-attendance indication.
-- [ ] Game editor: select two defaults or custom lineups, add/remove any eligible player, choose winner, optional scores.
-- [ ] Atomic save + actual lineup snapshots, idempotency, sequence, history, edit/archive/restore and audit.
-- [ ] Next ordinary game resets to current defaults; previous games unaffected by soft-team edits. Rematch is optional.
-- [ ] Balanced option displays honest not-enough-data state/fallback.
+**Hosted database verified. Manual functionality and final regression tests passed. Frontend release pending.** [Approved plan](M2-PLAN.md) · [Verification and release gates](M2-VERIFICATION.md). The M1 archive and key are secured separately. Confirm off-device storage of the verified M2 archive. Second-account hosted authorization is deferred to the first invitation.
 
-Exit: run the 11-player, 4/4/3 substitution scenario end-to-end; results persist, no duplicates, reload works and two devices can safely contribute. Deploy for a real run only with user authorization.
+- [x] Implement pure Fisher–Yates algorithm and distribution options, default 4, count overrides.
+- [x] Team builder: save/edit/reshuffle/copy, stale-attendance indication.
+- [x] Game editor: select two defaults or custom lineups, add/remove any eligible player, choose winner, optional scores.
+- [x] Atomic save + actual lineup snapshots, idempotency, sequence, history, edit/archive/restore and audit.
+- [x] Next ordinary game resets to current defaults; previous games unaffected by soft-team edits. Rematch is deferred.
+- [x] Extend encrypted backup, restore and isolated rehearsal to cover team assignments, snapshots, counters and audit records.
+- [x] Verify database, unit, HTTP and browser cases, including unauthorized access, concurrent saves and retries. Random generation only until M5.
+
+Local exit passed. Ran the 11-player, 4/4/3 substitution scenario end-to-end; results persist, no duplicates, reload works and two devices can safely contribute. Deploy for a real run only with user authorization.
 
 ## Milestone 3 — Statistics and Analytics
 
@@ -53,6 +60,8 @@ Exit: run the 11-player, 4/4/3 substitution scenario end-to-end; results persist
 Exit: derived outputs match independently calculated fixture data, table usable on small iPhone screens and desktop, no bogus stats when empty.
 
 ## Milestone 4 — Dedicated UI/UX Redesign and Branding
+
+Review [UI feedback](UI-FEEDBACK.md) before redesigning the attendance flow.
 
 - [ ] Review real event, recording and comparison workflows before choosing the visual identity.
 - [ ] Refine tokens, typography, iconography, responsive layout, motion and light/dark themes.

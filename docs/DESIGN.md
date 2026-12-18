@@ -2,7 +2,7 @@
 
 ## Functional UI through M3
 
-Visual identity remains provisional. Optimize for a few taps, readable controls, explicit feedback, flexible workflows and accessibility now. Keep the three tabs and use reusable components. Edit surface, text, accent, typography, spacing, radius, shadow and target size in `src/tokens.css`. Use system fonts, native controls, light/dark themes and visible focus. Avoid decorative animation and custom branding. M1 Stats contains roster management only. M2 and M3 examples below describe future flows.
+Visual identity remains provisional. Optimize for a few taps, readable controls, explicit feedback, flexible workflows and accessibility now. Keep the three tabs and use reusable components. Edit surface, text, accent, typography, spacing, radius, shadow and target size in `src/tokens.css`. Use system fonts, native controls, light/dark themes and visible focus. Avoid decorative animation and custom branding. M1 Stats contains roster management only. M2 uses inline event controls. M3 examples describe future flows.
 
 ## Visual direction for M4
 
@@ -43,7 +43,7 @@ Attendance (11)                      +
 [Virain ×] [Dave ×] [Roach ×] ...
 Manage attendance                  v
 Team builder
-[ Random ] [ Balanced ]
+Random shuffle · All confirmed players
 Target size 4 | Team count Auto
 [Generate teams]
 Team 1 (4) | Team 2 (4) | Team 3 (3)
@@ -71,7 +71,7 @@ Score      [   ] – [   ]   optional
 [Save game]
 ```
 
-Two editable side cards; offer custom/empty lineup in selectors. Show available players from attendance, including resting teams; add or borrow with a tap. Do not force full rosters. Keep side labels even for custom lineups. Scores use numeric keyboards; infer winner from unequal valid scores or allow direct winner selection. Show inline conflicts. Disable save during submission, return to event only after success, and provide undo/correct action. Preserve draft on recoverable error. Confirm before discarding a modified draft.
+Two editable side cards; offer custom/empty lineup in selectors. Show available players from attendance, including resting teams; add or borrow with a tap. Do not force full rosters. Keep side labels even for custom lineups. Scores use numeric keyboards; require explicit winner selection even when both scores are present. Show inline conflicts. Disable save during submission, return to event only after success, and provide undo/correct action. Preserve draft on recoverable error. Confirm before discarding a modified draft.
 
 ### Events calendar
 
@@ -115,3 +115,7 @@ Horizontal swipes switch player, vertical swipes scroll content. Avoid accidenta
 - Fit narrow phones without page-level horizontal overflow; only dense tables intentionally scroll horizontally.
 - Test keyboard, focus management, screen readers, reduced motion, contrast and dark mode. Every icon-only control has an accessible name.
 - Keep event actions fast on poor gym Wi-Fi. Don't load expensive analytics/model code on the game editor route.
+
+## Redesign feedback
+
+Collect observations for the dedicated M4 redesign in [UI feedback](UI-FEEDBACK.md).

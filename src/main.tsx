@@ -63,15 +63,19 @@ function Shell() {
             <Route path="/events" element={<Schedule data={data} calendar />} />
             <Route
               path="/events/new"
-              element={<EventRoute data={data} save={save} edit />}
+              element={
+                <EventRoute refresh={refresh} data={data} save={save} edit />
+              }
             />
             <Route
               path="/events/:id"
-              element={<EventRoute data={data} save={save} />}
+              element={<EventRoute refresh={refresh} data={data} save={save} />}
             />
             <Route
               path="/events/:id/edit"
-              element={<EventRoute data={data} save={save} edit />}
+              element={
+                <EventRoute refresh={refresh} data={data} save={save} edit />
+              }
             />
             <Route path="/stats" element={<Roster data={data} save={save} />} />
             <Route path="*" element={<Navigate replace to="/" />} />

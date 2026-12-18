@@ -1,0 +1,214 @@
+import { useEffect, useRef, useState } from "react";
+import type { Booking } from "./domain";
+import type { Screen } from "./useRuns";
+import { roster, type Play, type Game } from "./play";
+import { usePlay } from "./usePlay";
+import { TeamBuilder } from "./TeamBuilder";
+import { GameEditor } from "./GameEditor";
+export function EventPlay({
+  event,
+  data,
+  save,
+  refresh,
+}: Screen & { event: Booking; refresh: () => Promise<unknown> }) {
+  const { play, submit, busy, error, failed, load, pending, retry } = usePlay(
+    data,
+    event.id,
+    refresh,
+  );
+  const [draft, open] = useState<{
+    base: Play;
+    original?: Game;
+    key: number;
+  }>();
+  const [archived, show] = useState(false);
+  const [saved, mark] = useState("");
+  const [starting, start] = useState(false);
+  const alert = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (error || failed) alert.current?.focus();
+  }, [error, failed]);
+  const heading = useRef<HTMLHeadingElement>(null);
+  function focus() {
+    requestAnimationFrame(() => heading.current?.focus());
+  }
+  async function begin() {
+    start(true);
+    const base = await load();
+    if (base) {
+      open({ base, key: Date.now() });
+      mark("");
+      focus();
+    }
+    start(false);
+  }
+  if (!play)
+    return (
+      <section>
+        {failed ? (
+          <button onClick={refresh}>
+            Unable to load games. Refresh access
+          </button>
+        ) : (
+          "Loading teams and games…"
+        )}
+      </section>
+    );
+  const snapshot = {
+    ...data,
+    players: play.players,
+    attendance: play.attendance,
+  };
+  const members = roster(snapshot, event.id);
+  const active = play.games.filter((g) => !g.archived_at);
+  const history = archived ? play.games.filter((g) => g.archived_at) : active;
+  const result = active.find((g) => g.id === saved);
+  return (
+    <>
+      {(failed || error || busy) && (
+        <section role="alert" ref={alert} tabIndex={-1}>
+          {busy ? "Saving…" : error}
+          {failed && (
+            <button onClick={() => void load()}>Refresh teams and games</button>
+          )}
+          {pending && (
+            <button disabled={busy} onClick={retry}>
+              Retry submission
+            </button>
+          )}
+        </section>
+      )}
+      <fieldset disabled={!!pending || busy || failed || starting}>
+        <TeamBuilder
+          event={event}
+          play={play}
+          roster={members}
+          submit={submit}
+        />
+        <section>
+          <div className="row">
+            <h2 tabIndex={-1} ref={heading}>
+              Games ({active.length})
+            </h2>
+            {!draft &&
+              (event.status === "cancelled" ? (
+                <p>Reopen to record new games.</p>
+              ) : (
+                <button className="action" onClick={begin}>
+                  Add game
+                </button>
+              ))}
+          </div>
+          {draft && (
+            <GameEditor
+              key={draft.key}
+              event={event.id}
+              play={play}
+              base={draft.base}
+              original={draft.original}
+              data={snapshot}
+              save={save}
+              submit={submit}
+              roster={members}
+              reload={() => {
+                if (confirm("Discard this draft and reload teams?"))
+                  void begin();
+              }}
+              close={(id) => {
+                mark(id ?? "");
+                open(undefined);
+                show(false);
+                focus();
+              }}
+            />
+          )}
+          {result && (
+            <p role="status">
+              Game {result.sequence} saved.{" "}
+              <button
+                disabled={!!draft}
+                onClick={() =>
+                  submit(
+                    {
+                      op: "archive",
+                      id: result.id,
+                      version: result.version,
+                      archived: true,
+                    },
+                    () => mark(""),
+                  )
+                }
+              >
+                Undo (archive)
+              </button>
+            </p>
+          )}
+          <button onClick={() => show(!archived)}>
+            {archived ? "Active games" : "Archived games"}
+          </button>
+          {!history.length && (
+            <p>{archived ? "No archived games." : "No games recorded."}</p>
+          )}
+          {history.map((g) => (
+            <article className="item" key={g.id}>
+              <h3>
+                Game {g.sequence} · {g.winner_side} won · {g.score_a ?? "—"} –{" "}
+                {g.score_b ?? "—"}
+              </h3>
+              <p>
+                {g.lineup_kind} · A ({g.a.length}) vs B ({g.b.length})
+              </p>
+              <details>
+                <summary>Actual lineups</summary>
+                {[g.a, g.b].map((line, i) => (
+                  <p key={i}>
+                    {i ? "B" : "A"} · {line.map(members.name).join(", ")}
+                  </p>
+                ))}
+                <p>
+                  {g.source_team_a || g.source_team_b
+                    ? "Started from " +
+                      [g.source_team_a, g.source_team_b]
+                        .map((n) => (n ? "Team " + n : "Custom"))
+                        .join(" vs ")
+                    : "Custom lineups"}
+                </p>
+              </details>
+              {!archived && (
+                <button
+                  disabled={!!draft}
+                  onClick={() => {
+                    open({ base: play, original: g, key: Date.now() });
+                    focus();
+                  }}
+                >
+                  Correct
+                </button>
+              )}
+              <button
+                disabled={!!draft}
+                onClick={() => {
+                  if (archived || confirm("Archive Game " + g.sequence + "?"))
+                    submit(
+                      {
+                        op: "archive",
+                        id: g.id,
+                        version: g.version,
+                        archived: !archived,
+                      },
+                      () => {
+                        mark("");
+                        show(false);
+                      },
+                    );
+                }}
+              >
+                {archived ? "Restore" : "Archive"}
+              </button>
+            </article>
+          ))}
+        </section>
+      </fieldset>
+    </>
+  );
+}

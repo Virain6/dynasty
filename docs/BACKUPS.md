@@ -1,4 +1,4 @@
-# Foundation and M1 backup and restore runbook
+# Dynatasy backup and restore runbook
 
 ## Verified baseline · 2026-12-17
 
@@ -68,3 +68,29 @@ The utility buffers small dumps in memory with a 64 MiB per-command ceiling. Rea
 - Post-migration file `m1-2026-12-18T04-02-19.088Z.dynbackup`, ciphertext SHA-256 `a84a65325f7ed2febcbf3012995bdce5d8b20955c6bea3ab6bd1449286e44a4b`. Verified authentication, archive digest, isolated restore, all ten datasets, schema and access tests, and live comparison.
 - The new files use the existing recovery key. Off-device copying of these two new files remains open. Keep the separately stored key apart from them.
 - For an immediate cross-version check, `node scripts/foundation.mjs compare-foundation <foundation-filename>` compares the five preserved data sets with live values, excluding migration history. Future Auth activity can legitimately change the result.
+
+## M2 local recovery
+
+Run from the repository root with the existing protected key and a verified M1 archive in the operator vault.
+
+```sh
+node scripts/foundation.mjs rehearse-m2 m1-2026-12-18T04-02-19.088Z.dynbackup
+```
+
+This local-only command verifies the original ten datasets, applies the M2 migration in a socket-only restore, and compares all prior fields before adding a local migration marker. It inserts synthetic teams, a borrowed participant, scores, a reshuffle, a correction and an archive via the actual RPC. A second clean cluster restores the encrypted in-memory export. Checks cover all 13 datasets, including soft_teams, games and game_players, plus event counters, the extended private journal, indexes, invoker view, triggers, grants and policies. A rolled-back drill restores Game 1, retries its original submission, allocates Game 3 and checks access denial. The rehearsal retains no new backup.
+
+After separately authorized hosted migration, use the existing backup, verify and compare modes with the resulting m2-prefixed filename. Require the 13-set match and M2 integrity message. Verify separate off-device custody of the current pre- and post-release archives and recovery key. Preserve older versions. Never restore the M1 copy over live M2 data. The existing Auth subset and logical recovery limitations still apply.
+
+## Pre-M2 archive · 2026-12-18 UTC
+
+- File in the protected operator vault     `m1-2026-12-18T04-47-29.446Z.dynbackup`
+- Ciphertext SHA-256     `b32d7aa746fa3d6dbf7859ce103e37072d62ba53c53600fddf89cd51d4f734cd`
+- Fresh hosted export, authentication, isolated M1 restore, two local M2 rehearsals, encrypted M2 round trips and hosted M1 comparison passed. See [release evidence](M2-VERIFICATION.md).
+- Owner confirmed off-device storage of this archive and separate key custody before M2. Use this filename for the next compare or rehearse-m2 instead of the historical example above. If the source changes, refresh and reverify the export before migration.
+
+## Hosted M2 archive
+
+- 2026-12-18 UTC · `m2-2026-12-18T04-55-20.651Z.dynbackup`
+- Ciphertext SHA-256 `43d64e6c406b485953cb5e3d90b50655c6f563a504ccac25b88691fb958b58ba`
+- Verified encrypted authentication and digest, isolated restore of 13 datasets, schema and permissions, live comparison and separate isolated synthetic game exercise. Pending separate off-device copy confirmation.
+- The first stock PostgreSQL 18 restore rejected Supabase pg_attver on quoted "position". The compatibility filter now handles quoted and plain simple column identifiers for that exact metadata statement. The same archive passed after this local-only fix. No dump or hosted schema was rewritten.

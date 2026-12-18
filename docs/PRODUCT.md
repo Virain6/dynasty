@@ -45,10 +45,10 @@ Expanded `Manage attendance` lists all eligible roster players, allowing Yes / N
 ### Team builder
 
 - Appears near the top of the event page, immediately after compact attendance or as a visible quick action.
-- Two modes: Random (Fisher–Yates) and Balanced (historical predictions, with disclosed fallback).
+- M2 offers random Fisher–Yates generation and manual adjustment. Predictive balancing and its validation/fallback UI are deferred to M5.
 - Default 4 players per team; configurable number and distribution. See ANALYTICS.md for rules and examples.
 - Generated results are **soft teams**: event-specific, editable default groups. Allow add/remove, move/swap and reshuffle, and copy/share formatted results to Messenger.
-- Save current soft teams; if confirmed attendance changes, flag defaults as potentially stale and offer regenerate/reconcile. Never silently reshuffle or remove people from historical games. A late player can be included in a game directly after adding to attendance.
+- Save current soft teams; if confirmed attendance changes, flag defaults as potentially stale and offer regenerate/reconcile. Never silently reshuffle or remove people from historical games. For a late arrival choose Confirm and add or This game only. Only the first action writes an RSVP. Both credit an actual participant when the game is saved.
 - A soft team need not be full. Members may create uneven game lineups or borrow a resting player.
 - Changes affect future game drafts only; an already-open draft remains independent unless the member explicitly reloads defaults.
 
@@ -57,10 +57,10 @@ Expanded `Manage attendance` lists all eligible roster players, allowing Yes / N
 The game list shows chronological sequence, matchup labels, winning side, optional score, and expandable actual lineups. Add game opens a compact editor:
 
 1. Select two distinct default soft teams; copy their player IDs into local draft sides A/B.
-2. Edit either lineup with add/remove. Search all available event players not on either side; adding a late/guest player updates event attendance or prompts to do so. Support manual/custom lineups even without generated teams (proposed flexibility).
-3. Select winner (A or B). Optionally enter both final scores. If scores are entered, infer the winner or validate against explicit selection; conflicting scores cannot save.
+2. Edit either lineup with add/remove. List resting confirmed players first, then other confirmed attendees, then other active players. Exclude both lineups. New guests use Create and confirm. Custom lineups work without saved teams.
+3. Select winner (A or B). Optionally enter both final scores. If scores are entered, validate against an explicit winner; conflicting scores cannot save.
 4. Save one game atomically, including lineups and result. Return to event with confirmation and undo/correction affordance.
-5. Next ordinary Add game begins with soft teams again, not prior changes. Rematch is an optional separate action using prior actual lineups.
+5. Next ordinary Add game begins with soft teams again, not prior changes. A separate rematch shortcut using prior actual lineups is deferred beyond M2.
 
 A player may appear on either side in different games, but at most once per game. Each side must have at least one player. 3v4, 3v3, 5v5 and other nonempty uneven sizes are valid. Do not force scores or require four players. A game is not required to have a source soft team. Winner is required; ties are not supported initially (documented default). A saved game credits every actual participant on the winning side with one win and every participant on the losing side with one loss. Players not on court receive no result.
 
