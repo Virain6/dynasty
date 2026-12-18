@@ -12,6 +12,17 @@ export default defineConfig(({ mode }) => {
     throw Error("Expected Supabase origin and public sb_publishable_ key");
   return {
     base: process.env.PAGES_BASE || "/",
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes("/@js-temporal/") || id.includes("/jsbi/"))
+              return "time";
+            if (id.includes("/@supabase/")) return "supabase";
+          },
+        },
+      },
+    },
     plugins: [
       react(),
       tailwind(),

@@ -21,7 +21,7 @@ Attendance, soft teams, participants and authentication are supporting concepts,
 - Stack upcoming events by ascending start time; previous events by descending date.
 - Show event title, date/time, optional location, confirmed attendance count; previous events also show recorded game count.
 - Open the same event detail screen from any entry point.
-- Provide create-event action. If an event is in progress, surface it first with quick access (proposed).
+- Provide create-event action. If an event is in progress, surface it first with quick access.
 - Empty state offers create-event action, not a fabricated history.
 
 ## 4. Events calendar
@@ -29,7 +29,7 @@ Attendance, soft teams, participants and authentication are supporting concepts,
 - Month calendar is the primary view; navigate previous/next months and return to today.
 - Mark days with events; selecting a day shows all events on that day (multiple bookings allowed).
 - Add/edit event from selected date. Event list below shows upcoming and old events.
-- Required: date/start time (proposed minimum); defaults: title `Basketball Runs`, target size 4, timezone America/Toronto. Optional: location, end time, notes.
+- Required: date/start time; defaults: title `Basketball Runs`, target size 4, timezone America/Toronto. Optional: location, end time, notes.
 - Event state: scheduled, in progress, completed, cancelled. Do not automatically equate a past date with games actually played.
 - Duplicate event shortcut may copy booking metadata, not attendance, teams or games. Recurring templates are optional later; no need to build recurrence for MVP.
 - Share event link that opens after sign-in. Links grant no implicit membership.
@@ -40,7 +40,7 @@ Attendance, soft teams, participants and authentication are supporting concepts,
 
 Default is a compact list/chips of confirmed players and a count. Add (`+`) opens searchable roster with multi-select or tap-to-add. If no matching player, create a permanent player inline and immediately mark Yes for this event. Removing from the compact list excludes that player from the pool; it must not delete their global profile or past records.
 
-Expanded `Manage attendance` lists all eligible roster players, allowing Yes / No / Maybe; unanswered is a distinct internal state. Proposed semantics: quick removal clears to unanswered; an explicit No is only set from the expanded view. Unselected/No/Maybe/unanswered are all excluded from shuffle. Keep this simple; no separate check-in requirement during MVP. Actual played-in-event counts are derived from saved game participation; confirmed RSVP is a different metric.
+Expanded `Manage attendance` lists all eligible roster players, allowing Yes / No / Maybe; unanswered is a distinct internal state. Approved semantics: quick removal clears to unanswered; an explicit No is only set from the expanded view. Unselected/No/Maybe/unanswered are all excluded from shuffle. Keep this simple; no separate check-in requirement during MVP. Actual played-in-event counts are derived from saved game participation; confirmed RSVP is a different metric.
 
 ### Team builder
 
@@ -100,4 +100,4 @@ League overview: completed/played event count, games, unique participating playe
 
 ## 9. Outside MVP
 
-Recurring schedules, game rematch, awards/recaps, sophisticated balance models, player photo customization and advanced duplicate merge can follow core data collection. Messenger integration is manual share/copy; no automatic poll-reading bot is assumed. No live play-by-play, payments, public matchmaking or per-player box scores.
+The dedicated visual redesign follows core statistics in M4. Predictive intelligence and validated balanced generation belong to M5. Recurring schedules, game rematch, awards/recaps, sophisticated balance models, player photo customization and advanced duplicate merge can follow core data collection. Messenger integration is manual share/copy; no automatic poll-reading bot is assumed. No live play-by-play, payments, public matchmaking or per-player box scores.

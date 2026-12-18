@@ -4,26 +4,34 @@ Build an end-to-end usable slice before polishing advanced features. Each milest
 
 ## Milestone 0 — Foundation
 
-See [execution plan and remaining checks](PLAN.md).
+Deployed. See [Foundation verification](FOUNDATION.md) for coverage and remaining production checks.
 
 - [x] Inspect local repository; initialize only if empty; set up React/TypeScript/Vite and Git.
 - [x] Install UI, routing and test dependencies; create lint/typecheck/test/build scripts and lockfile.
 - [x] Implement mobile shell and Home/Events/Stats routes with empty states.
-- [ ] Configure Supabase development environment, versioned migrations, private membership and authentication; verify all permission roles.
-- [ ] Configure PWA manifest and app shell; Pages base/routing and test deployment workflow.
+- [x] Configure Supabase development environment, versioned migrations, private membership and authentication; verify all permission roles.
+- [x] Configure PWA manifest and app shell; Pages base/routing and test deployment workflow.
 
 Exit: authenticated approved members see an empty app; unauthorized visitors cannot read/write data; build passes. No live credentials or private fixtures in bundle.
 
-## Milestone 1 — Players, events and attendance
+## Milestone 1 — Players, Events and Attendance
 
-- [ ] Create/rename/archive/restore players; inline search and creation from event.
-- [ ] Home event stack, calendar navigation, create/edit/cancel event and share link.
-- [ ] Compact confirmed attendance and expanded status manager; support concurrent edits.
-- [ ] Duplicate event metadata if straightforward; no recurrence engine needed.
+Implemented and verified locally. [Review and release gates](PLAN.md). Hosted database migrated to M1. Pages still serves Foundation.
 
-Exit: two approved devices can access the same booking and update attendance; guest creation and RSVP persist; date/time display correct in Toronto timezone.
+- [x] Versioned schema, membership-scoped reads, audited atomic writes and concurrency checks.
+- [x] Create, rename, archive and restore players. Search and create inline at an event.
+- [x] Home event stack, calendar navigation, create/edit/cancel event and share link.
+- [x] Compact confirmed attendance and expanded response manager with per-player conflict handling.
+- [x] Two mobile browser contexts share a booking, retry an interrupted guest save and reconcile attendance. Toronto time verified on a different device timezone.
+- [x] [Foundation backup and isolated recovery](BACKUPS.md) verified locally.
+- [x] Hosted [migration preview and local recovery rehearsal](M1-RELEASE.md). Email disabled, Google retained.
+- [x] Owner confirmed earlier backup and recovery key stored separately off-device. Applied only M1, checked hosted API and advisors, verified post-migration backup.
+- [ ] Copy the new encrypted archives off-device. Frontend deployment requires separate authorization. Verify physical devices at rollout.
+- [ ] Deferred until the first member invitation: repeat hosted API authorization and same-token revocation with a separate account.
 
-## Milestone 2 — Soft teams and games (core MVP)
+Event duplication is deferred. M2 requires separate approval.
+
+## Milestone 2 — Teams and Games
 
 - [ ] Implement pure Fisher–Yates algorithm and distribution options, default 4, count overrides.
 - [ ] Team builder: save/edit/reshuffle/copy, stale-attendance indication.
@@ -34,7 +42,7 @@ Exit: two approved devices can access the same booking and update attendance; gu
 
 Exit: run the 11-player, 4/4/3 substitution scenario end-to-end; results persist, no duplicates, reload works and two devices can safely contribute. Deploy for a real run only with user authorization.
 
-## Milestone 3 — Fantasy stats experience
+## Milestone 3 — Statistics and Analytics
 
 - [ ] Canonical participation metrics, league overview and game counts.
 - [ ] Sortable/searchable leaderboard, sticky name column, filters and minimum game eligibility.
@@ -44,14 +52,29 @@ Exit: run the 11-player, 4/4/3 substitution scenario end-to-end; results persist
 
 Exit: derived outputs match independently calculated fixture data, table usable on small iPhone screens and desktop, no bogus stats when empty.
 
-## Milestone 4 — Balanced models and fun extras
+## Milestone 4 — Dedicated UI/UX Redesign and Branding
 
-- [ ] Collect enough data and evaluate chronological holdouts against baseline; publish model limitations.
-- [ ] Balanced partition search, incomplete-team substitution scenarios and honest fallback.
-- [ ] Add best duo/trio/lineup, observed chemistry boost, league records, recaps and awards.
-- [ ] Optional recurring events, rematch and more detailed profile customization based on actual use.
+- [ ] Review real event, recording and comparison workflows before choosing the visual identity.
+- [ ] Refine tokens, typography, iconography, responsive layout, motion and light/dark themes.
+- [ ] Polish fantasy-style tables, player cards, charts and navigation with original branding.
+- [ ] Verify accessibility, small-screen density and court-side speed against the functional baseline.
 
-Exit: balanced mode only claims predictive usefulness when validation supports it. Real user feedback determines further work.
+Exit: a coherent Yahoo Fantasy-inspired experience preserves established flows, accessibility and data semantics.
+
+## Milestone 5 — Predictive Intelligence and Balanced Teams
+
+- [ ] Validate chronological event holdouts, baseline comparisons, calibration and coverage.
+- [ ] Evaluate competitive partitions and incomplete-team substitution scenarios.
+- [ ] Disclose uncertainty and keep random fallback when validation is insufficient.
+
+Exit: predictions are offered only when supported by validated data.
+
+## Milestone 6 — Engagement, Awards and Additional Features
+
+- [ ] Evaluate awards, recaps, observed chemistry, trio/lineup records and optional extras.
+- [ ] Prioritize duplication, recurrence, rematch and profile customization based on real use.
+
+Exit: opt-in additions preserve fast recording, historical accuracy and transparent sample sizes.
 
 ## Test matrix
 

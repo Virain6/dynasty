@@ -6,3 +6,20 @@ test-results/
 playwright-report/
 .DS_Store
 dist-check/
+
+# Local operator material, database exports and recovery keys
+.backups/
+backups/
+*.dump
+*.backup
+*.dynbackup
+*.sql.gz
+*.sql.xz
+*.sql.enc
+*.key
+*.pem
+.pgpass
+*.pgpass
+/public*.sql
+/backup*.sql
+/dump*.sql

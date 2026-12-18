@@ -41,7 +41,7 @@ This document separates user-approved direction from implementation proposals. T
 ## Open decisions before/while implementing
 
 - Decide who approves initial members and whether membership links to players.
-- Confirm quick attendance removal semantics and whether explicit no/maybe are used frequently. All unselected remain excluded from shuffle either way.
+- Review actual use of explicit No and Maybe. Quick removal is settled by P15.
 - Confirm handling of 9, 10, 13 and 14 players: fill-first, even distribution or bench rotation preference. Default 4/4/3 for 11 is established use case; configurations should remain adjustable.
 - Confirm whether a reshuffle should immediately replace defaults or require explicit Apply (proposal: preview then apply, so accidental taps don't change shared data).
 - Confirm whether partial in-game substitutes need tracking; initial model treats each listed player as a participant for that game and doesn't track minutes. Do not silently assign minutes or individual contribution stats.
@@ -49,7 +49,7 @@ This document separates user-approved direction from implementation proposals. T
 - Confirm visual brand, colors, icon and whether photo uploads are desirable; initials suffice.
 - Confirm league ranking defaults, thresholds and model acceptance gates after observing real data; proposed values are not scientifically established cutoffs.
 - Confirm whether to preserve soft-team generation history now or later; current schema stores current defaults and source revision, actual game snapshots independently.
-- Decide production project, deployment URL, budget and backup retention before live setup. No infrastructure has been provisioned by these docs.
+- Confirm budget, backup retention and a restore drill before collecting real records.
 
 ## Change log
 
@@ -60,3 +60,14 @@ For future changes, add date, decision ID, reason, status (proposed/accepted/sup
 - 2026-12-17 D13 (accepted, supersedes sign-in portion of P02). User confirmed individual Google sign-in. Persist sessions and check active membership through RLS. See ARCHITECTURE and test/e2e/shell.spec.ts.
 - 2026-12-17 F01 (implemented, provisional). Use PKCE and hash routes to avoid Pages rewrites. Trusted SQL operators handle owner-approved access changes until an audited owner workflow is needed. See DATABASE and test/roles.sql.
 - 2026-12-17 F02 (implemented, provisional). Tailwind and Lucide cover the empty shell. Defer shadcn components and Recharts until interactive forms and charts require them. Temporary basketball icon and orange accent support install testing. See DESIGN and shell tests.
+- 2026-12-17 D14 (operational, verified). Use the linked hosted Supabase project and GitHub Pages at /dynasty/. The owner completed bootstrap and the first deployment. Keep migrations separate from Pages. See README and FOUNDATION.
+- 2026-12-17 F03 (implemented). Exercise real PostgREST with synthetic signed identities on an isolated socket for destructive permission probes and same-token revocation. Keep hosted checks read-only. See test/api.py and FOUNDATION.
+- 2026-12-17 P15 (accepted, implemented locally). Version player and event edits independently, version each RSVP, retain pending rows after quick removal and audit changes. This prevents stale writes without serializing unrelated attendance edits. See PLAN for acceptance cases.
+- 2026-12-17 D15 (accepted). Keep functional styling provisional and use centralized tokens through M3. Dedicate M4 to UI/UX and identity, M5 to predictive intelligence and M6 to engagement. See ROADMAP and DESIGN.
+- 2026-12-17 D16 (accepted). Unanswered includes missing and pending rows. Quick removal writes pending. Cancellation is explicit, attendance history survives archive, guest creation and confirmation are atomic, and duplication is deferred. Refresh after writes, foreground, reconnect or manual action. See PRODUCT, PLAN and test/e2e/runs.spec.ts.
+- 2026-12-17 D17 (implemented locally). Use one consistent read snapshot and a narrowly granted transactional command RPC with actor-bound request IDs. Group-leading membership index verified on synthetic data. Toronto wall times use Temporal with explicit DST overlap choices. See DATABASE, test/m1.sql and test/unit/runs.test.ts.
+- 2026-12-17 D18 (implemented locally). Isolate operator credentials from Vite. Retain Google and document email-provider changes separately. Hosted configuration remains unchanged. See FOUNDATION.
+- 2026-12-17 D19 (implemented for Foundation). Free plan had no listed restore points or PITR. Use encrypted manual logical exports with a separately held local key and socket-only recovery checks. Off-device custody and retention schedule need operator follow-through. See BACKUPS and scripts/verify-foundation.sql.
+- 2026-12-17 D20 (confirmed). The owner disabled email authentication and verified Google login. Defer hosted second-account checks until inviting the first member. Keep the sole owner active. See FOUNDATION.
+- 2026-12-17 D21 (prepared, pending hosted approval). Retain the Foundation frontend while migrating the database independently. Require an isolated recovery rehearsal and protect the new private M1 journal in backups. See M1-RELEASE and BACKUPS.
+- 2026-12-18 UTC D22 (executed). Applied only approved migration 20261217222624. Kept the existing Foundation frontend. The privileged write boundary and private audit denial were reviewed and retained. See M1-RELEASE and BACKUPS.

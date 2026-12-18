@@ -1,4 +1,4 @@
-name: Foundation checks
+name: Dynatasy checks
 on:
   pull_request:
   workflow_dispatch:
@@ -20,9 +20,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint && npm run typecheck && npm test
-      - run: PATH="$(pg_config --bindir):$PATH" npm run test:db
+      - name: Prepare isolated database tests
+        run: |
+          curl -fsSL https://github.com/PostgREST/postgrest/releases/download/v16.8/postgrest-v16.8-linux-static-x86-64.tar.xz -o "$RUNNER_TEMP/rest.tar.xz"
+          echo "b71a3d14938c9539d04080d14ecfb21bf2ee010feb8f20261abd38eabcaf2fac  $RUNNER_TEMP/rest.tar.xz" | sha256sum --check
+          tar -xJf "$RUNNER_TEMP/rest.tar.xz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          echo "$(pg_config --bindir)" >> "$GITHUB_PATH"
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - run: npm run test:integration
       - run: |
           if [ "${{ inputs.publish }}" = true ]; then
             test -n "$VITE_SUPABASE_URL"

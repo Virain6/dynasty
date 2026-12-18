@@ -4,7 +4,7 @@
 
 Dynatasy helps a group of friends organize basketball runs, confirm attendance, generate teams, record results, and discover how they perform with and against each other. It is inspired by the information density and player-card experience of Yahoo Fantasy, without requiring anyone to track individual box-score statistics.
 
-**Status:** Milestone 0 shell and local access controls implemented. Live provider and device verification pending. See the [implementation plan](docs/PLAN.md).
+**Status:** Foundation deployed at [Dynatasy](https://virain6.github.io/dynasty/) from [Virain6/dynasty](https://github.com/Virain6/dynasty). Google sign-in, persisted sessions, membership changes and iPhone installation verified by the owner. The hosted database has M1. The Pages frontend still runs Foundation. See the [implementation plan](docs/PLAN.md).
 
 ## Product principles
 
@@ -34,7 +34,7 @@ Dynatasy helps a group of friends organize basketball runs, confirm attendance, 
 
 The event detail screen contains attendance, team builder and game history. Player management lives inside attendance search and player profiles, not a fourth navigation tab.
 
-## Planned stack
+## Technology choices
 
 | Layer | Choice |
 | --- | --- |
@@ -54,7 +54,9 @@ GitHub Pages hosts the static frontend, not a writable SQLite database or applic
 
 Use Node 22.17+ and npm. Run `npm ci` and `npm run dev` at http://127.0.0.1:5173/. Missing configuration shows setup guidance. For a credential-free walkthrough of the automated flows use `npm run test:e2e` with Chrome installed. CI uses Playwright Chromium.
 
-1. For local auth, use Docker and Supabase CLI. In ignored root `.env` set `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` and `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET` for a development web client. Register Google's callback as `http://127.0.0.1:54321/auth/v1/callback`. Keep provider secrets out of VITE variables.
+The hosted project already has both migrations and an owner. Never bootstrap it again. Use an isolated database for test data. For local UI against an approved environment supply only the two public settings from `.env.example`. Keep database passwords in separate operator tooling.
+
+1. For a completely separate local stack, use Docker and Supabase CLI. In ignored root `.env` set `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` and `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET` for a development web client. Register Google's callback as `http://127.0.0.1:54321/auth/v1/callback`. Keep provider secrets out of VITE variables.
 2. Run `supabase start` on a fresh local stack. Copy `.env.example` to `.env.local`, set the CLI's publishable key and restart Vite. Sign in with Google. An account alone grants no access.
 3. A trusted operator verifies the Auth UUID and owner approval. In local SQL, run the following once for the first owner, replacing the placeholder. For subsequent approvals insert only a membership using the existing group UUID and role member. Set active to false to revoke.
 
@@ -68,9 +70,15 @@ select id, '<verified-auth-uuid>'::uuid, 'owner', true from initial;
 
 Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:db` (PostgreSQL tools on PATH), `npm run build` and `npm run test:e2e`. The database harness starts a disposable socket-only cluster with Auth stubs. To exercise Supabase itself run `psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 54322 -U postgres -d postgres -f test/roles.sql` on a fresh local migrated instance.
 
+For direct authenticated HTTP checks run `npm run test:api` with PostgreSQL tools, Python 3 and PostgREST (tested with 16.8) on PATH. This includes the SQL suite and uses only a private temporary socket and generated local JWTs. No hosted login or project key is required. Run `npm run test:integration` for the full SQL, HTTP and Playwright suite with two browser sessions. CI is configured for this path. Standalone `test:e2e` skips the database-backed case. Regenerate the selected read-model row types with `npm run types:db`. Use only synthetic local data.
+
+## Milestone 1 walkthrough
+
+Create a run from Home or select a date under Events. Start time is Toronto local time. Open Add players, search the roster, or create and confirm a guest. Tap a confirmed name to clear that response. Manage attendance distinguishes Yes, Maybe, No and unanswered. Use Stats for player edits, archive and restore. Share the event link with an approved member and use Refresh after changes on a second device. Visual styling is provisional until M4.
+
 ## Pages and installation
 
-The workflow checks PRs and supports manual dispatch. Publishing requires explicit authorization, default branch, Pages Actions setup and repository variables matching the two public client settings. It assumes a project path /REPOSITORY/. Allow exactly the full app URL including trailing slash in Supabase Auth. Google redirects to the provider's Auth callback. Apply migrations separately. On iOS open in Safari, choose Share → Add to Home Screen. Close all app windows and reopen to pick up a waiting worker.
+The workflow checks PRs and supports manual dispatch. Publishing requires explicit authorization, default branch, Pages Actions setup and repository variables matching the two public client settings. The project base is `/dynasty/` and the app callback is `https://virain6.github.io/dynasty/`. Allow exactly the full app URL including trailing slash in Supabase Auth. Google redirects to the provider's Auth callback. Apply migrations separately. On iOS open in Safari, choose Share → Add to Home Screen. Close all app windows and reopen to pick up a waiting worker.
 
 ## Documentation
 
@@ -82,6 +90,10 @@ The workflow checks PRs and supports manual dispatch. Publishing requires explic
 | [Architecture](docs/ARCHITECTURE.md) | Frontend/backend structure, security, deployment and data flow |
 | [Database](docs/DATABASE.md) | Proposed relational model, constraints, mutation semantics |
 | [Analytics](docs/ANALYTICS.md) | Metric definitions, model design, balanced team generation |
+| [M1 release review](docs/M1-RELEASE.md) | Dry run, security, compatibility and rollback |
+| [Backup and recovery](docs/BACKUPS.md) | Free-plan coverage, manual export, key custody and local restore drill |
+| [Foundation review](docs/FOUNDATION.md) | Authorization evidence, operational risks and outstanding checks |
+| [Implementation plan](docs/PLAN.md) | Milestone 1 implementation and review status |
 | [Roadmap](docs/ROADMAP.md) | Implementation milestones, tests and definition of done |
 | [Decisions](docs/DECISIONS.md) | Agreed direction, proposed defaults and open decisions |
 

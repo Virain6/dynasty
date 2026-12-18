@@ -9,11 +9,15 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test:e2e": "playwright test",
-    "test:db": "sh test/postgres.sh"
+    "test:db": "sh test/postgres.sh",
+    "test:api": "sh test/postgres.sh api",
+    "types:db": "sh test/postgres.sh types",
+    "test:integration": "sh test/postgres.sh integration"
   },
   "type": "module",
   "private": true,
   "dependencies": {
+    "@js-temporal/polyfill": "^0.5.1",
     "@supabase/supabase-js": "2.120.1",
     "lucide-react": "^1.94.0",
     "react": "^19.3.1",

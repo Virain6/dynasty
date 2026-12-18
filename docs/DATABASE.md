@@ -1,6 +1,6 @@
 # Database design
 
-Foundation implements groups, active memberships and a private membership change log only. All basketball tables remain proposals. The log records the database session user, operation and row changes. Use individually attributable operator sessions for live onboarding. Browser roles have read-only access to their own active memberships and matching groups. Codex should implement versioned PostgreSQL migrations and verify constraints/RLS in a test database. Use UUID primary keys unless an existing project convention warrants otherwise. Timestamps are timestamptz; UI uses event timezone (default America/Toronto).
+Foundation introduced groups, memberships and private audit. Players, events and event_attendance are implemented in the local M1 migration. Teams and game tables remain proposals. The log records the database session user, operation and row changes. Use individually attributable operator sessions for live onboarding. Browser roles have read-only access to their own active memberships and matching groups. Codex should implement versioned PostgreSQL migrations and verify constraints/RLS in a test database. Use UUID primary keys unless an existing project convention warrants otherwise. Timestamps are timestamptz; UI uses event timezone (default America/Toronto).
 
 ## Relationships
 
@@ -83,3 +83,12 @@ Suggested indexes: events(group_id, starts_at); games(event_id, sequence); games
 ## Security and verification
 
 Enable RLS on exposed tables and secure views/functions. Test anonymous, unapproved, member and owner access; cross-group IDs must not pass. Restrict direct writes to multi-row data where necessary; use authorized RPCs with explicit checks and narrow grants. Test transaction rollback, concurrent sequence allocation, stale edit conflicts, retry idempotency and orphan prevention. Use synthetic fixtures and migrations; confirm backup/restore before production data collection.
+
+## M1 migration contract
+
+`20261217222624_players_events_attendance.sql` adds players, events, event_attendance, an index on memberships(group_id) and a private changes journal. The Foundation migration and existing membership rows are unchanged. The generic table sketch above includes future fields. M1 omits aliases, avatars and game/team fields. Events use America/Toronto, stored UTC instants and explicit status. Each mutable record starts at version 1. A missing RSVP has expected version 0. Clearing writes pending to preserve revision history.
+
+- Authenticated clients have SELECT only under RLS. Membership visibility is inherited from Foundation. `run_snapshot()` is a stable invoker read that requires exactly one visible group. Each snapshot includes archived players for historical attendance.
+- `save_run_change(g, request_id, command)` is the only client write path. It uses a fixed empty search path, qualified relations and an active membership lock before elevation-dependent writes. It derives identity from Auth, scopes every edit by group and version, checks composite foreign keys and locks player state during confirmation. Direct browser writes and anonymous RPC execution are denied.
+- The private journal stores actor, command, target, request key and timestamp in the write transaction. A transaction-scoped advisory lock serializes the same key. Exact retries return the original ID. Changed commands, actors or stale versions return HTTP 409. A guest and initial Yes either both persist or both roll back. Cancellation and archive do not delete attendance.
+- A synthetic 2,000-group EXPLAIN chose memberships_by_group. The existing primary key still serves user-first checks. Generate selected read-model types with `npm run types:db` after schema changes.

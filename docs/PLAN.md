@@ -4,20 +4,62 @@ The original checkout contained guidance, seven design documents and empty sourc
 
 | Stage | Implementation order | Evidence needed to advance |
 | --- | --- | --- |
-| 0 Foundation | Initialize Git and strict tooling → private membership schema → Google gate → mobile tabs → static PWA and Pages checks | Local role matrix, subpath callback and offline checks. Complete the external checks below before declaring exit. |
+| 0 Foundation | Initialize Git and strict tooling → private membership schema → Google gate → mobile tabs → static PWA and Pages checks | Local role matrix, subpath callback and offline checks. See [verification record](FOUNDATION.md). |
 | 1 Attendance | Group-scoped players and events → Toronto calendar and Home action → inline guest creation with atomic Yes RSVP → expanded manager | Two devices edit one booking, including duplicate names, cancellation and time changes. |
 | 2 Game recording | Pure shuffle and distribution → revisioned editable defaults → independent game drafts → transactional snapshots and corrections | Run the 11-player 4/4/3 borrowed-player scenario, retries and concurrent edits. Verify the next game resets and reshuffling preserves history. |
 | 3 Stats | Canonical participation → fixture calculations → dense sticky sortable table → swipeable profiles with keyboard alternatives | Reconcile the roadmap fixture after rename, correction and archive. Check sample counts, missing scores, scroll restoration and narrow phones. |
-| 4 Balance | Chronological holdouts → compare calibration against baseline → partition search → optional extras | Keep explicit random fallback until validation supports predictions. Include uneven rosters in evaluation. |
+| 4 Redesign | Validate real workflows → choose original branding → refine shared tokens and screens | Test touch, keyboard, contrast and small-screen density across core flows. |
+| 5 Balance | Chronological holdouts → compare calibration against baseline → partition search → optional extras | Keep explicit random fallback until validation supports predictions. Include uneven rosters in evaluation. |
+| 6 Engagement | Assess awards, recaps and optional features using feedback | Protect basic workflows and verify data eligibility. |
 
-## Issues to resolve at the relevant stage
+## Later decisions
 
-- Foundation has no event creation endpoint. Home links to Events until M1 adds the required create action. Avoid dead controls and fictional stats.
 - The schema allows multiple memberships while the UI assumes one active group. The client fails closed on multiple matches. Keep one group per environment until a selection rule exists.
-- M1 needs conflict handling for event edits and RSVP updates. The proposed fields lack an event edit revision. Define expected versions and choose one representation for unanswered (missing row or pending) before migration.
 - M2 needs an explicit rule for a player added without a Yes RSVP and for stale defaults after attendance changes. Preserve saved history and open drafts. Decide how to handle a repeated submission ID with changed content before implementing retries.
 - M3 should distinguish browsing from eligibility. Thresholds and balance gates remain proposals. Count played events from valid results even if booking status changes.
 
-## Remaining Foundation checks
+## Milestone 1 · approved and implemented locally
 
-Docker was unavailable. PostgreSQL used stand-in Auth roles and Chrome used intercepted OAuth and REST responses. Verify local Supabase startup, real Google redirect, persisted sessions, denial and revocation through the Data API using synthetic accounts. Validate iOS installation, sign-in and worker updates. Run the workflow against the chosen Pages path when authorized. No hosted environment was configured.
+Goal: two approved members can open the same booking, add a guest in one flow and see an accurate confirmed list after refresh. All five phases are implemented locally. The hosted database is on M1. Pages remains on Foundation.
+
+### 1. Data boundary and permissions
+
+- Use a separate local test database. Start from the applied Foundation migration and add new versioned migrations. Generate strict database types. Resolve the single active group from the authorized membership and fail closed if ambiguous.
+- Add players, events and event_attendance per DATABASE. Use permanent UUIDs, unique (group_id, id) reference targets, group-consistent composite foreign keys, restricted deletes, one RSVP per event/player and server timestamps. Index group/date, active roster lookup and reverse attendance references. Check plans against synthetic data.
+- Require active membership for every read and mutation. Give ordinary members and owners identical feature permissions. Block self-approval, forged actor fields, group moves and raw writes that bypass transactional rules. Prefer invoker operations with RLS and server-managed audit triggers. Review any privileged RPC separately for explicit group checks, fixed search path and narrow grants.
+- Add version counters for player and event edits and each RSVP. Compare expected versions atomically, including first insert. Give creates stable request IDs so retries return the original result and changed payloads conflict. Audit actor, timestamp and necessary changes in the transaction.
+- Gate: test anonymous, unknown, inactive, member and owner via SQL and HTTP. Attempt cross-group references, invalid values, stale updates, archive conflicts, duplicate retries and forced rollback. Revoke membership mid-session. Do not migrate the hosted project as part of implementation.
+
+### 2. Player lifecycle
+
+- Add a typed roster service with trimmed nonblank names, regular/guest designation, case-insensitive search and duplicate warnings. Allow distinct people with the same name. Use initials and permanent IDs. Keep accounts separate.
+- Provide roster access within Stats without building rankings. Support rename, archive with confirmation and restore. Hide archived players from normal add/search, preserve historical references and show an explicit restore path. Never silently remove existing confirmations.
+- Gate: rename appears throughout after refresh, guest and regular have equal eligibility, duplicate names retain separate IDs, archived players cannot be newly confirmed until restored.
+
+### 3. Bookings and navigation
+
+- Home shows active first, then upcoming ascending and previous descending. Include title, local time, optional location and Yes count. Provide Create event on empty Home. Defer game counts until M2 has records.
+- Events opens a compact month grid with previous, next and Today controls, labeled markers, selected-day list and chronological schedule. Support multiple bookings per day. Home, calendar and shared hash links resolve to one detail route. Preserve the intended route across Google sign-in. Shared URLs confer no access.
+- Default to Basketball Runs, America/Toronto, target size 4 and the selected day. Require start date/time. Validate end after start, positive integer target size and supported status. Optional location, end and notes. Store instants with the event timezone. Handle ambiguous daylight-saving times explicitly and reject nonexistent local times.
+- Use explicit scheduled, in-progress, completed and cancelled states. Confirm cancellation and retain history. Share via native share or copy link. Defer duplication unless the core flow passes and scope is approved.
+- Gate: test midnight, DST transitions, a device outside Toronto, same-day events, status ordering, cancellation, stale edits and signed-out deep links. No automatic completion based on date.
+
+### 4. Attendance and inline guest creation
+
+- Show only Yes chips and count on event detail. A single add action opens searchable roster selection. Offer inline create-and-confirm with minimal typing. Insert player and Yes RSVP in one idempotent transaction. A failure leaves neither record.
+- Expanded management distinguishes Yes, No, Maybe and unanswered. Missing row means unanswered. Quick removal sets pending and keeps the revision to detect stale edits. Only Yes counts. No global profile deletion, check-in step or team generation.
+- Independent player edits proceed concurrently. For competing changes to the same RSVP, display the latest value and offer reload or explicit reapply. Refresh on return, reconnect, manual refresh and successful save. Defer live subscriptions unless testing shows a need.
+- Gate: two clients add different players, race the same RSVP, retry a timed-out guest save and recover from offline failure. Verify counts on all screens, pending versus No and no duplicate profiles on retry.
+
+### 5. Release checks
+
+- Preserve the three tabs. Use compact fantasy-style rows, accessible names, 44px controls, visible focus, dark/light contrast and safe areas. Check 320px width, keyboard and iPhone Safari/home-screen layouts. Keep drafts in memory on recoverable errors. Confirm server success before displaying a save. Clear private state on logout or lost access.
+- Run lint, types, unit, SQL, direct HTTP, production build and Playwright. Use two browser contexts and synthetic fixtures. Rehearse the complete path from a shared booking through inline guest creation, concurrent RSVP, rename, cancellation and reload.
+- Document migrations, recovery, permissions and acceptance evidence. Verify backups and request separate authorization before any hosted migration or deployment. Stop before soft teams, games, analytics or model work.
+
+### Review status
+
+- SQL checks cover both migrations, denied roles, cross-group references, invalid fields, archive/restore, optimistic versions, request replay, guest rollback and audit counts. An isolated 2,000-group fixture used the new membership index.
+- PostgREST tests cover real signed local requests, same-token revocation and restoration, concurrent creates, independent RSVP changes and conflicting writes.
+- Two Chrome contexts test shared links, calendar navigation, guest creation with a lost response, offline draft recovery, denied-access clearing, conflict recovery, cross-timezone display, rename, cancellation and archive/restore. Google is simulated. Hosted owner and anonymous API checks passed. M1 frontend device verification remains outstanding.
+- The local build requires the M1 migration. The authorized database migration is complete. Follow [operations and release gates](FOUNDATION.md) before rollout. Stop here until the user approves M2.

@@ -1,65 +1,85 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { HashRouter, NavLink, Routes, Route, Navigate } from "react-router";
 import {
-  House,
-  CalendarDays,
-  ChartNoAxesColumn,
-  ChevronRight,
-} from "lucide-react";
+  HashRouter,
+  NavLink,
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+} from "react-router";
+import { House, CalendarDays, ChartNoAxesColumn } from "lucide-react";
 import { access, client, login } from "./auth";
 import "./style.css";
+import { Schedule, EventRoute } from "./Events";
+import { Roster } from "./Players";
+import { useRuns } from "./useRuns";
 
 const tabs = [
-  {
-    path: "/",
-    label: "Home",
-    Icon: House,
-    title: "No upcoming runs",
-    detail: "Your next booking will appear here.",
-  },
-  {
-    path: "/events",
-    label: "Events",
-    Icon: CalendarDays,
-    title: "No events yet",
-    detail: "Upcoming bookings and past runs will appear here.",
-  },
-  {
-    path: "/stats",
-    label: "Stats",
-    Icon: ChartNoAxesColumn,
-    title: "No games recorded",
-    detail: "Player rankings will appear after the first game.",
-  },
+  { path: "/", label: "Home", Icon: House },
+  { path: "/events", label: "Events", Icon: CalendarDays },
+  { path: "/stats", label: "Stats", Icon: ChartNoAxesColumn },
 ];
+function RouteFocus() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    document
+      .querySelector<HTMLElement>("fieldset")
+      ?.focus({ preventScroll: true });
+  }, [pathname]);
+  return null;
+}
 function Shell() {
+  const { data, save, refresh, busy, message, issue, offline } = useRuns();
+  if (data === null)
+    return (
+      <p role="alert">
+        Access unavailable. Ask your group owner to check your membership.{" "}
+        <button onClick={refresh}>Try again</button>
+      </p>
+    );
+  const warning = offline ? "You’re offline. Reconnect to continue." : issue;
   return (
     <HashRouter>
-      <Routes>
-        {tabs.map(({ path, label, Icon, title, detail }) => (
-          <Route
-            key={path}
-            path={path}
-            element={
-              <>
-                <h1>{label}</h1>
-                <section>
-                  <Icon aria-hidden size={36} />
-                  <h2>{title}</h2>
-                  <p>{detail}</p>
-                  {path === "/" && (
-                    <NavLink className="action" to="/events">
-                      View events <ChevronRight size={18} />
-                    </NavLink>
-                  )}
-                </section>
-              </>
-            }
-          />
-        ))}
-        <Route path="*" element={<Navigate replace to="/" />} />
-      </Routes>
+      <div className="row notice">
+        <span role="status">
+          {warning || (busy ? "Saving…" : (message ?? ""))}
+        </span>
+        <button onClick={refresh} disabled={busy || offline}>
+          Refresh
+        </button>
+      </div>
+      {data ? (
+        <fieldset
+          key={data.group_id}
+          tabIndex={-1}
+          disabled={busy || !!warning}
+          hidden={!!warning}
+        >
+          <RouteFocus />
+          <Routes>
+            <Route path="/" element={<Schedule data={data} />} />
+            <Route path="/events" element={<Schedule data={data} calendar />} />
+            <Route
+              path="/events/new"
+              element={<EventRoute data={data} save={save} edit />}
+            />
+            <Route
+              path="/events/:id"
+              element={<EventRoute data={data} save={save} />}
+            />
+            <Route
+              path="/events/:id/edit"
+              element={<EventRoute data={data} save={save} edit />}
+            />
+            <Route path="/stats" element={<Roster data={data} save={save} />} />
+            <Route path="*" element={<Navigate replace to="/" />} />
+          </Routes>
+        </fieldset>
+      ) : (
+        !warning && <p>Loading runs…</p>
+      )}
       <nav aria-label="Main">
         {tabs.map(({ path, label, Icon }) => (
           <NavLink key={path} to={path}>
@@ -86,26 +106,35 @@ function App() {
     let version = 0;
     function refresh() {
       const id = ++version;
-      set("loading");
+
       void access()
         .catch(() => "error" as const)
         .then((result) => {
           if (id === version) set(result);
         });
     }
-    const subscription = client?.auth.onAuthStateChange(() => {
+    let current: string | undefined;
+    const subscription = client?.auth.onAuthStateChange((event, session) => {
+      if (session && current === session.user.id && event !== "INITIAL_SESSION")
+        return;
+      current = session?.user.id;
+      set("loading");
       setTimeout(refresh, 0);
     });
     if (!subscription) refresh();
-    window.addEventListener("online", refresh);
-    window.addEventListener("offline", refresh);
+    // Once signed in, useRuns revalidates access while retaining in-memory drafts.
+
     return () => {
       version++;
       subscription?.data.subscription.unsubscribe();
-      window.removeEventListener("online", refresh);
-      window.removeEventListener("offline", refresh);
     };
   }, []);
+  useEffect(() => {
+    if (state !== "offline") return;
+    const reload = () => location.reload();
+    window.addEventListener("online", reload);
+    return () => window.removeEventListener("online", reload);
+  }, [state]);
   async function act(signIn: boolean) {
     try {
       const result = signIn

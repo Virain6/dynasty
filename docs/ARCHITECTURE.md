@@ -76,3 +76,14 @@ Concurrent edits: guard destructive replacement with a version or expected updat
 ## Observability
 
 Simple error boundaries and actionable user errors. Log operational failures without exposing secrets or private rosters. Audit mutations in database. Monitor failed saves, slow stats queries and deployment/auth errors. Start with minimal instrumentation; add telemetry only when needed.
+
+## Deployed baseline
+
+The project site uses `/dynasty/` and hash routing. The Pages workflow builds on PRs and manual runs. Only manually requested publication from the default branch can deploy. The database migration and owner bootstrap already exist. See [Foundation review](FOUNDATION.md) before changing provider settings. Browser configuration requires a publishable key and an HTTPS origin (loopback HTTP for development). No privileged key is required for the app.
+
+## M1 implementation boundaries
+
+- `src/main.tsx` handles auth and routing. `Events.tsx` and `Players.tsx` contain reusable views and local form drafts. `tokens.css` owns design values and `style.css` consumes them.
+- `domain.ts` implements ordering, calendar, Toronto time conversion, search and confirmation rules. `rows.ts` is generated from the migrated local PostgreSQL catalog. `data.ts` encapsulates RPC calls. `useRuns.ts` owns snapshots, revalidation, retry keys and messages.
+- The small private group loads a single authorized snapshot. Revisit volume before adding game history. No private API response enters service worker storage. On a network error the previous view is hidden with drafts retained in memory. Account change and access denial remove private views. Refresh on foreground, reconnect, save and demand. Retry an unconfirmed operation with unchanged fields before leaving the page. Reload discards in-memory drafts and retry keys.
+- The workflow tests the migration and two browser identities with an isolated PostgREST binary pinned by checksum. The workflow itself still needs a GitHub run. M1 is applied on the hosted database. Frontend publication remains manual and separately authorized.

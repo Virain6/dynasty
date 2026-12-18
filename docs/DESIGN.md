@@ -1,6 +1,10 @@
 # UI and interaction design
 
-## Visual direction
+## Functional UI through M3
+
+Visual identity remains provisional. Optimize for a few taps, readable controls, explicit feedback, flexible workflows and accessibility now. Keep the three tabs and use reusable components. Edit surface, text, accent, typography, spacing, radius, shadow and target size in `src/tokens.css`. Use system fonts, native controls, light/dark themes and visible focus. Avoid decorative animation and custom branding. M1 Stats contains roster management only. M2 and M3 examples below describe future flows.
+
+## Visual direction for M4
 
 Dynatasy should feel like a modern private fantasy league, with a utility-first event experience and a richer analytics experience. Take inspiration from Yahoo Fantasy's dense sortable tables, player cards and navigation patterns, not its logos, branding or exact visual assets.
 
