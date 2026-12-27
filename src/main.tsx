@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   HashRouter,
@@ -12,7 +12,7 @@ import { House, CalendarDays, ChartNoAxesColumn } from "lucide-react";
 import { access, client, login } from "./auth";
 import "./style.css";
 import { Schedule, EventRoute } from "./Events";
-import { Roster } from "./Players";
+const Stats = lazy(() => import("./stats/Stats"));
 import { useRuns } from "./useRuns";
 
 const tabs = [
@@ -77,7 +77,14 @@ function Shell() {
                 <EventRoute refresh={refresh} data={data} save={save} edit />
               }
             />
-            <Route path="/stats" element={<Roster data={data} save={save} />} />
+            <Route
+              path="/stats"
+              element={
+                <Suspense fallback={<p>Loading Stats…</p>}>
+                  <Stats blocked={!!warning} data={data} save={save} />
+                </Suspense>
+              }
+            />
             <Route path="*" element={<Navigate replace to="/" />} />
           </Routes>
         </fieldset>

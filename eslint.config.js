@@ -1,5 +1,12 @@
 import ts from "typescript-eslint";
 export default [
-  { ignores: ["dist*/**", "playwright-report/**", "test-results/**"] },
+  {
+    ignores: [
+      ".github/modernize/.runtime/**",
+      "dist*/**",
+      "playwright-report/**",
+      "test-results/**",
+    ],
+  },
   ...ts.configs.recommended,
 ];

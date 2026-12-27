@@ -21,9 +21,11 @@ grant usage on schema auth to authenticated;
 \i supabase/migrations/20261217210229_foundation.sql
 \i supabase/migrations/20261217222624_players_events_attendance.sql
 \i supabase/migrations/20261218043024_teams_games.sql
+\i supabase/migrations/20261226064328_stats_snapshot.sql
 \i test/roles.sql
 \i test/m1.sql
 \i test/m2.sql
+\i test/m3.sql
 SQL
 if [ "${1:-}" = api ] || [ "${1:-}" = integration ]; then
   psql -X -v ON_ERROR_STOP=1 -h "$dir" postgres <<'SQL'

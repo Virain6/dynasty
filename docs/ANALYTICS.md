@@ -6,7 +6,7 @@ Archive confirmed synthetic games through the audited game workflow before calcu
 
 Every non-archived, valid saved game contributes one result per actual participant. Team assignments, RSVPs and resting players do not contribute game results. Filter by event start date in the selected timezone (MVP); order by event start, game sequence and ID. Corrections and archives recalculate affected metrics. Do not count scheduled or cancelled-without-games events as played events. Keep completed/held events distinct from events with recorded games if that distinction is displayed.
 
-Default range: all time. Also support this year/month, last 30 days, custom date range. Use half-open date intervals in event timezone. For zero denominators, show unavailable (—), not 0%. Round for display only, sort full precision. For percentage leaders show counts and a configurable minimum games filter; initial suggested eligibility: 10 games for league win-rate ranking and 5 shared games for pair records, adjustable and explicitly labeled. Allow browsing every player regardless of eligibility.
+Default range: all time. Also support this year/month, last 30 days, custom date range. Use half-open date intervals in event timezone. For zero denominators, show unavailable (—), not 0%. Round for display only, sort full precision. For percentage leaders show counts and a configurable minimum games filter; default eligibility is 10 games for league win-rate ranking and 5 shared games for pair records, adjustable and explicitly labeled. Allow browsing every player regardless of eligibility.
 
 ## Individual metrics
 
@@ -93,3 +93,13 @@ Evaluate incomplete teams under the same substitute assumptions used by the UI. 
 ## Future engagement and model extensions
 
 Awards (Player of the Night, Dynamic Duo, Iron Man, streaks), Messenger-friendly weekly recap, season filters, trends, model-estimated improvement, lineup diversity and upset wins based on pre-game saved predictions. Add model snapshots/generation history when needed for reproducibility. Avoid a 'carry rating' or causal chemistry claim until modeling and validation support an accurately labeled estimate. No individual scoring/rebounds/assists are collected, so never infer those box-score stats from team scores.
+
+## M3 calculation rules
+
+See [M3 plan](M3-PLAN.md) for accepted decisions, display and ranking semantics, and independently calculated fixtures. The same eligible games must feed every league, individual, trend and pair calculation. Even one archived-only event must contribute zero played events, games and participation rows. M2 history intentionally retains those games and lineups.
+
+Start with all participants from one appearance. Provisional means below the selected individual minimum (default 10 GP) on the board and profile. Changing minimums affects qualification, WIN% rank and pair rate records. Full lists remain sortable by measured value. All players restores hidden rows. Ties use competition ranking. Search and qualification never change denominators.
+
+Use America/Toronto event dates. Last 30 Days includes today and the preceding 29 calendar dates. Custom endpoints include both dates. Recompute cumulative wins divided by appearances after each game, streaks, records and pair samples inside the same window. DIFF measures the team's mean signed margin on scored appearances only.
+
+For each teammate, subtract together GP and wins from the focal player's GP and wins to get without. This includes games played against that teammate. Display 100 × (with win fraction − without win fraction) in percentage points when both samples exist. These splits describe observed lineups and cannot attribute causality.

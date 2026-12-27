@@ -76,7 +76,7 @@ Historical correction: authorized members can edit actual lineups, winner and sc
 
 ## 7. Stats
 
-League overview: completed/played event count, games, unique participating players, games per played event; charts and league records. Player leaderboard: dense sortable table with search, date filter, minimum games filter, sticky name column, horizontal scroll. Default sort win percentage descending, with minimum sample default to be decided. Player card: full-screen mobile modal, vertical scroll, horizontal swipe across the current filtered/sorted list, previous/next buttons and close. Show performance trends, recent form, teammates, opponents, records and game history. All metrics derive from actual valid game data. See ANALYTICS.md for exact definitions.
+The [approved M3 plan](M3-PLAN.md) covers the Stats workflow. League overview includes played events with valid games, scheduled bookings shown separately, games, unique participating players, games per played event; charts and league records. Player leaderboard: dense sortable table with search, date filter, minimum games filter, sticky name column, horizontal scroll. Default sort win percentage descending, with minimum sample default to be decided. Player card: full-screen mobile modal, vertical scroll, horizontal swipe across the current filtered/sorted list, previous/next buttons and close. Show performance trends, recent form, teammates, opponents, records and game history. All metrics derive from actual valid game data. See ANALYTICS.md for exact definitions.
 
 ## 8. MVP acceptance scenarios
 

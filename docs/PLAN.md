@@ -1,6 +1,6 @@
 # Implementation plan and inspection findings
 
-M1 is released. The [approved M2 plan](M2-PLAN.md) passed manual testing against the hosted M2 database. Frontend publication remains pending. Work stops at each roadmap exit for review.
+M1 and M2 are released. The [M3 implementation plan](M3-PLAN.md) is implemented and approved for frontend release. Physical iPhone verification after deployment is required before M4. See [verification and release gates](M3-VERIFICATION.md).
 
 | Stage | Implementation order | Evidence needed to advance |
 | --- | --- | --- |
@@ -16,11 +16,11 @@ M1 is released. The [approved M2 plan](M2-PLAN.md) passed manual testing against
 
 - The schema allows multiple memberships while the UI assumes one active group. The client fails closed on multiple matches. Keep one group per environment until a selection rule exists.
 - At the first invitation, verify hosted same-session revocation and replay denial with a second account.
-- M3 should distinguish browsing from eligibility. Thresholds and balance gates remain proposals. Count played events from valid results even if booking status changes.
+- M3 separates browsing from qualification. Predictive gates remain proposals. Count played events from valid results even if booking status changes.
 
-## Milestone 2 · hosted database verified, frontend pending
+## Milestone 2 · released and complete
 
-See [Teams and Games](M2-PLAN.md) for the schema, workflows, concurrency rules, recovery rehearsal and test matrix. See [local evidence and release gates](M2-VERIFICATION.md). M3 requires separate approval.
+See [Teams and Games](M2-PLAN.md) for the schema, workflows, concurrency rules, recovery rehearsal and test matrix. See [release evidence and operational follow-up](M2-VERIFICATION.md). Hosted M3 migration verified on December 27 UTC. Frontend publication requires separate approval.
 
 ## Milestone 1 · released and complete
 

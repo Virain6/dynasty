@@ -4,7 +4,7 @@
 
 Dynatasy helps a group of friends organize basketball runs, confirm attendance, generate teams, record results, and discover how they perform with and against each other. It is inspired by the information density and player-card experience of Yahoo Fantasy, without requiring anyone to track individual box-score statistics.
 
-**Status:** [Milestone 1](docs/M1-RELEASE.md) released and complete at [Dynatasy](https://virain6.github.io/dynasty/), commit [3bf1ec8](https://github.com/Virain6/dynasty/commit/3bf1ec8). The owner confirmed GitHub Actions deployment and physical iPhone PWA verification. [Milestone 2 — Teams and Games](docs/M2-PLAN.md) passed manual testing against the hosted database. See the [verification and release gates](docs/M2-VERIFICATION.md). The hosted database runs M2. Pages remains on M1 pending frontend release approval.
+**Released** · [Milestone 2 — Teams and Games](docs/M2-VERIFICATION.md) at [672cbac](https://github.com/Virain6/dynasty/commit/672cbac). The owner confirmed the push, [Pages deployment](https://virain6.github.io/dynasty/) and physical iPhone verification. [Milestone 3 — Statistics and Analytics](docs/M3-PLAN.md) has a [verified hosted database](docs/M3-VERIFICATION.md). The owner completed manual M3 testing and approved the frontend release candidate. GitHub push, Pages deployment and physical iPhone verification remain with the owner.
 
 ## Product principles
 
@@ -22,7 +22,7 @@ Dynatasy helps a group of friends organize basketball runs, confirm attendance, 
 4. Add a game and select two soft teams. Copy their lineups into the game draft, then add/remove players freely.
 5. Select the winner, optionally enter both final scores, and save.
 6. The next game starts from the current event's default soft teams, not the previous game's substitutions. A separate rematch shortcut is deferred.
-7. Explore automatically derived league and player stats.
+7. Open Stats for league records, a sortable leaderboard and player comparisons. Manage players remains available without games.
 
 ## Navigation
 
@@ -30,9 +30,9 @@ Dynatasy helps a group of friends organize basketball runs, confirm attendance, 
 | --- | --- |
 | Home | Upcoming and previous events; quick access to an active run |
 | Events | Calendar, event creation/editing and event history |
-| Stats | League overview, sortable leaderboard and swipeable player profiles |
+| Stats | League overview, leaderboard, swipeable profiles and roster management (local M3). |
 
-The event detail screen contains attendance, team builder and game history. Player management lives inside attendance search and player profiles, not a fourth navigation tab.
+The event detail screen contains attendance, team builder and game history. Player management lives inside attendance search and Stats, not a fourth navigation tab.
 
 ## Technology choices
 
@@ -75,6 +75,10 @@ For direct authenticated HTTP checks run `npm run test:api` with PostgreSQL tool
 ## Milestone 1 walkthrough
 
 Create a run from Home or select a date under Events. Start time is Toronto local time. Open Add players, search the roster, or create and confirm a guest. Tap a confirmed name to clear that response. Manage attendance distinguishes Yes, Maybe, No and unanswered. Use Stats for player edits, archive and restore. Share the event link with an approved member and use Refresh after changes on a second device. Visual styling is provisional until M4.
+
+## Milestone 2 walkthrough
+
+Open a booking and expand Team builder. Generate a preview and save the shared teams. Add a game, choose sides, adjust the actual participants, pick the winner and save. Scores are optional. The next game starts from saved teams. Use Correct to fix a result or Archive to exclude it. Archived games offers Restore, which makes that game count again.
 
 ## Pages and installation
 

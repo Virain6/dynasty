@@ -150,16 +150,26 @@ def play_checks():
     play(member,game,status=403,g=other)
     play(None,game,status=401)
     request(None,"rpc/event_play_snapshot",401,"POST",dict(booking=e))
+    def stats(jwt, **bounds):
+        return request(jwt, "rpc/stats_snapshot", 200, "POST", bounds)
+    request(None, "rpc/stats_snapshot", 401, "POST")
+    request(member, "rpc/stats_snapshot", 400, "POST", dict(from_time="2031-01-01",until_time="2030-01-01"))
+    for jwt in (owner, member):
+        snapshot = stats(jwt)
+        assert snapshot["group_id"] == group
+        assert {x["id"] for x in snapshot["games"]} == {x["id"] for x in read(jwt)["games"] if not x["archived_at"]}
+        assert not stats(jwt, until_time="2030-01-01T10:00Z")["games"]
     sql("update memberships set active=false where role='member'")
     for jwt in (unknown,inactive,member):
-        assert not read(jwt)
+        assert not read(jwt) and stats(jwt) is None
         play(jwt,game,rid,403)
         for table in ("games","soft_teams","game_players","game_lineups"):
             assert not request(jwt,table,200)
     sql("update memberships set active=true where user_id='00000000-0000-4000-8000-000000000003'")
     assert play(member,game,rid)==one
     sql(f"insert into memberships(group_id,user_id,role,active) values ('{other}','00000000-0000-4000-8000-000000000001','member',true)")
-    assert not read(unknown)
+    assert not read(unknown) and stats(unknown)["games"] == [] and stats(unknown)["players"] == []
+    assert stats(member)["games"]
     play(unknown,game,status=400,g=other)
     print("Play concurrency, journal, group isolation, revocation and retries passed")
     fixture = event("Eleven")
@@ -167,6 +177,20 @@ def play_checks():
         p=run(op="player",version=0,display_name=f"Court {i:02}",roster_type="regular",event_id=fixture if i<=11 else None)
         if i in (12,13):
             run(op="rsvp",version=0,id=p,event_id=fixture,status="no" if i==12 else "maybe")
+    # A separate range for deterministic browser analytics, even when other tests add games.
+    stats_event = run(op="event", version=0, title="Stats fixture", starts_at="2029-02-01T01:00Z",
+                      status="completed", target_team_size=4)
+    players = [run(op="player", version=0, display_name="Sample "+i, roster_type="regular",
+                   event_id=stats_event) for i in "ABCDE"]
+    for i,(left,right,side) in enumerate([("AB","CD","A"),("AC","BE","B"),("AB","CE","B")]):
+        ids = dict(zip("ABCDE", players))
+        command = dict(op="game", event_id=stats_event, version=0, reviewed=0,
+                       a=[ids[k] for k in left], b=[ids[k] for k in right], winner_side=side)
+        if i != 1:
+            command.update(score_a=[11,0,9][i],score_b=[7,0,11][i])
+        request(member, "rpc/save_play_change", 200, "POST",
+                dict(g=group, request_id=str(uuid.uuid4()), command=command))
+    os.environ["STATS_EVENT"] = stats_event
     return fixture
 
 

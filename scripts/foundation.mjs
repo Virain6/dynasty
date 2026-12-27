@@ -97,7 +97,8 @@ function inspectFoundationRows(env) {
     .map(digest);
 }
 function inspect(env, schema) {
-  const m2 = schema === "m2";
+  const m3 = schema === "m3";
+  const m2 = m3 || schema === "m2";
   const m1 = schema !== "foundation";
   const records = rowQueries(m1, m2);
   const result = sql(
@@ -118,7 +119,7 @@ function inspect(env, schema) {
    m1
      ? `
  select jsonb_agg(array[proname,prosecdef::text,proconfig::text,prosrc,has_function_privilege('anon',oid,'execute')::text,has_function_privilege('authenticated',oid,'execute')::text] order by proname)
- from pg_proc where pronamespace='public'::regnamespace and proname in ('run_snapshot','save_run_change'${m2 ? ",'save_play_change','event_play_snapshot'" : ""});
+ from pg_proc where pronamespace='public'::regnamespace and proname in ('run_snapshot','save_run_change'${m2 ? ",'save_play_change','event_play_snapshot'" : ""}${m3 ? ",'stats_snapshot'" : ""});
  ${
    m2
      ? `select jsonb_agg(array[relname,reloptions::text,pg_get_viewdef(oid)] order by relname) from pg_class where relnamespace='public'::regnamespace and relkind='v';
@@ -136,7 +137,9 @@ function inspect(env, schema) {
   requireCheck(
     result.startsWith(
       m2
-        ? "on\n20261217210229,20261217222624,20261218043024\nevent_attendance,events,game_players,games,groups,memberships,players,soft_teams\n"
+        ? "on\n20261217210229,20261217222624,20261218043024" +
+            (m3 ? ",20261226064328" : "") +
+            "\nevent_attendance,events,game_players,games,groups,memberships,players,soft_teams\n"
         : m1
           ? "on\n20261217210229,20261217222624\nevent_attendance,events,groups,memberships,players\n"
           : "on\n20261217210229\ngroups,memberships\n",
@@ -184,9 +187,11 @@ function capture(env) {
   const schema =
     versions === "20261217210229"
       ? "foundation"
-      : versions.endsWith(",20261218043024")
-        ? "m2"
-        : "m1";
+      : versions.endsWith(",20261226064328")
+        ? "m3"
+        : versions.endsWith(",20261218043024")
+          ? "m2"
+          : "m1";
   const before = inspect(env, schema);
   const omit = sql(
     env,
@@ -251,7 +256,7 @@ function backup() {
 }
 function loadArchive() {
   requireCheck(
-    /^(foundation|m1|m2)-[0-9TZ.-]+\.dynbackup$/.test(name),
+    /^(foundation|m1|m2|m3)-[0-9TZ.-]+\.dynbackup$/.test(name),
     "Pass an archive filename",
   );
   privateFile(keyFile);
@@ -279,7 +284,7 @@ function decrypt(encrypted) {
   requireCheck(digest(archive) === sha256, "Archive digest mismatch");
   console.log("Authentication and archive digest passed");
   requireCheck(
-    ["foundation", "m1", "m2"].includes(schema),
+    ["foundation", "m1", "m2", "m3"].includes(schema),
     "Unknown archive format",
   );
   return { schema, before, archive };
@@ -307,7 +312,7 @@ function compare() {
     "tables",
     ...relations,
     ...(schema !== "foundation" ? m1Relations : []),
-    ...(schema === "m2" ? m2Relations : []),
+    ...(["m2", "m3"].includes(schema) ? m2Relations : []),
   ];
   const differences = current.flatMap((hash, i) =>
     hash === before[i] ? [] : [labels[i] ?? "schema metadata"],
@@ -326,6 +331,8 @@ function verify(encrypted, rehearse = false) {
   const pg = join(dir, "pg");
   const env = {
     PGHOST: dir,
+    // Match hosted JSON timestamps during audit comparisons and synthetic writes.
+    PGTZ: "UTC",
     PGUSER: "postgres",
     PGDATABASE: "postgres",
     PGPORT: "5432",
@@ -392,7 +399,7 @@ function verify(encrypted, rehearse = false) {
         before.findIndex((v, i) => v !== after[i]),
     );
     console.log(
-      `Schema, constraints, policies, grants, audit trigger and all ${schema === "m2" ? 13 : schema === "m1" ? 10 : 6} record sets match`,
+      `Schema, constraints, policies, grants, audit trigger and all ${["m2", "m3"].includes(schema) ? 13 : schema === "m1" ? 10 : 6} record sets match`,
     );
     sql(env, read("scripts/verify-foundation.sql"));
     console.log(
@@ -404,10 +411,44 @@ function verify(encrypted, rehearse = false) {
         "M1 relationships, permissions, snapshot, guest retry and unauthorized denial passed",
       );
     }
-    if (schema === "m2") {
+    if (["m2", "m3"].includes(schema)) {
       sql(env, read("scripts/verify-m2.sql"));
       if (rehearse === "drill") sql(env, read("scripts/check-drill.sql"));
       console.log("M2 game integrity and permissions verified");
+    }
+    if (schema === "m3") {
+      sql(env, read("scripts/verify-m3.sql"));
+      console.log("Stats projection, grants and denial verified");
+    }
+    if (rehearse === "rehearse-m3") {
+      requireCheck(schema === "m2", "M3 rehearsal requires M2");
+      sql(
+        env,
+        "begin;" +
+          read("supabase/migrations/20261226064328_stats_snapshot.sql") +
+          "\ncommit;",
+      );
+      const legacy = sql(
+        env,
+        "begin read only;set local timezone='UTC';" +
+          rowQueries(true, true) +
+          "commit;",
+      ).split("\n");
+      requireCheck(
+        legacy.length === 13 &&
+          legacy.every((r, i) => digest(r) === before[i + 3]),
+        "M2 data changed",
+      );
+      sql(
+        env,
+        "insert into supabase_migrations.schema_migrations(version,name) values ('20261226064328','stats_snapshot')",
+      );
+      sql(env, read("scripts/rehearse-m2.sql"));
+      sql(env, read("scripts/verify-m3.sql"));
+      verify(encrypt(capture(env)), "drill");
+      console.log(
+        "M2 preserved, M3 encrypted round trip with synthetic results passed",
+      );
     }
     if (rehearse === "rehearse-m2") {
       requireCheck(schema === "m1", "M2 rehearsal requires M1");
@@ -484,11 +525,11 @@ try {
   if (mode === "backup") backup();
   else if (mode === "compare") compare();
   else if (mode === "compare-foundation") compareFoundation();
-  else if (["verify", "rehearse", "rehearse-m2"].includes(mode))
+  else if (["verify", "rehearse", "rehearse-m2", "rehearse-m3"].includes(mode))
     verify(loadArchive(), mode);
   else
     throw Error(
-      "Use backup or verify/compare/compare-foundation/rehearse/rehearse-m2 <filename>",
+      "Use backup or verify/compare/compare-foundation/rehearse/rehearse-m2/rehearse-m3 <filename>",
     );
 } catch (err) {
   console.error(err.message);

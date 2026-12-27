@@ -1,6 +1,6 @@
 # Milestone 2 — Teams and Games
 
-**Approved and implemented locally.** See [verification and implementation notes](M2-VERIFICATION.md). Baseline [M1 release](M1-RELEASE.md) at `3bf1ec8`. Product rules come from [PRODUCT](PRODUCT.md), [DESIGN](DESIGN.md), [DATABASE](DATABASE.md) and [ANALYTICS](ANALYTICS.md). The choices below clarify the open cases.
+**Released and complete at 672cbac.** See [verification and implementation notes](M2-VERIFICATION.md). Baseline [M1 release](M1-RELEASE.md) at `3bf1ec8`. Product rules come from [PRODUCT](PRODUCT.md), [DESIGN](DESIGN.md), [DATABASE](DATABASE.md) and [ANALYTICS](ANALYTICS.md). The choices below clarify the open cases.
 
 ## The courtside workflow
 

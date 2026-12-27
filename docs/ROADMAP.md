@@ -16,7 +16,7 @@ Exit: authenticated approved members see an empty app; unauthorized visitors can
 
 ## Milestone 1 — Players, Events and Attendance
 
-**Released and complete** at [3bf1ec8](M1-RELEASE.md). Pages continues to run M1. The hosted database has advanced to M2.
+**Released and complete** at [3bf1ec8](M1-RELEASE.md). Both environments subsequently advanced to M2.
 
 - [x] Versioned schema, membership-scoped reads, audited atomic writes and concurrency checks.
 - [x] Create, rename, archive and restore players. Search and create inline at an event.
@@ -37,7 +37,7 @@ Event duplication is deferred. Local M2 implementation was subsequently approved
 
 ## Milestone 2 — Teams and Games
 
-**Hosted database verified. Manual functionality and final regression tests passed. Frontend release pending.** [Approved plan](M2-PLAN.md) · [Verification and release gates](M2-VERIFICATION.md). The M1 archive and key are secured separately. Confirm off-device storage of the verified M2 archive. Second-account hosted authorization is deferred to the first invitation.
+**Released and complete at 672cbac.** [Release record and open operational checks](M2-VERIFICATION.md). Owner confirmed push, deployment and physical iPhone testing. The latest M2 backup is confirmed off-device. Second-account hosted testing remains open.
 
 - [x] Implement pure Fisher–Yates algorithm and distribution options, default 4, count overrides.
 - [x] Team builder: save/edit/reshuffle/copy, stale-attendance indication.
@@ -47,15 +47,17 @@ Event duplication is deferred. Local M2 implementation was subsequently approved
 - [x] Extend encrypted backup, restore and isolated rehearsal to cover team assignments, snapshots, counters and audit records.
 - [x] Verify database, unit, HTTP and browser cases, including unauthorized access, concurrent saves and retries. Random generation only until M5.
 
-Local exit passed. Ran the 11-player, 4/4/3 substitution scenario end-to-end; results persist, no duplicates, reload works and two devices can safely contribute. Deploy for a real run only with user authorization.
+Local exit passed. Ran the 11-player, 4/4/3 substitution scenario end-to-end; results persist, no duplicates, reload works and two devices can safely contribute. Three confirmed synthetic games were archived and remain recoverable.
 
 ## Milestone 3 — Statistics and Analytics
 
-- [ ] Canonical participation metrics, league overview and game counts.
-- [ ] Sortable/searchable leaderboard, sticky name column, filters and minimum game eligibility.
-- [ ] Scrollable player card with horizontal swipe, arrow/keyboard navigation, stable sorted order, close restores list position.
-- [ ] Win-rate graph, form, streaks, teammates and opponents with sample sizes, event and game history, name editing.
-- [ ] Score-based metrics ignore missing scores; archive/correction invalidates stats correctly.
+**Frontend release candidate approved.** [Approved plan](M3-PLAN.md) · [Verification and release requirements](M3-VERIFICATION.md). Hosted M3 database verified. Owner completed manual testing and confirmed off-device backups. Owner will push and deploy. Verify the installed PWA on a physical iPhone before beginning M4.
+
+- [x] Canonical participation metrics, league overview and game counts.
+- [x] Sortable/searchable leaderboard, sticky name column, filters and minimum game eligibility.
+- [x] Scrollable player card with horizontal swipe, arrow/keyboard navigation, stable sorted order, close restores list position.
+- [x] Win-rate graph, form, streaks, teammates and opponents with sample sizes, event and game history, name editing.
+- [x] Score-based metrics ignore missing scores; archive/correction invalidates stats correctly.
 
 Exit: derived outputs match independently calculated fixture data, table usable on small iPhone screens and desktop, no bogus stats when empty.
 

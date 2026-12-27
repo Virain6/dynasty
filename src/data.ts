@@ -39,3 +39,12 @@ export async function writePlay(
   if (error) throw error;
   return data as string;
 }
+
+export async function readStats(range: {
+  from_time: string | null;
+  until_time: string | null;
+}) {
+  const { data, error } = await client!.rpc("stats_snapshot", range);
+  if (error) throw error;
+  return data as import("./stats/analytics").Source | null;
+}

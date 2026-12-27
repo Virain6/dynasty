@@ -24,6 +24,10 @@ test("Google callback, approval, mobile routes and sign out", async ({
           user: { id: "test" },
         },
       });
+    if (url.pathname.endsWith("/stats_snapshot"))
+      return route.fulfill({
+        json: { group_id: "test", players: [], events: [], games: [] },
+      });
     if (url.pathname.endsWith("/run_snapshot"))
       return route.fulfill({
         json: { group_id: "test", players: [], events: [], attendance: [] },

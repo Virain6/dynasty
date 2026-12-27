@@ -1,6 +1,6 @@
 # Milestone 2 release verification
 
-2026-12-18 UTC · Hosted M2 database applied and verified. Pages continues to serve M1. Frontend release requires separate approval. See the [approved plan](M2-PLAN.md) and [recovery runbook](BACKUPS.md).
+**Released and complete · 672cbac.** Owner confirmed push, GitHub Pages deployment and successful physical iPhone verification. See the [approved plan](M2-PLAN.md) and [recovery runbook](BACKUPS.md).
 
 ## Implementation by phase
 
@@ -66,8 +66,15 @@ The owner completed manual functionality testing of the local M2 frontend agains
 
 Final checks passed on the release candidate. ESLint, TypeScript, 10 Vitest tests, isolated PostgreSQL and PostgREST regressions, all four Playwright tests and the production PWA build at /dynasty/ succeeded. The staged Git index and production build passed checks for operator password exposure, privileged key patterns and backup files. The earlier empty-table checks and encrypted backup describe the state before manual testing.
 
-## Remaining release gates
+## Release closeout · 2026-12-22 UTC
 
-1. Copy the verified M2 archive off-device and verify the checksum. Keep the key separately.
-2. Obtain approval for Git operations and frontend release. Verify the installed iPhone PWA, update behavior, native sharing and Messenger paste. Drafts and pending IDs are memory-only.
-3. At the first invitation, with consent, verify hosted unapproved, approved and inactive access and same-session replay denial. Preserve the owner. M3 remains gated on separate approval.
+The owner confirmed the release and identified exactly three synthetic games. The event had been rescheduled. Original creation times, sequence, version, scores, winner and side sizes matched the prior review. Each was archived through the signed-in M2 interface. Three before/after audit entries matched their actors. The event showed zero active games and a Restore control for each archived game. All 24 participant rows remain. Before and after fingerprints matched for events, players, attendance, shared teams, participants and game content outside archive/update metadata.
+
+The active-game predicate returned zero games, zero distinct played events and zero participant results after cleanup. Archived rows remain available to game history. Restoring a test game would make it eligible again. No live restoration was performed. Recovery was exercised on isolated fixtures during release testing. [M3 exclusion checks](M3-VERIFICATION.md) passed in isolation.
+
+Safari initially showed an older shell. A fresh navigation loaded M2. Include cached-client upgrade checks in future releases. Keep [attendance feedback](UI-FEEDBACK.md) for M4.
+
+## Open operational checks
+
+- [ ] Confirm off-device copy and checksum of the [verified M2 archive](BACKUPS.md#hosted-m2-archive), with separate key custody. The archive predates manual gameplay and cleanup. A [fresh M2 backup](BACKUPS.md#m3-pre-migration-archive) now covers gameplay. The owner confirmed off-device custody of that December 26 copy and separate key storage. See the December 27 archives for subsequent exports.
+- [ ] With consent at the first member invitation, verify unapproved, approved and revoked hosted access, including replay denial in the same session. Preserve the owner. Local role simulations and hosted owner checks cover different cases.

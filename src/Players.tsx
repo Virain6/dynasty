@@ -123,12 +123,6 @@ export function Roster(props: Screen) {
     : search(data.players, term, archived);
   return (
     <>
-      <h1>Stats</h1>
-      <p>
-        {data.events.some((e) => e.game_count > 0)
-          ? "See event details for recorded games."
-          : "No games recorded"}
-      </p>
       <section>
         <div className="row">
           <h2>Players</h2>

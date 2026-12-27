@@ -337,3 +337,253 @@ test("eleven players, independent games, recovery and shared corrections", async
     expect(await p.evaluate(() => document.body.scrollWidth)).toBe(320);
   await other.close();
 });
+
+test("statistics range, navigation, refresh and corrections", async ({
+  page,
+  browser,
+}) => {
+  test.skip(!process.env.TEST_SOCKET, "Requires isolated PostgREST");
+  test.setTimeout(65000);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await connect(page, 0);
+  const other = await browser.newPage();
+  await connect(other, 1);
+  const button = (name: string, p = page) =>
+    p.getByRole("button", { name, exact: true });
+  await page.goto("./#/stats");
+  await page.getByText("Continue with Google").click();
+  const board = page.getByRole("region", { name: "Player statistics" });
+  await expect(board).toBeVisible();
+  await page.getByLabel("Date range").selectOption("Custom Range");
+  await page.getByLabel("Through").fill("2029-01-31");
+  await page.getByLabel("From", { exact: true }).fill("2029-01-31");
+  await expect(board.locator("tbody tr")).toHaveCount(5);
+  await expect(board.locator("tbody tr").first()).toContainText("Sample E");
+  await expect(board.locator("tbody")).toContainText("Provisional");
+  await button("Qualified (10+)").click();
+  await expect(board).toBeHidden();
+  await button("All players").click();
+  await page.getByText("Minimums and column guide").click();
+  await page.getByLabel("Individual games").fill("3");
+  await page.getByLabel("Shared games").fill("2");
+  await page.getByText("Minimums and column guide").click();
+  await button("Qualified (3+)").click();
+  await expect(board.locator("tbody tr")).toHaveCount(3);
+  await expect(board).not.toContainText("Provisional");
+  await button("All players").click();
+  await button("Sort by Games played").click();
+  await expect(board.locator("tbody tr").first()).toContainText("Sample A");
+  await button("Sort by Games played").click();
+  await expect(board.locator("tbody tr").first()).toContainText("Sample D");
+  await button("Sort by Games played").click();
+  await page.getByLabel("Find a player").fill("Sample");
+  const open = button("Profile for Sample A");
+  await open.scrollIntoViewIfNeeded();
+  const offset = await board.evaluate((el) => {
+    el.scrollLeft = 160;
+    return el.scrollLeft;
+  });
+  expect(offset).toBeGreaterThan(0);
+  await expect(board.locator("tbody th").first()).toHaveCSS(
+    "position",
+    "sticky",
+  );
+  await open.click();
+  const card = page.getByRole("dialog");
+  await expect(card).toHaveAccessibleName(/Sample A/);
+  await expect(card).toContainText("33.3%");
+  await expect(card).not.toContainText("Provisional");
+  await expect(card).toContainText("+50.0");
+  await expect(card).toContainText("Without includes games against");
+  await expect(card).toContainText("Last 3");
+  await expect(button("Previous")).toBeDisabled();
+  expect(
+    await card.evaluate((el) => el.scrollWidth <= el.clientWidth),
+  ).toBeTruthy();
+  const swipe = async (x: number, y: number, selector = "h2") =>
+    card
+      .locator(selector)
+      .first()
+      .evaluate(
+        (el, [x, y]) => {
+          const point = (x: number, y: number) =>
+            new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
+          el.dispatchEvent(
+            new TouchEvent("touchstart", {
+              touches: [point(170, 200)],
+              bubbles: true,
+            }),
+          );
+          el.dispatchEvent(
+            new TouchEvent("touchend", {
+              changedTouches: [point(x, y)],
+              bubbles: true,
+            }),
+          );
+        },
+        [x, y],
+      );
+  await swipe(50, 200, ".stat-scroll");
+  await swipe(160, 70);
+  await expect(card).toHaveAccessibleName(/Sample A/);
+  await card.evaluate((el) => (el.scrollTop = 300));
+  await swipe(45, 210);
+  await expect(card).toHaveAccessibleName(/Sample B/);
+  expect(await card.evaluate((el) => el.scrollTop)).toBe(0);
+  await swipe(280, 210);
+  await expect(card).toHaveAccessibleName(/Sample A/);
+  await page.keyboard.press("ArrowRight");
+  await expect(card).toHaveAccessibleName(/Sample B/);
+  await button("Previous").click();
+  await page.keyboard.press("Escape");
+  await expect(card).toBeHidden();
+  await expect(open).toBeFocused();
+  expect(await board.evaluate((el) => el.scrollLeft)).toBe(offset);
+  await expect(page.getByLabel("Find a player")).toHaveValue("Sample");
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320);
+  await open.click();
+  const deep = page.url();
+  await page.goBack();
+  await expect(card).toBeHidden();
+  await other.goto("./#/events/" + process.env.STATS_EVENT);
+  await other.getByText("Continue with Google").click();
+  const game = other.locator("article").filter({ hasText: "Game 2 ·" });
+  await game.getByText("Correct").click();
+  await button("A wins", other).click();
+  await button("Save correction", other).click();
+  await expect(game).toContainText("A won");
+  await button("Refresh").click();
+  const row = board.locator("tbody tr").filter({ hasText: "Sample A" });
+  await expect(row).toContainText("66.7%");
+  other.once("dialog", (d) => d.accept());
+  await game.getByText("Archive", { exact: true }).click();
+  await expect(other.getByText("Games (2)")).toBeVisible();
+  await button("Refresh").click();
+  await expect(row).toContainText("50.0%");
+  await button("Archived games", other).click();
+  await button("Restore", other).click();
+  await expect(other.getByText("Games (3)")).toBeVisible();
+  await button("Refresh").click();
+  await expect(row).toContainText("66.7%");
+  await other.close();
+  await page.getByLabel("From", { exact: true }).fill("2029-01-30");
+  await page.getByLabel("Through").fill("2029-01-30");
+  await expect(page.getByText("No games in this range.")).toBeVisible();
+  await page.goto(deep);
+  await page.reload();
+  await expect(card).toHaveAccessibleName(/Sample A/);
+  await page.context().setOffline(true);
+  await expect(card).toBeHidden();
+  await page.context().setOffline(false);
+  await expect(card).toHaveAccessibleName(/Sample A/);
+  await button("Close").click();
+  await page.route("**/rpc/stats_snapshot", (r) => r.abort("failed"), {
+    times: 1,
+  });
+  await button("Refresh").click();
+  await expect(page.getByText(/Statistics unavailable/)).toBeVisible();
+  await button("Retry").click();
+  await expect(board).toBeVisible();
+  await page.route("**/rpc/run_snapshot", (r) =>
+    r.fulfill({ contentType: "application/json", body: "null" }),
+  );
+  await button("Refresh").click();
+  await expect(page.getByText(/Access unavailable/)).toBeVisible();
+  await expect(board).toHaveCount(0);
+});
+
+test("large mobile history opens in batches", async ({ page }) => {
+  test.skip(!process.env.TEST_SOCKET, "Requires isolated PostgREST");
+  await connect(page, 0);
+  const players = Array.from({ length: 8 }, (_, i) => ({
+    id: "P" + i,
+    display_name: "Scale " + (i + 1),
+    roster_type: "regular",
+    archived_at: null,
+  }));
+  const ids = players.map((p) => p.id);
+  const games = Array.from({ length: 1100 }, (_, i) => ({
+    id: "G" + i,
+    event_id: "run",
+    sequence: i + 1,
+    version: 1,
+    winner_side: i % 2 ? "A" : "B",
+    score_a: null,
+    score_b: null,
+    a: ids.slice(0, 4),
+    b: ids.slice(4),
+  }));
+  let start = 0;
+  await page.route("**/rpc/stats_snapshot", (route) => {
+    start = Date.now();
+    return route.fulfill({
+      json: {
+        group_id: "10000000-0000-4000-8000-000000000001",
+        players,
+        games,
+        events: [
+          {
+            id: "run",
+            starts_at: "2030-01-01T00:00:00Z",
+            title: "Scale",
+            status: "completed",
+          },
+        ],
+      },
+    });
+  });
+  await page.goto("./#/stats");
+  await page.getByText("Continue with Google").click();
+  const open = page.getByRole("button", { name: "Profile for Scale 1" });
+  await expect(open).toBeVisible();
+  const ready = Date.now();
+  await open.click();
+  const card = page.getByRole("dialog");
+  await expect(card.getByRole("article")).toHaveCount(25);
+  console.log(
+    "1100 games: synthetic response to board, profile interaction (ms)",
+    ready - start,
+    Date.now() - ready,
+  );
+  await card.getByRole("button", { name: "Older games" }).click();
+  await expect(card.getByRole("article")).toHaveCount(50);
+  await page.setViewportSize({ width: 800, height: 900 });
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.keyboard.press("ArrowRight");
+  await expect(card).toHaveAccessibleName(/Scale 2/);
+  await page.keyboard.press("Escape");
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(
+    "**/rpc/stats_snapshot",
+    async (route) => {
+      await held;
+      await route.fulfill({
+        json: {
+          group_id: "10000000-0000-4000-8000-000000000001",
+          games: [],
+          events: [],
+          players: [],
+        },
+      });
+    },
+    { times: 1 },
+  );
+  const range = page.getByLabel("Date range");
+  const pending = page.waitForRequest("**/rpc/stats_snapshot");
+  await range.selectOption("This Year");
+  const old = await pending;
+  await range.selectOption("All Time");
+  await expect(open).toBeVisible();
+  release();
+  await (await old.response())!.finished();
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      ),
+  );
+  await expect(open).toBeVisible();
+});

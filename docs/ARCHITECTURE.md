@@ -92,4 +92,8 @@ The project site uses `/dynasty/` and hash routing. The Pages workflow builds on
 
 EventPlay owns the event workflow. TeamBuilder holds private previews. GameEditor copies the selected defaults or actual game into its own draft. The play domain module handles distribution, immutable moves, ranking available substitutes and result validation. Web Crypto supplies random words at the browser boundary. The usePlay hook coordinates event reads, rejects late responses, and freezes an uncertain command and UUID until retry. The data module calls PostgREST. After a confirmed write the event and card counts refresh. Manual refresh, reconnect and foreground checks reuse M1 access handling. There is no live subscription or offline queue.
 
-The event snapshot loads all games for one event. The group snapshot carries counts only. Revisit pagination and group-wide player locking if real usage warrants it. The M2 frontend requires its migration. Ship the database first after separate approval.
+The event snapshot loads all games for one event. The group snapshot carries counts only. Revisit pagination and group-wide player locking if real usage warrants it. The database shipped before the M2 frontend. The proposed [M3 read path](M3-PLAN.md) keeps analytics outside game recording.
+
+## Local M3 statistics
+
+Stats loads separately on its route. The read in src/data.ts returns a single range snapshot. src/stats/analytics.ts validates IDs, results and sides, orders appearances, builds league and player indexes and calculates splits independently of React. Stats.tsx owns filters, request identity and return position. Display.tsx and Profile.tsx render the results. Date changes and refreshed runs invalidate the earlier response. Retry reads fresh data. No analytics storage, service worker API cache or aggregate writes. See [scale measurements](M3-VERIFICATION.md).

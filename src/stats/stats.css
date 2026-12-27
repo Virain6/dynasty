@@ -1,0 +1,108 @@
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  gap: var(--sm);
+  margin-block: var(--md);
+}
+.metrics dt,
+.stat-scroll,
+.player-card small {
+  font-size: var(--small);
+}
+.metrics dd {
+  font-size: var(--heading);
+  font-weight: 700;
+}
+.stat-scroll {
+  max-height: 60dvh;
+  overflow: auto;
+  isolation: isolate;
+  max-width: 100%;
+  margin-top: var(--sm);
+}
+.stat-scroll table {
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 100%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.stat-scroll td,
+.stat-scroll th {
+  background: var(--panel);
+  padding: var(--xs);
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+}
+.stat-scroll td {
+  padding-inline: var(--sm);
+}
+.stat-scroll th:first-child {
+  position: sticky;
+  left: 0;
+  text-align: left;
+  min-width: 6rem;
+  max-width: 8rem;
+  white-space: normal;
+  border-right: 1px solid var(--rule);
+}
+.stat-scroll thead th {
+  position: sticky;
+  top: 0;
+  background: var(--canvas);
+  z-index: 1;
+}
+.stat-scroll thead th:first-child {
+  z-index: 2;
+}
+.stat-scroll tbody button {
+  text-align: left;
+  padding: var(--xs);
+  justify-content: start;
+}
+.stat-scroll small {
+  display: block;
+  font-weight: 400;
+}
+.stat-scroll button:focus-visible {
+  outline-offset: -3px;
+}
+body:has(.player-card[open]) {
+  overflow: hidden;
+}
+.player-card {
+  background: var(--canvas);
+  color: var(--ink);
+  margin: auto;
+  width: min(100%, 40rem);
+  height: 100dvh;
+  max-width: 100%;
+  max-height: 100dvh;
+  padding: 0 var(--md) calc(var(--lg) + env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+  overflow: auto;
+}
+.player-card::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+.profile-head {
+  position: sticky;
+  top: 0;
+  background: var(--canvas);
+  padding-block: calc(var(--sm) + env(safe-area-inset-top)) var(--sm);
+  z-index: 2;
+  border-bottom: 1px solid var(--rule);
+}
+.form-strip {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--xs);
+  flex-wrap: wrap;
+  margin-block: var(--sm);
+}
+@media (min-width: 44rem) {
+  .player-card {
+    max-height: 90dvh;
+    border-radius: var(--radius);
+  }
+}

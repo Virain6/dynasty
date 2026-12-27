@@ -94,3 +94,26 @@ After separately authorized hosted migration, use the existing backup, verify an
 - Ciphertext SHA-256 `43d64e6c406b485953cb5e3d90b50655c6f563a504ccac25b88691fb958b58ba`
 - Verified encrypted authentication and digest, isolated restore of 13 datasets, schema and permissions, live comparison and separate isolated synthetic game exercise. Pending separate off-device copy confirmation.
 - The first stock PostgreSQL 18 restore rejected Supabase pg_attver on quoted "position". The compatibility filter now handles quoted and plain simple column identifiers for that exact metadata statement. The same archive passed after this local-only fix. No dump or hosted schema was rewritten.
+
+## M3 local rehearsal
+
+Run `node scripts/foundation.mjs rehearse-m3 m2-2026-12-18T04-55-20.651Z.dynbackup` with the protected local archive and separate key. Substitute a fresh verified M2 export during release preparation. The isolated drill checks the prior datasets, rehearses the migration, exercises synthetic results, verifies the invoker function and access checks and restores the encrypted M3 round trip. M3 adds no datasets. The December 18 archive predates gameplay and cannot establish current hosted parity. Off-device M2 copy and separate key confirmation remain open.
+
+## M3 pre-migration archive
+
+- 2026-12-26 UTC · `~/Library/Application Support/Dynatasy/Backups/m2-2026-12-26T08-17-15.948Z.dynbackup` · owner-only permissions.
+- Ciphertext SHA-256 `e4eac044297ee27dab2a006b138cbb2824914d7c88f324c1847960b467f56770`.
+- Authentication, isolated recovery, 13 datasets, audited games, local M3 upgrade, encrypted round trip and live M2 comparison passed. Use this archive for compare and rehearse-m3 before release. Preserve earlier copies.
+- Copy the encrypted file off-device, verify its SHA-256 and confirm separate recovery key custody. Owner confirmed this December 26 copy and separate key custody before migration. As with previous exports, this covers application data and identity links, excluding sessions and provider configuration.
+- Local verification sessions now use UTC to match hosted audit JSON. A local timezone rendered identical instants differently during the first audit comparison. Exact comparisons remain enabled.
+
+## Hosted M3 migration 2026-12-27 UTC
+
+The December 26 archive authenticated and only auth.users had drifted. The owner confirmed off-device storage of that archive and separate key custody. Both new archives below remain in the operator vault under ~/Library/Application Support/Dynatasy/Backups/. The owner confirmed secure off-device storage of both new archives. Retain the recovery key separately.
+
+| Stage | Filename | SHA-256 |
+| --- | --- | --- |
+| Immediate pre-migration M2 | `m2-2026-12-27T23-47-04.148Z.dynbackup` | `42ec23896013f60562bddc3a203d621dd119f2ce4f28af1666f815242ba15775` |
+| Post-migration M3 | `m3-2026-12-27T23-48-05.385Z.dynbackup` | `d60e3e920ea8094dc74dc90cd0ad184bbc04a26331c8d5bafa4a5b67312a3415` |
+
+Both passed isolated recovery and live comparison at their respective stages. Use verify and compare with the M3 filename for the current schema. The pre-migration archive supports rehearse-m3 only in isolation. Never overwrite newer gameplay with an old restore.
