@@ -1,6 +1,6 @@
 # Implementation plan and inspection findings
 
-M1–M3 are released. M3 physical iPhone verification is confirmed. Follow [the roadmap](ROADMAP.md) for D1–D11. Only D1 is in local review.
+M1–M3 are released. M3 physical iPhone verification is confirmed. Follow [the roadmap](ROADMAP.md) for D1–D11. D1 is approved at local checkpoint e7a51b0. D2 is under local review. D3 requires approval.
 
 | Stage | Implementation order | Evidence needed to advance |
 | --- | --- | --- |

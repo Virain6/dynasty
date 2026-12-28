@@ -58,7 +58,7 @@ function RunList({
         const start = new Date(event.starts_at);
         const games = event.game_count ?? 0;
         return (
-          <Link key={event.id} to={"/events/" + event.id} className="run-row">
+          <Link key={event.id} to={"/runs/" + event.id} className="run-row">
             <time dateTime={event.starts_at}>
               {month.format(start)}
               <b>{day.format(start)}</b>
@@ -126,29 +126,31 @@ export function Home({ data, create }: { data: Snapshot; create: string }) {
         ) : (
           <h2>No upcoming runs</h2>
         )}
-        <Link
-          className="action"
-          aria-label={
-            event
-              ? ["View run", event.title, event.location]
-                  .filter(Boolean)
-                  .join(" · ")
-              : undefined
-          }
-          to={event ? "/events/" + event.id : create}
-        >
-          {event ? "View run" : "Create event"}
-          <ArrowRight aria-hidden />
-        </Link>
+        {event?.status !== "in_progress" && (
+          <Link
+            className="action"
+            aria-label={
+              event
+                ? ["View run", event.title, event.location]
+                    .filter(Boolean)
+                    .join(" · ")
+                : undefined
+            }
+            to={event ? "/runs/" + event.id : create}
+          >
+            {event ? "View run" : "Create run"}
+            <ArrowRight aria-hidden />
+          </Link>
+        )}
       </section>
       <div className="row home-actions">
-        <Link className="text-link" to="/events">
-          View events <ChevronRight aria-hidden />
+        <Link className="text-link" to="/runs">
+          All runs <ChevronRight aria-hidden />
         </Link>
         {event && (
           <Link className="text-link" to={create}>
             <Plus aria-hidden />
-            Create event
+            Create run
           </Link>
         )}
       </div>
@@ -164,7 +166,7 @@ export function Home({ data, create }: { data: Snapshot; create: string }) {
         title="Previous runs"
         events={previous}
         data={data}
-        empty="No previous events."
+        empty="No previous runs."
       />
     </div>
   );

@@ -24,7 +24,9 @@ Attendance, soft teams, participants and authentication are supporting concepts,
 - Provide create-event action. If an event is in progress, surface it first with quick access.
 - Empty state offers create-event action, not a fabricated history.
 
-## 4. Events calendar
+## 4. Runs calendar
+
+The D2 shell calls bookings Runs. The data model and API retain the event identifiers. Home, Runs, Players and Stats are fixed destinations. Players owns roster management. Stats retains a shortcut and filtered profiles.
 
 - Month calendar is the primary view; navigate previous/next months and return to today.
 - Mark days with events; selecting a day shows all events on that day (multiple bookings allowed).

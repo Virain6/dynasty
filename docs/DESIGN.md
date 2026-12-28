@@ -29,7 +29,7 @@ Upcoming / active session          + Event
 Previous events
 [ Dec 15 | 11 players | 10 games     > ]
 [ Dec  8 | 13 players | 12 games     > ]
-        Home       Events       Stats
+        Home     Runs     Players     Stats
 ```
 
 Active session, if explicitly started, appears first. Show concise date/time and confirmed count, with game count on past events. All cards navigate to the event details. Example values are illustrative only.
@@ -89,7 +89,7 @@ Player      GP   W    L   WIN% v  STRK
 Roach       76   48   28   63.2%  5W
 Virain      92   57   35   62.0%  3W
 ... horizontally scroll numeric columns ...
-        Home       Events       Stats
+        Home     Runs     Players     Stats
 ```
 
 Tap a header to sort, tap again to reverse. Sticky first column and header where practical. Numeric cells right-aligned, consistent precision, explicit sort direction. Missing stats use em dash, never zero. Show date and minimum-game filters, no-data state, and eligible sample sizes. Preserve the filtered/sorted ID list when opening a profile so swipe order stays stable.

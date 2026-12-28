@@ -4,7 +4,7 @@
 
 Dynasty helps a group of friends organize basketball runs, confirm attendance, generate teams, record results, and discover how they perform with and against each other. It is inspired by the information density and player-card experience of Yahoo Fantasy, without requiring anyone to track individual box-score statistics.
 
-**Released** · [M3 Statistics and Analytics](docs/M3-VERIFICATION.md) at `458c592`. The owner confirmed physical iPhone verification. [D1 appearance foundations](docs/D1-VERIFICATION.md) are local for review. Use the header appearance button to choose Summit Dark (default), Snowfall Light or Follow System, and reduce motion on this device.
+**Released** · [M3 Statistics and Analytics](docs/M3-VERIFICATION.md) at `458c592`. The owner confirmed physical iPhone verification. [D1](docs/D1-VERIFICATION.md) is checkpointed locally at e7a51b0. [D2](docs/D2-VERIFICATION.md) is in local review. Open Account settings → Appearance to choose Summit Dark (default), Snowfall Light or Follow System, and reduce motion on this device.
 
 ## Product principles
 
@@ -29,10 +29,11 @@ Dynasty helps a group of friends organize basketball runs, confirm attendance, g
 | Tab | Purpose |
 | --- | --- |
 | Home | Upcoming and previous events; quick access to an active run |
-| Events | Calendar, event creation/editing and event history |
-| Stats | League overview, leaderboard, swipeable profiles and roster management. |
+| Runs | Calendar, run creation/editing and game history |
+| Players | Search, add, edit, archive, restore and open player profiles |
+| Stats | League overview, leaderboard, swipeable profiles and a link to Players |
 
-D1 retains these routes. The approved D2 shell will use Home, Runs, Players and Stats with compatible Events links. Attendance, team building and games stay on run details.
+These are the local D2 destinations. Legacy Events URLs redirect to Runs, retaining selected dates and detail links. Attendance, team building and games stay on run details.
 
 ## Technology choices
 
@@ -74,7 +75,7 @@ For direct authenticated HTTP checks run `npm run test:api` with PostgreSQL tool
 
 ## Milestone 1 walkthrough
 
-Create a run from Home or select a date under Events. Start time is Toronto local time. Open Add players, search the roster, or create and confirm a guest. Tap a confirmed name to clear that response. Manage attendance distinguishes Yes, Maybe, No and unanswered. Use Stats for player edits, archive and restore. Share the event link with an approved member and use Refresh after changes on a second device. Visual styling is provisional until M4.
+Create a run from Home or select a date under Runs. Start time is Toronto local time. Open Add players, search the roster, or create and confirm a guest. Tap a confirmed name to clear that response. Manage attendance distinguishes Yes, Maybe, No and unanswered. Use Players for player edits, archive and restore. Share the event link with an approved member and use Refresh after changes on a second device. Visual styling is provisional until M4.
 
 ## Milestone 2 walkthrough
 

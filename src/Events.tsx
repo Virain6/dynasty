@@ -72,7 +72,7 @@ function Calendar({
         {grid.days.map((day, i) => (
           <button
             key={day}
-            aria-label={day + (booked.has(day) ? ", has events" : "")}
+            aria-label={day + (booked.has(day) ? ", has runs" : "")}
             aria-pressed={day === date}
             style={i === 0 ? { gridColumnStart: grid.offset + 1 } : undefined}
             onClick={() => setDate(day)}
@@ -105,7 +105,7 @@ export function Schedule({
     /* Invalid links use today. */
   }
   if (!calendar)
-    return <Home data={data} create={"/events/new?day=" + selected} />;
+    return <Home data={data} create={"/runs/new?day=" + selected} />;
   const { next, previous } = schedule(data.events);
   function list(title: string, events: Booking[], empty: string) {
     return (
@@ -113,7 +113,7 @@ export function Schedule({
         <h2>{title}</h2>
         {!events.length && <p>{empty}</p>}
         {events.map((e) => (
-          <Link className="item" key={e.id} to={"/events/" + e.id}>
+          <Link className="item" key={e.id} to={"/runs/" + e.id}>
             <Summary event={e} />
             <b>{confirmed(data, e.id).length} going</b> · {e.game_count ?? 0}{" "}
             games
@@ -125,9 +125,9 @@ export function Schedule({
   return (
     <>
       <div className="row">
-        <h1>Events</h1>
-        <Link className="action" to={"/events/new?day=" + selected}>
-          Create event
+        <h1 className="app-page-title">Runs</h1>
+        <Link className="action" to={"/runs/new?day=" + selected}>
+          Create run
         </Link>
       </div>
 
@@ -144,11 +144,11 @@ export function Schedule({
         "No bookings this day.",
       )}
       {!data.events.length ? (
-        <p>No events yet</p>
+        <p>No runs yet</p>
       ) : (
         <>
           {list("Upcoming runs", next, "No upcoming runs")}
-          {list("Previous runs", previous, "No previous events.")}
+          {list("Previous runs", previous, "No previous runs.")}
         </>
       )}
     </>
@@ -226,10 +226,10 @@ function Editor({ event, save }: Pick<Screen, "save"> & { event?: Booking }) {
   const [error, setError] = useState("");
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const back = event ? "/events/" + event.id : "/events";
+  const back = event ? "/runs/" + event.id : "/runs";
   return (
     <>
-      <h1>{base ? "Edit event" : "Create event"}</h1>
+      <h1>{base ? "Edit run" : "Create run"}</h1>
       <section>
         <form
           onSubmit={async (e) => {
@@ -252,7 +252,7 @@ function Editor({ event, save }: Pick<Screen, "save"> & { event?: Booking }) {
               if (
                 status === "cancelled" &&
                 base?.status !== status &&
-                !confirm("Cancel this event and keep its history?")
+                !confirm("Cancel this run and keep its history?")
               )
                 return;
               setError("");
@@ -268,7 +268,7 @@ function Editor({ event, save }: Pick<Screen, "save"> & { event?: Booking }) {
                 notes: get("notes") || null,
                 target_team_size: Number(get("size")),
               });
-              if (id) navigate("/events/" + id, { replace: true });
+              if (id) navigate("/runs/" + id, { replace: true });
             } catch (err) {
               setError(
                 err instanceof Error ? err.message : "Check dates and times.",
@@ -332,7 +332,7 @@ function Editor({ event, save }: Pick<Screen, "save"> & { event?: Booking }) {
               </button>
             </div>
           ) : (
-            <button className="action">Save event</button>
+            <button className="action">Save run</button>
           )}
           <Link className="text-link" to={back}>
             Discard changes
@@ -351,8 +351,8 @@ export function EventRoute(
   if (id && !event)
     return (
       <>
-        <p>Event unavailable.</p>
-        <Link to="/events">Back to events</Link>
+        <p>Run unavailable.</p>
+        <Link to="/runs">Back to runs</Link>
       </>
     );
   if (!event || props.edit)
@@ -361,9 +361,9 @@ export function EventRoute(
     <div key={id}>
       <Link
         className="text-link"
-        to={"/events?day=" + local(event.starts_at).slice(0, 10)}
+        to={"/runs?day=" + local(event.starts_at).slice(0, 10)}
       >
-        ‹ Events
+        ‹ Runs
       </Link>
       <h1>{event.title}</h1>
       <section>
@@ -375,8 +375,8 @@ export function EventRoute(
         <p>{event.location}</p>
         <p className="whitespace-pre-wrap">{event.notes}</p>
         <div className="row">
-          <Link className="text-link" to="edit">
-            Edit event
+          <Link className="text-link" to={"/runs/" + event.id + "/edit"}>
+            Edit run
           </Link>
           <button
             onClick={async () => {

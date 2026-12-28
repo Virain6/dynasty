@@ -63,7 +63,7 @@ Exit: derived outputs match independently calculated fixture data, table usable 
 
 ## Milestone 4 — Dedicated UI/UX Redesign and Branding
 
-Use [D1–D11](design/delivery.md) as design slices inside the product roadmap. D1 alone is implemented locally. Review each slice before advancing.
+Use [D1–D11](design/delivery.md) as design slices inside the product roadmap. D1 was approved and checkpointed locally at e7a51b0. [D2 navigation](D2-VERIFICATION.md) is in local review. D3 has not started. Review each slice before advancing.
 
 - M4A covers D1 foundations, device preferences from D10 and subsequently the D2 shell.
 - M4B covers the existing workflows in D3–D7, including calendar, unified attendance, generation, winner-first recording and history.

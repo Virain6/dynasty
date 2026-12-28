@@ -298,7 +298,7 @@ export function Profile({
           <button onClick={close}>Close</button>
         </div>
         <h2 id="profile-title" aria-live="polite">
-          {line?.name ?? "Player"}{" "}
+          {line?.name ?? player?.display_name ?? "Player"}{" "}
           {at >= 0 && (
             <small>
               · {at + 1} of {order.length}
@@ -347,7 +347,7 @@ export function Profile({
                 <Link
                   key={eventId}
                   className="text-link"
-                  to={"/events/" + eventId}
+                  to={"/runs/" + eventId}
                 >
                   Most wins in one event · {w} ·{" "}
                   {league.events.get(eventId)?.title}
@@ -361,7 +361,7 @@ export function Profile({
                   <Link
                     key={h.game.id}
                     className="text-link"
-                    to={"/events/" + h.event.id}
+                    to={"/runs/" + h.event.id + "/games/" + h.game.id}
                   >
                     {h.event.title} · Game {h.game.sequence} (+{h.margin})
                   </Link>
@@ -376,7 +376,10 @@ export function Profile({
               .reverse()
               .map((h) => (
                 <article key={h.game.id} className="item">
-                  <Link className="text-link" to={"/events/" + h.event.id}>
+                  <Link
+                    className="text-link"
+                    to={"/runs/" + h.event.id + "/games/" + h.game.id}
+                  >
                     {local(h.event.starts_at).slice(0, 10)} · {h.event.title} ·
                     Game {h.game.sequence}
                   </Link>

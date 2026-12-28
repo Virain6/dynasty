@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link, useParams } from "react-router";
 import type { Booking } from "./domain";
 import type { Screen } from "./useRuns";
 import { roster, type Play, type Game } from "./play";
@@ -21,7 +22,19 @@ export function EventPlay({
     original?: Game;
     key: number;
   }>();
+  const { game } = useParams();
+  const target = play?.games.find((g) => g.id === game);
+  const selected = useRef<HTMLElement>(null);
   const [archived, show] = useState(false);
+  useEffect(() => {
+    if (!game || !play) return;
+    if (target) show(!!target.archived_at);
+    const frame = requestAnimationFrame(() => {
+      selected.current?.focus({ preventScroll: true });
+      selected.current?.scrollIntoView({ block: "center" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [game, !!play, target?.archived_at]);
   const [saved, mark] = useState("");
   const [starting, start] = useState(false);
   const alert = useRef<HTMLElement>(null);
@@ -146,11 +159,21 @@ export function EventPlay({
           <button onClick={() => show(!archived)}>
             {archived ? "Active games" : "Archived games"}
           </button>
+          {game && !target && (
+            <article ref={selected} tabIndex={-1} role="alert">
+              Game unavailable.
+            </article>
+          )}
           {!history.length && (
             <p>{archived ? "No archived games." : "No games recorded."}</p>
           )}
           {history.map((g) => (
-            <article className="item" key={g.id}>
+            <article
+              className="item"
+              key={g.id}
+              tabIndex={-1}
+              ref={game === g.id ? selected : undefined}
+            >
               <h3>
                 Game {g.sequence} · {g.winner_side} won · {g.score_a ?? "—"} –{" "}
                 {g.score_b ?? "—"}
@@ -158,7 +181,7 @@ export function EventPlay({
               <p>
                 {g.lineup_kind} · A ({g.a.length}) vs B ({g.b.length})
               </p>
-              <details>
+              <details open={game === g.id || undefined}>
                 <summary>Actual lineups</summary>
                 {[g.a, g.b].map((line, i) => (
                   <p key={i}>
@@ -174,6 +197,12 @@ export function EventPlay({
                     : "Custom lineups"}
                 </p>
               </details>
+              <Link
+                className="text-link"
+                to={"/runs/" + event.id + "/games/" + g.id}
+              >
+                Game link
+              </Link>
               {!archived && (
                 <button
                   disabled={!!draft}

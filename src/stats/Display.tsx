@@ -186,7 +186,7 @@ export function Overview({
                 <Link
                   key={g.id}
                   className="text-link"
-                  to={"/events/" + g.event_id}
+                  to={"/runs/" + g.event_id + "/games/" + g.id}
                 >
                   {l.events.get(g.event_id)?.title} · Game {g.sequence} ·{" "}
                   {g.score_a}–{g.score_b} (+{Math.abs(g.score_a! - g.score_b!)})

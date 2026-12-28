@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import type { Screen } from "../useRuns";
-import { Roster } from "../Players";
+import { useTabValue } from "../Navigation";
 import { today } from "../domain";
 import { readStats } from "../data";
 import {
@@ -16,7 +16,7 @@ import {
   type Metric,
   type League,
 } from "./analytics";
-import { BoardHeader, Overview, cell, titles, useOrder } from "./Display";
+import { BoardHeader, Overview, cell, titles } from "./Display";
 import { Profile } from "./Profile";
 import "./stats.css";
 
@@ -110,11 +110,12 @@ function Threshold({
 }
 export default function Stats(props: Screen & { blocked: boolean }) {
   const [params] = useSearchParams();
-  const [period, select] = useState<Period>(
+  const [period, select] = useTabValue<Period>(
+      "stats.period",
       periods.find((p) => p === params.get("period")) ?? "All Time",
     ),
-    [start, from] = useState(() => params.get("from") ?? today()),
-    [end, to] = useState(() => params.get("to") ?? today());
+    [start, from] = useTabValue("stats.from", params.get("from") ?? today()),
+    [end, to] = useTabValue("stats.to", params.get("to") ?? today());
   function profileURL(player: string) {
     const query = new URLSearchParams({ player, period });
     if (period === "Custom Range") {
@@ -123,11 +124,27 @@ export default function Stats(props: Screen & { blocked: boolean }) {
     }
     return "?" + query;
   }
-  const [minimum, min] = useState(provisionalGames),
-    [pair, shared] = useState(defaultMeetings);
-  const [term, search] = useState(""),
-    [qualified, filter] = useState(false);
-  const order = useOrder<Metric>("rate");
+  const [minimum, min] = useTabValue("stats.minimum", provisionalGames),
+    [pair, shared] = useTabValue("stats.pair", defaultMeetings);
+  const [term, search] = useTabValue("stats.term", ""),
+    [qualified, filter] = useTabValue("stats.qualified", false);
+  const [sort, setSort] = useTabValue<Metric>("stats.sort", "rate");
+  const [desc, reverse] = useTabValue("stats.desc", true);
+  const order = {
+    sort,
+    desc,
+    change: (metric: Metric) => {
+      setSort(metric);
+      reverse(metric === sort ? !desc : true);
+    },
+  };
+  const [offset, remember] = useTabValue("stats.scroll", { x: 0, top: 0 });
+  useEffect(() => {
+    const requested = periods.find((p) => p === params.get("period"));
+    if (requested) select(requested);
+    if (params.has("from")) from(params.get("from")!);
+    if (params.has("to")) to(params.get("to")!);
+  }, [params, select, from, to]);
   const { league, error, retry } = useStats(props.data, period, start, end);
   const id = params.get("player");
   const nav = useNavigate(),
@@ -174,7 +191,13 @@ export default function Stats(props: Screen & { blocked: boolean }) {
   useLayoutEffect(() => {
     if (id || !league) return;
     const stored = back.current;
-    if (!stored) return;
+    if (!stored) {
+      if (table.current) {
+        table.current.scrollLeft = offset.x;
+        table.current.scrollTop = offset.top;
+      }
+      return;
+    }
     back.current = undefined;
     const el = table.current;
     if (el) {
@@ -202,14 +225,10 @@ export default function Stats(props: Screen & { blocked: boolean }) {
   return (
     <>
       <div className="row">
-        <h1>Stats</h1>
-        <button
-          onClick={() =>
-            document.getElementById("manage-roster")?.scrollIntoView()
-          }
-        >
+        <h1 className="app-page-title">Stats</h1>
+        <Link className="text-link" to="/players">
           Manage players
-        </button>
+        </Link>
       </div>
       <label>
         Date range
@@ -321,6 +340,12 @@ export default function Stats(props: Screen & { blocked: boolean }) {
                   <div
                     className="stat-scroll"
                     ref={table}
+                    onScroll={(e) =>
+                      remember({
+                        x: e.currentTarget.scrollLeft,
+                        top: e.currentTarget.scrollTop,
+                      })
+                    }
                     tabIndex={0}
                     role="region"
                     aria-label="Player statistics"
@@ -373,9 +398,53 @@ export default function Stats(props: Screen & { blocked: boolean }) {
           )}
         </>
       )}
-      <div id="manage-roster">
-        <Roster {...props} />
-      </div>
     </>
+  );
+}
+
+export function DirectoryProfile({
+  id,
+  ids,
+  ...props
+}: Screen & { id: string; ids: string[] }) {
+  const nav = useNavigate(),
+    location = useLocation();
+  const { league, error, retry } = useStats(props.data, "All Time", "", "");
+  const [minimum] = useTabValue("stats.minimum", provisionalGames);
+  const [pair] = useTabValue("stats.pair", defaultMeetings);
+  const current =
+    league &&
+    rank(league.lines, "rate", true, minimum).find(
+      (entry) => entry.line.id === id,
+    );
+  function close() {
+    if (location.state?.fromDirectory) nav(-1);
+    else nav("/players", { replace: true });
+  }
+  if (!league)
+    return (
+      <div role="status">
+        {error ?? "Loading profile…"}
+        {error && <button onClick={retry}>Retry</button>}
+        <button onClick={close}>Close</button>
+      </div>
+    );
+  return (
+    <Profile
+      {...props}
+      id={id}
+      league={league}
+      range="All Time"
+      pair={pair}
+      line={current?.line}
+      place={current?.place}
+      qualified={current?.qualified}
+      metric={columns.rate}
+      order={ids}
+      close={close}
+      change={(next) =>
+        nav("/players/" + next, { replace: true, state: location.state })
+      }
+    />
   );
 }

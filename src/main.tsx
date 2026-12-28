@@ -1,40 +1,29 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import {
-  HashRouter,
-  NavLink,
-  Routes,
-  Route,
-  Navigate,
-  useLocation,
-} from "react-router";
-import { Appearance, IconButton } from "./Appearance";
-import {
-  RefreshCw,
-  House,
-  CalendarDays,
-  ChartNoAxesColumn,
-} from "lucide-react";
+import { HashRouter, Routes, Route, Navigate, useLocation } from "react-router";
+import { Account } from "./Account";
+import { Navigation, TabMemory } from "./Navigation";
+import { Roster } from "./Players";
+import { IconButton } from "./Appearance";
+import { RefreshCw } from "lucide-react";
 import { access, client, login } from "./auth";
 import "./style.css";
 import { Schedule, EventRoute } from "./Events";
 const Stats = lazy(() => import("./stats/Stats"));
 import { useRuns } from "./useRuns";
 
-const tabs = [
-  { path: "/", label: "Home", Icon: House },
-  { path: "/events", label: "Events", Icon: CalendarDays },
-  { path: "/stats", label: "Stats", Icon: ChartNoAxesColumn },
-];
-function RouteFocus() {
-  const { pathname } = useLocation();
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    document
-      .querySelector<HTMLElement>("fieldset[tabindex]")
-      ?.focus({ preventScroll: true });
-  }, [pathname]);
-  return null;
+function LegacyEvent() {
+  const loc = useLocation();
+  return (
+    <Navigate
+      replace
+      to={{
+        pathname: loc.pathname.replace(/^\/events/i, "/runs"),
+        search: loc.search,
+        hash: loc.hash,
+      }}
+    />
+  );
 }
 function Header({
   logout,
@@ -47,8 +36,7 @@ function Header({
     <header className="app-bar">
       <strong>Dynasty</strong>
       {children}
-      <Appearance />
-      {logout && <button onClick={logout}>Sign out</button>}
+      <Account logout={logout} />
     </header>
   );
 }
@@ -66,7 +54,7 @@ function Shell({ logout }: { logout: () => void }) {
     );
   const warning = offline ? "You’re offline. Reconnect to continue." : issue;
   return (
-    <HashRouter>
+    <>
       <Header logout={logout}>
         <IconButton
           label="Refresh"
@@ -80,55 +68,61 @@ function Shell({ logout }: { logout: () => void }) {
         {warning || (busy ? "Saving…" : (message ?? ""))}
       </div>
       {data ? (
-        <fieldset
-          key={data.group_id}
-          tabIndex={-1}
-          disabled={busy || !!warning}
-          hidden={!!warning}
-        >
-          <RouteFocus />
-          <Routes>
-            <Route path="/" element={<Schedule data={data} />} />
-            <Route path="/events" element={<Schedule data={data} calendar />} />
-            <Route
-              path="/events/new"
-              element={
-                <EventRoute refresh={refresh} data={data} save={save} edit />
-              }
-            />
-            <Route
-              path="/events/:id"
-              element={<EventRoute refresh={refresh} data={data} save={save} />}
-            />
-            <Route
-              path="/events/:id/edit"
-              element={
-                <EventRoute refresh={refresh} data={data} save={save} edit />
-              }
-            />
-            <Route
-              path="/stats"
-              element={
-                <Suspense fallback={<p>Loading Stats…</p>}>
-                  <Stats blocked={!!warning} data={data} save={save} />
-                </Suspense>
-              }
-            />
-            <Route path="*" element={<Navigate replace to="/" />} />
-          </Routes>
-        </fieldset>
+        <TabMemory key={data.group_id}>
+          <fieldset
+            tabIndex={-1}
+            disabled={busy || !!warning}
+            hidden={!!warning}
+          >
+            <Routes>
+              <Route path="/events/*" element={<LegacyEvent />} />
+              <Route
+                path="/players/:player?"
+                element={<Roster data={data} save={save} blocked={!!warning} />}
+              />
+              <Route
+                path="/runs/:id/games/:game"
+                element={
+                  <EventRoute refresh={refresh} data={data} save={save} />
+                }
+              />
+              <Route path="/" element={<Schedule data={data} />} />
+              <Route path="/runs" element={<Schedule data={data} calendar />} />
+              <Route
+                path="/runs/new"
+                element={
+                  <EventRoute refresh={refresh} data={data} save={save} edit />
+                }
+              />
+              <Route
+                path="/runs/:id"
+                element={
+                  <EventRoute refresh={refresh} data={data} save={save} />
+                }
+              />
+              <Route
+                path="/runs/:id/edit"
+                element={
+                  <EventRoute refresh={refresh} data={data} save={save} edit />
+                }
+              />
+              <Route
+                path="/stats"
+                element={
+                  <Suspense fallback={<p>Loading Stats…</p>}>
+                    <Stats blocked={!!warning} data={data} save={save} />
+                  </Suspense>
+                }
+              />
+              <Route path="*" element={<Navigate replace to="/" />} />
+            </Routes>
+          </fieldset>
+          <Navigation data={data} blocked={!!warning} />
+        </TabMemory>
       ) : (
         !warning && <p>Loading runs…</p>
       )}
-      <nav aria-label="Main">
-        {tabs.map(({ path, label, Icon }) => (
-          <NavLink key={path} to={path}>
-            <Icon aria-hidden />
-            {label}
-          </NavLink>
-        ))}
-      </nav>
-    </HashRouter>
+    </>
   );
 }
 const messages = {
@@ -186,47 +180,49 @@ function App() {
     }
   }
   return (
-    <main className="mx-auto max-w-2xl px-5 pb-32">
-      {state === "approved" ? (
-        <Shell logout={() => act(false)} />
-      ) : (
-        <>
-          <Header
-            logout={
-              ["pending", "error"].includes(state)
-                ? () => act(false)
-                : undefined
-            }
-          />
-          <section className="mt-16">
-            <img
-              width="76"
-              height="76"
-              className="rounded-2xl"
-              src={import.meta.env.BASE_URL + "ball-192.png"}
-              alt=""
+    <HashRouter>
+      <main className="mx-auto max-w-2xl px-5 pb-32">
+        {state === "approved" ? (
+          <Shell logout={() => act(false)} />
+        ) : (
+          <>
+            <Header
+              logout={
+                ["pending", "error"].includes(state)
+                  ? () => act(false)
+                  : undefined
+              }
             />
-            <h1>
-              {state === "pending"
-                ? "Approval required"
-                : "Private basketball runs"}
-            </h1>
-            <p role="status">{messages[state]}</p>
-            {state === "login" ? (
-              <button className="action" onClick={() => act(true)}>
-                Continue with Google
-              </button>
-            ) : (
-              state !== "loading" && (
-                <button className="action" onClick={() => location.reload()}>
-                  Try again
+            <section className="mt-16">
+              <img
+                width="76"
+                height="76"
+                className="rounded-2xl"
+                src={import.meta.env.BASE_URL + "ball-192.png"}
+                alt=""
+              />
+              <h1>
+                {state === "pending"
+                  ? "Approval required"
+                  : "Private basketball runs"}
+              </h1>
+              <p role="status">{messages[state]}</p>
+              {state === "login" ? (
+                <button className="action" onClick={() => act(true)}>
+                  Continue with Google
                 </button>
-              )
-            )}
-          </section>
-        </>
-      )}
-    </main>
+              ) : (
+                state !== "loading" && (
+                  <button className="action" onClick={() => location.reload()}>
+                    Try again
+                  </button>
+                )
+              )}
+            </section>
+          </>
+        )}
+      </main>
+    </HashRouter>
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);

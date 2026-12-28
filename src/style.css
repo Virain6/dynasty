@@ -162,31 +162,6 @@ a.item {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: center;
-  background: var(--panel);
-  padding-bottom: env(safe-area-inset-bottom);
-  border-top: 1px solid var(--rule);
-}
-nav a {
-  flex: 1;
-  max-width: 14rem;
-  display: grid;
-  justify-items: center;
-  padding: var(--sm);
-  font-size: var(--small);
-  border-top: 3px solid transparent;
-}
-nav a.active {
-  font-weight: 800;
-  color: var(--accent);
-  border-color: currentColor;
-}
 summary {
   cursor: pointer;
   min-height: var(--target);
@@ -325,4 +300,168 @@ button[aria-pressed="true"]:focus-visible {
 /* Programmatic route focus is a landmark, not an interactive control. */
 fieldset[tabindex="-1"]:focus {
   outline: none;
+}
+
+.tab-dock {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 5;
+  background: var(--bg);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tab-dock nav {
+  display: flex;
+  max-width: 42rem;
+  margin: auto;
+  padding: var(--xs) 0;
+}
+.tab-dock nav a {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--target);
+  display: grid;
+  gap: var(--xs);
+  justify-items: center;
+  align-content: center;
+  padding: var(--sm) 0;
+  text-align: center;
+  font-size: var(--small);
+  font-weight: 500;
+  color: var(--muted);
+}
+.tab-dock nav a.active {
+  color: var(--action);
+  font-weight: 700;
+}
+.tab-dock nav a.active svg {
+  stroke-width: 2.5;
+}
+.tab-dock nav a:focus-visible {
+  outline-offset: -4px;
+}
+.tab-dock nav a:active {
+  background: var(--surface);
+}
+.resume {
+  max-width: 40rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: auto;
+  background: var(--action);
+  color: var(--on-action);
+  font-weight: 700;
+  padding: var(--gap) var(--gutter);
+}
+main:has(.resume) {
+  padding-bottom: calc(11rem + env(safe-area-inset-bottom));
+}
+html:has(.resume) {
+  scroll-padding-bottom: calc(10rem + env(safe-area-inset-bottom));
+}
+.app-bar button[aria-label="Account settings"] svg {
+  width: 1.625rem;
+  height: 1.625rem;
+}
+.account .setting,
+.account-id,
+.person-row > a {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  min-height: var(--target);
+}
+.account .setting {
+  justify-content: flex-start;
+  width: 100%;
+  color: var(--ink);
+  padding: var(--md) 0;
+}
+.account .setting svg:last-child:not(:first-child) {
+  margin-left: auto;
+}
+.account .setting:last-child {
+  color: var(--error);
+}
+.account-id {
+  padding-block: var(--lg);
+  border-bottom: 1px solid var(--divider);
+}
+.account-id svg {
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--action);
+}
+.account-id strong {
+  font-size: var(--body);
+}
+.directory {
+  background: none;
+  box-shadow: none;
+  margin: 0;
+  padding: 0;
+}
+.directory h1,
+.app-page-title {
+  font: 700 var(--page-size)/1 var(--font-display);
+  text-transform: uppercase;
+}
+.directory .item {
+  border: 0;
+  margin: 0;
+  padding: var(--xs) 0;
+}
+.person-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--xs);
+}
+.person-row > a {
+  font-weight: 600;
+  flex: 1 1 8rem;
+  min-width: 0;
+  gap: var(--sm);
+}
+.initials {
+  background: var(--raised);
+  color: var(--action);
+  font-size: var(--small);
+  border-radius: 50%;
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.person-row .row {
+  gap: 0;
+  margin-left: auto;
+  font-size: var(--small);
+}
+.person-row button:last-child {
+  color: var(--muted);
+}
+.tab-dock nav a.active span {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  text-decoration-thickness: 2px;
+}
+.tab-dock nav a {
+  padding-bottom: var(--gap);
+}
+body:has(dialog.account[open]) {
+  overflow: hidden;
+}
+main:has(.app-page-title) fieldset[tabindex] > section:not(.directory) {
+  background: none;
+  box-shadow: none;
+  padding-inline: 0;
+  border-radius: 0;
+}
+@media (max-width: 22rem) {
+  .person-row .row {
+    font-size: var(--meta-size);
+  }
 }

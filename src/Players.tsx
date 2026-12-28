@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { Link, useParams } from "react-router";
+import { useTabValue } from "./Navigation";
+import { lazy, Suspense, useState } from "react";
 import {
   answers,
   confirmed,
@@ -113,19 +115,25 @@ export function PlayerForm({
     </form>
   );
 }
-export function Roster(props: Screen) {
+const DirectoryProfile = lazy(() =>
+  import("./stats/Stats").then((module) => ({
+    default: module.DirectoryProfile,
+  })),
+);
+export function Roster(props: Screen & { blocked: boolean }) {
+  const { player } = useParams();
   const { data, save } = props;
-  const [term, setTerm] = useState("");
-  const [archived, include] = useState(false);
+  const [term, setTerm] = useTabValue("directory.search", "");
+  const [archived, include] = useTabValue("directory.archived", false);
   const [editing, edit] = useState("");
   const players = editing
     ? data.players.filter((p) => p.id === editing)
     : search(data.players, term, archived);
   return (
     <>
-      <section>
+      <section className="directory">
         <div className="row">
-          <h2>Players</h2>
+          <h1>Players</h1>
           <button disabled={!!editing} onClick={() => edit("new")}>
             Add player
           </button>
@@ -171,8 +179,16 @@ export function Roster(props: Screen) {
                     }}
                   />
                 ) : (
-                  <>
-                    <Identity player={p} players={data.players} />
+                  <div className="person-row">
+                    <Link
+                      to={"/players/" + p.id}
+                      state={{ fromDirectory: true }}
+                    >
+                      <span className="initials" aria-hidden>
+                        {Array.from(p.display_name)[0]?.toUpperCase()}
+                      </span>
+                      <Identity player={p} players={data.players} />
+                    </Link>
                     <div className="row">
                       <button onClick={() => edit(p.id)}>Edit</button>
                       <button
@@ -196,13 +212,22 @@ export function Roster(props: Screen) {
                         {p.archived_at ? "Restore" : "Archive"}
                       </button>
                     </div>
-                  </>
+                  </div>
                 )}
               </div>
             ))}
           </>
         )}
       </section>
+      {player && !props.blocked && (
+        <Suspense fallback={<p role="status">Loading profile…</p>}>
+          <DirectoryProfile
+            {...props}
+            id={player}
+            ids={players.map((p) => p.id)}
+          />
+        </Suspense>
+      )}
     </>
   );
 }

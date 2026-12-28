@@ -92,3 +92,9 @@ For future changes, add date, decision ID, reason, status (proposed/accepted/sup
 ## D1 checkpoint · owner approved
 
 D1 is the approved foundation. Preserve M5-C, the C2 achievement emblem and the original upright 03 Summit wordmark direction. Review artwork separately before promotion. D2 moves appearance and sign-out into account settings. D3 replaces the temporary ridge illustration with atmospheric photographic imagery matching the supplied references. Keep the typography hierarchy, minimal dividers and open lists. Use the references as the visual quality target for every slice.
+
+## M4 · D2 application shell · local review
+
+- Use hash navigation with canonical Runs URLs and history replacement for old Events links. Keep player identity separate from the signed-in account. Roster actions now live in Players. Preserve M3 profile links, including their period. Directory profiles use All Time.
+- Open account settings over the current route so changing appearance preserves the underlying screen. No new account privileges, claims or backend contracts. Keep sign-out local to the device.
+- Keep visited paths, filters and scroll positions in memory within the group session. Only appearance persists on the device. Use the existing in-progress status for one Resume run shortcut to run details until D6 supports dedicated Run Mode.
