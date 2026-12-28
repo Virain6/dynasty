@@ -1,3 +1,4 @@
+import { sideName } from "./recap";
 import { useEffect, useState } from "react";
 import { PlayerForm } from "./Players";
 import {
@@ -156,6 +157,19 @@ export function GameEditor({
       return "Review RSVP";
   }
   function record() {
+    if (
+      original &&
+      current &&
+      current.winner_side !== winner &&
+      !confirm(
+        "Change Game " +
+          original.sequence +
+          " winner to " +
+          sideName(original, winner === "A" ? 0 : 1) +
+          "? Results will update for all participants.",
+      )
+    )
+      return;
     const score_a = x ? +x : null,
       score_b = y ? +y : null;
     const same = (a: string[], b: string[]) =>
@@ -202,7 +216,7 @@ export function GameEditor({
     );
   }
   return (
-    <div>
+    <div className="editor">
       <h3>{original ? "Correct Game " + original.sequence : "New game"}</h3>
       {changed && (
         <div role="alert">
@@ -246,6 +260,53 @@ export function GameEditor({
         </div>
       )}
       {notice && <p role="alert">{notice}</p>}
+      {original && (
+        <div className="editor-sides">
+          <span>{sideName(original, 0)}</span>
+          <span>{sideName(original, 1)}</span>
+        </div>
+      )}
+      <div className="row">
+        {["A", "B"].map((side) => (
+          <button
+            key={side}
+            aria-pressed={winner === side}
+            onClick={() => win(side)}
+          >
+            {side} wins{winner === side ? " ✓" : ""}
+          </button>
+        ))}
+      </div>
+      <details open={original?.score_a != null}>
+        <summary>Optional scores</summary>
+        <div className="time">
+          <label>
+            Score A
+            <input
+              inputMode="numeric"
+              value={x}
+              onChange={(e) => scoreA(e.target.value)}
+            />
+          </label>
+          <label>
+            Score B
+            <input
+              inputMode="numeric"
+              value={y}
+              onChange={(e) => scoreB(e.target.value)}
+            />
+          </label>
+        </div>
+        <button
+          onClick={() => {
+            scoreA("");
+            scoreB("");
+          }}
+        >
+          Clear scores · Winner only
+        </button>
+      </details>
+      <h3>Participants</h3>
       {sides.map((t, i) => {
         const side = i ? "B" : "A";
         return (
@@ -275,7 +336,13 @@ export function GameEditor({
                 </select>
               </label>
             ) : (
-              <h3>Side {side}</h3>
+              <h3>
+                Side {side}
+                {original &&
+                (i ? original.source_team_b : original.source_team_a)
+                  ? " · " + sideName(original, i)
+                  : ""}
+              </h3>
             )}
             {t.map((id) => (
               <div className="row" key={id}>
@@ -397,38 +464,6 @@ export function GameEditor({
           </div>
         );
       })}
-      <div className="row">
-        {["A", "B"].map((side) => (
-          <button
-            key={side}
-            aria-pressed={winner === side}
-            onClick={() => win(side)}
-          >
-            {side} wins{winner === side ? " ✓" : ""}
-          </button>
-        ))}
-      </div>
-      <details open={original?.score_a != null}>
-        <summary>Optional scores</summary>
-        <div className="time">
-          <label>
-            Score A
-            <input
-              inputMode="numeric"
-              value={x}
-              onChange={(e) => scoreA(e.target.value)}
-            />
-          </label>
-          <label>
-            Score B
-            <input
-              inputMode="numeric"
-              value={y}
-              onChange={(e) => scoreB(e.target.value)}
-            />
-          </label>
-        </div>
-      </details>
       <p aria-live="polite">{invalid}</p>
       <button
         className="action"

@@ -115,3 +115,11 @@ Open Run Mode from a run. Accept or change the matchup, tap a player to replace 
 Use winner only, enter a final score or optionally keep score live with undo, adjustment and display-side swap. No target, margin or rotation is enforced. Next matchup reloads the saved teams. Rematch and keeping eligible finishing players are explicit choices. Historical corrections and archive/restore remain under Games.
 
 Resume run opens the last active local gameplay view directly. Use Run to return to the overview. Without a recoverable game, the shortcut opens the in-progress run overview or stays hidden if none exists. A suggested side below the target size or shorter than its opponent offers + Pickup directly below the names. Cancel returns to the suggestion. Proceeding short is always allowed with a nonempty side.
+
+## D7 completed runs
+
+Open a completed run from Home or Runs. Review actual participant and game totals, source-team records, joint leaders, streaks and standings. Select a participant for their run-specific results. Follow any result to the saved game. Games supports chronological sorting, actual lineups, confirmed winner changes, reversible archive and missed results appended in recorded order. Use Share recap or Share performance for a local preview, then explicitly choose Save image or a supported native file share. Check names and location before distributing any file.
+
+### Future functional requirement · chronological corrections
+
+Support inserting missed games in their actual chronological position and reordering games within a run. Preserve permanent game IDs, actual lineups and reversible history. Require authorized, atomic, conflict-checked and audited changes. Recalculate affected histories and stats. Today missed games append, so streaks, recent form, cumulative trends and other sequence-dependent results can differ from actual play order. No database changes during this design phase.

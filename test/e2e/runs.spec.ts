@@ -244,7 +244,7 @@ test("eleven players, independent games, recovery and shared corrections", async
   lose();
   await tap("Save game");
   await tap("Retry submission");
-  await expect(game(1)).toContainText("B won · —");
+  await expect(game(1)).toContainText("Ridge won · No score");
   await start();
   await expect(
     page.getByRole("button", { name: "Remove Court 05 from B" }),
@@ -283,6 +283,7 @@ test("eleven players, independent games, recovery and shared corrections", async
   await page.getByText("Optional scores").click();
   await page.getByLabel("Score A").fill("11");
   await page.getByLabel("Score B").fill("9");
+  page.once("dialog", (d) => d.accept());
   await tap("Save correction");
   await expect(game(1)).toContainText("11 – 9");
   page.once("dialog", (d) => d.accept());
@@ -353,7 +354,7 @@ test("eleven players, independent games, recovery and shared corrections", async
   await tap("B wins");
   page.once("dialog", (d) => d.accept());
   await tap("Save game");
-  await expect(game(6)).toContainText("B won");
+  await expect(game(6)).toContainText("Lake won");
   await tapSection(page, "Teams");
   await tap("Discard preview");
   // A recorder cannot overwrite a newer shared draw through a local move.
@@ -500,6 +501,7 @@ test("statistics range, navigation, refresh and corrections", async ({
   const game = other.locator("article").filter({ hasText: "Game 2 ·" });
   await game.getByText("Correct").click();
   await button("A wins", other).click();
+  other.once("dialog", (d) => d.accept());
   await button("Save correction", other).click();
   await expect(game).toContainText("A won");
   const gameLink = game.getByRole("link", { name: "Game link" });
@@ -769,5 +771,176 @@ for (const theme of ["dark", "light"])
       await tap("Lake wins");
       await tap("Save result");
       await expect(page.getByText("Game 3 saved")).toBeVisible();
+    },
+  );
+
+for (const theme of ["dark", "light"])
+  test(
+    "D7 " +
+      theme +
+      " recap, exports, correction, archive, restore and missed game",
+    async ({ page }) => {
+      test.skip(!process.env.TEST_SOCKET, "Use test:integration");
+      test.setTimeout(60000);
+      await connect(page, 0);
+      await page.addInitScript(
+        (theme) =>
+          localStorage.setItem(
+            "dynasty.appearance.v1",
+            JSON.stringify({ theme, reduced: true }),
+          ),
+        theme,
+      );
+      await page.setViewportSize({ width: 390, height: 844 });
+      const out = process.env.D7_SCREENSHOTS;
+      const snap = async (name: string, standings = false) => {
+        await page.mouse.move(0, 0);
+        await page.evaluate(async () => {
+          await document.fonts.ready;
+          window.scrollTo(0, 0);
+        });
+        if (standings)
+          await page
+            .locator(".recap table")
+            .evaluate((el) =>
+              el.parentElement
+                ?.querySelector(".recap-actions")
+                ?.scrollIntoView({ block: "start" }),
+            );
+        expect(await page.evaluate(() => document.body.scrollWidth)).toBe(390);
+        if (out)
+          await page.screenshot({
+            path: out + "/d7-" + name + "-" + theme + ".png",
+          });
+      };
+      const tap = (name: string) =>
+        page
+          .getByRole("button", { name, exact: true })
+          .click({ timeout: 4000 });
+      const section = (name: string) => tapSection(page, name);
+      const check = async (record: string, streak: string, rank: string) => {
+        const rows = page.locator(".recap tbody tr");
+        await expect(rows).toHaveCount(8);
+        const jay = rows.filter({ hasText: "Jay" });
+        await expect(jay).toContainText(record);
+        await expect(jay.locator("td").last()).toHaveText(streak);
+        await expect(
+          rows.filter({ hasText: "Eva" }).locator("td").first(),
+        ).toHaveText(rank);
+        await expect(page.locator(".team-record").first()).toContainText(
+          record,
+        );
+      };
+      const graphic = async (name: string, height = 1350) => {
+        const img = page.getByRole("dialog").locator("img");
+        await expect(img).toBeVisible({ timeout: 20000 });
+        await expect
+          .poll(() =>
+            img.evaluate((el: HTMLImageElement) => [
+              el.naturalWidth,
+              el.naturalHeight,
+            ]),
+          )
+          .toEqual([1080, height]);
+        await snap(name);
+        const download = page.waitForEvent("download");
+        await page.getByRole("link", { name: "Save image" }).click();
+        const file = await download;
+        if (out)
+          await file.saveAs(out + "/share-" + name + "-" + theme + ".png");
+      };
+      await page.goto("./#/runs/" + process.env["RECAP_" + theme]);
+      await page.getByText("Continue with Google").click();
+      await check("3–0", "3W", "4");
+      await snap("group");
+      await snap("standings", true);
+      await tap("Share recap");
+      await graphic("summary");
+      await page
+        .getByLabel("Graphic", { exact: true })
+        .selectOption({ label: "Top five" });
+      await graphic("top");
+      await tap("Close");
+      await page.getByLabel("Player recap").selectOption({ label: "Jay" });
+      await expect(page.getByText("Game by game")).toBeVisible();
+      await snap("player");
+      await tap("Share performance");
+      await graphic("personal", 1920);
+      await tap("Close");
+      await section("Games");
+      const game = page
+        .locator(".history-game")
+        .filter({ hasText: "Game 4 ·" });
+      await expect(game).toContainText("No score");
+      await snap("history");
+      await tap("Newest first ↓");
+      await expect(page.locator(".history-game").first()).toContainText(
+        "Game 1 ·",
+      );
+      await tap("Oldest first ↑");
+      await page
+        .locator(".history-game")
+        .filter({ hasText: "Game 3 ·" })
+        .getByText("Correct")
+        .click();
+      await expect(page.getByLabel("Score A")).toHaveValue("11");
+      await snap("scored");
+      page.once("dialog", (d) => d.accept());
+      await tap("Discard game");
+      await game.locator("summary").click();
+      await expect(game).toContainText("Jay, Sam, Leo");
+      await snap("expanded");
+      await game.getByText("Correct").click();
+      await tap("B wins");
+      await snap("edit");
+      page.once("dialog", (d) => d.dismiss());
+      await tap("Save correction");
+      await expect(page.getByText("Correct Game 4")).toBeVisible();
+      page.once("dialog", (d) => d.accept());
+      await tap("Save correction");
+      await expect(game).toContainText("Lake won");
+      await section("Overview");
+      await check("2–1", "1L", "1");
+      await snap("corrected", true);
+      await section("Games");
+      page.once("dialog", (d) => d.accept());
+      await game.getByText("Archive", { exact: true }).click();
+      await expect(page.getByText("Games (3)")).toBeVisible();
+      await section("Overview");
+      await check("2–0", "2W", "4");
+      await snap("after-archive", true);
+      await section("Games");
+      await tap("Archived games");
+      await expect(game.getByText("Restore")).toBeVisible();
+      await snap("archive");
+      await tap("Restore");
+      await expect(page.getByText("Games (4)")).toBeVisible();
+      await section("Overview");
+      await check("2–1", "1L", "1");
+      await snap("restored", true);
+      await section("Games");
+      await expect(game).toContainText("No score");
+      await tap("Add game");
+      for (const [side, slot] of [
+        ["A", "3"],
+        ["B", "1"],
+      ])
+        await page
+          .locator("label")
+          .filter({ hasText: "Side " + side })
+          .locator("select")
+          .selectOption(slot);
+      await tap("A wins");
+      await snap("missed");
+      await tap("Save game");
+      await expect(page.getByText("Games (5)")).toBeVisible();
+      await section("Overview");
+      await check("2–2", "2L", "1");
+      await page.goto("./#/runs/" + process.env.EMPTY_RECAP);
+      await expect(page.locator(".recap h2")).toHaveText("No games recorded");
+      await expect(
+        page.getByRole("button", { name: "Share recap" }),
+      ).toHaveCount(0);
+      await snap("empty");
     },
   );

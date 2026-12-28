@@ -52,6 +52,9 @@ for (const theme of ["dark", "light"])
       const games = [1, 2].map((sequence) => ({
         sequence,
         id: "g" + sequence,
+        event_id: "2",
+        version: 1,
+        group_id: "test",
         a: ["0", "1"],
         b: ["2", "6"],
         winner_side: "A",

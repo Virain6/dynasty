@@ -1,0 +1,249 @@
+.recap-hero {
+  margin: calc(-1 * var(--md)) calc(-1 * var(--gutter)) 0;
+  padding: 2rem var(--gutter) 2.6rem;
+  background:
+    linear-gradient(transparent 74%, var(--bg)),
+    linear-gradient(90deg, #051717ef, #08191965 68%, transparent),
+    url("./summit.jpg") right center/cover;
+  color: #f5f7f3;
+  text-shadow: 0 1px 6px #061718;
+}
+.recap-hero h1 {
+  font: 800 3.4rem/0.96 var(--font-display);
+  margin: 0 0 var(--sm);
+  text-transform: uppercase;
+}
+.recap-hero p {
+  font-weight: 600;
+}
+.recap-switch,
+.recap-actions,
+.recap-numbers,
+.recap-results {
+  display: flex;
+  gap: var(--gap);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.recap-switch select {
+  width: auto;
+  max-width: 65%;
+  border: none;
+  background: var(--bg);
+  color: var(--ink);
+}
+.recap-switch button[aria-pressed="true"] {
+  outline: none;
+  box-shadow: inset 0 -3px var(--action);
+}
+.recap-switch button,
+.recap-actions > * {
+  font: 700 1.25rem var(--font-display);
+  text-transform: uppercase;
+}
+.recap-actions {
+  margin-block: var(--lg);
+}
+.recap-actions > * {
+  flex: 1;
+  padding-inline: var(--xs);
+}
+.recap-numbers {
+  font: 700 1rem var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  gap: 0.5rem;
+  margin: var(--gap) 0;
+}
+.recap-numbers b,
+.recap-line b {
+  font: 600 2.9rem/1.25 var(--font-number);
+  color: var(--stat);
+  letter-spacing: 0;
+}
+.recap-numbers b:not(:first-child) {
+  margin-left: auto;
+}
+.recap h2,
+.recap-share h2,
+.history h2,
+.history .editor h3:first-child {
+  font: 700 1.85rem/1.1 var(--font-display);
+  text-transform: uppercase;
+  margin: var(--gutter) 0 var(--sm);
+}
+.recap-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+  width: 100%;
+  text-align: left;
+  padding: var(--xs) 0;
+  font-weight: 600;
+  color: var(--ink);
+}
+.recap-line b {
+  font-size: 1.5rem;
+  white-space: nowrap;
+}
+.team-record::before {
+  content: "";
+  height: 1rem;
+  border-left: 4px solid var(--action);
+}
+.team-record b {
+  margin-left: auto;
+}
+.recap-results a {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 48px;
+  color: var(--action);
+  font-weight: 700;
+  background: var(--surface);
+}
+.recap table {
+  width: 100%;
+  font-size: var(--meta-size);
+  text-align: right;
+}
+.recap :is(th, td) {
+  padding: 2px;
+  white-space: nowrap;
+}
+.recap :is(th, td):nth-child(2) {
+  white-space: normal;
+  text-align: left;
+}
+.recap td button {
+  text-align: left;
+  padding-inline: 0;
+}
+.recap {
+  padding-bottom: var(--lg);
+  border-bottom: 1px solid var(--divider);
+}
+.recap-note,
+.recap-share p {
+  font-size: var(--meta-size);
+  color: var(--muted);
+  margin-block: var(--sm);
+}
+.recap-share {
+  margin: auto;
+  background: var(--bg);
+  color: var(--ink);
+  padding: var(--md);
+  width: min(100%, 30rem);
+  max-height: 95dvh;
+  overflow: auto;
+}
+.recap-share::backdrop {
+  background: #051514c9;
+}
+.recap-share img {
+  margin: var(--gap) auto;
+  max-height: 55dvh;
+  max-width: 100%;
+  object-fit: contain;
+}
+.recap-share h2,
+.history h2 {
+  margin: 0;
+}
+.recap-share select {
+  width: 100%;
+}
+body:has(.recap-share[open]) {
+  overflow: hidden;
+}
+.history:not([hidden]) {
+  padding: 0;
+  margin: 0;
+  background: none;
+  box-shadow: none;
+}
+.history article {
+  border-top: 1px solid var(--divider);
+  padding-block: var(--gap);
+}
+.history .match-result {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  font: 700 1.65rem var(--font-display);
+}
+.match-result b {
+  color: var(--stat);
+  font: 600 1.6rem var(--font-number);
+}
+.history details p {
+  padding-block: var(--xs);
+}
+.history summary {
+  color: var(--action);
+}
+.history .editor .time input {
+  font: 600 2rem var(--font-number);
+  text-align: center;
+  color: var(--stat);
+}
+.history .editor > .row button {
+  flex: 1;
+  font: 700 1.4rem var(--font-display);
+}
+.history .editor > .action {
+  width: 100%;
+}
+.player-numbers {
+  justify-content: space-between;
+}
+.player-numbers span {
+  display: grid;
+  gap: var(--xs);
+}
+.player-numbers span:last-child {
+  text-align: right;
+}
+.player-numbers b {
+  font-size: clamp(2rem, 10vw, 2.75rem);
+}
+
+.editor-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  text-align: center;
+  font: 700 1.7rem var(--font-display);
+  color: var(--action);
+}
+.editor-sides span + span {
+  color: var(--stat);
+}
+.history-game h3 {
+  font-size: var(--meta-size);
+  color: var(--muted);
+}
+.history-game .row {
+  gap: 0;
+}
+.history-game .row > * {
+  font-size: var(--meta-size);
+  padding-inline: var(--xs);
+}
+.history-game summary {
+  font-size: var(--meta-size);
+}
+.history-game details:not([open]) {
+  float: left;
+  margin-right: var(--sm);
+}
+.history-game {
+  display: flow-root;
+}
+@media (max-width: 360px) {
+  .history-game details:not([open]) {
+    float: none;
+  }
+}

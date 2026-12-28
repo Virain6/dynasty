@@ -37,3 +37,9 @@ Once verified player linking exists, automatically mark the linked creator Going
 - Evaluate screen wake lock during active scoring and release when leaving it.
 - Test one-handed play, rotation, interruption and recovery on a physical iPhone.
 - Make clear that scoring is local to this device and unsaved progress can disappear if the tab closes or storage is unavailable.
+
+## D7 approved functionality · visual polish pending
+
+- Use the dedicated 4:5 and 9:16 photographs when supplied. Match the original approved poster compositions more closely and integrate the final production wordmark and artwork.
+- Preserve dynamic names, text and statistics. Feature only earned achievements once the achievement system exists.
+- Improve spacing and hierarchy in the historical game list.

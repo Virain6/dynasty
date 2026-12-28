@@ -131,3 +131,11 @@ D1 is the approved foundation. Preserve M5-C, the C2 achievement emblem and the 
 Approved full-screen searchable substitutions, native matchup selectors, device-local scoring and the existing participation rules. Defer synchronized scoring, exclusive ownership, handover, substitution timestamps and playing-time tracking.
 
 Prefer the most recently active recoverable game for the global shortcut, including a game started on a scheduled run. Ignore setup previews, canceled or completed runs and unavailable events. Preserve overview fallback for an in-progress run. Next-game pickups use the same optional draft-only picker.
+
+## D7 approved functionality
+
+- D6 approved at 1d50df5. Use the existing completed Overview for the recap. Keep booking information and RSVPs separate from game participation.
+- With no verified account link, require an explicit player choice. The portrait graphic shows that participant's run streak. Never claim the viewer earned anything or infer a career milestone.
+- Approved run standings use wins, include guests, equal win totals share rank, paginate cutoff ties, and separate team records by draw revision. No change to league qualification.
+- Render the approved Summit photograph and licensed typography locally. Both themes use identical photographic export art. Preview, save and native sharing are separate user actions. No public uploads.
+- Existing versioned commands append missed games, correct results in place and archive or restore them. Moving games within history and exposing the private journal require separate API decisions.

@@ -1,3 +1,4 @@
+import { Recap } from "./RunRecap";
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { Pencil, Share, ChevronLeft } from "lucide-react";
@@ -82,19 +83,24 @@ export function RunDetails(
         </Link>
       </div>
       {message && <p role="status">{message}</p>}
-      <h1 className="app-page-title">{date.format(start)}</h1>
-      <p className="when">
-        <b>
-          {clock.format(start)}
-          {e.ends_at &&
-            " – " +
-              (local(e.ends_at).slice(0, 10) !== local(e.starts_at).slice(0, 10)
-                ? date.format(new Date(e.ends_at)) + " "
-                : "") +
-              clock.format(new Date(e.ends_at))}
-        </b>{" "}
-        {e.location && " · " + e.location}
-      </p>
+      {!(finished && tab === "Overview") && (
+        <>
+          <h1 className="app-page-title">{date.format(start)}</h1>
+          <p className="when">
+            <b>
+              {clock.format(start)}
+              {e.ends_at &&
+                " – " +
+                  (local(e.ends_at).slice(0, 10) !==
+                  local(e.starts_at).slice(0, 10)
+                    ? date.format(new Date(e.ends_at)) + " "
+                    : "") +
+                  clock.format(new Date(e.ends_at))}
+            </b>{" "}
+            {e.location && " · " + e.location}
+          </p>
+        </>
+      )}
       <div className="run-tabs" role="group" aria-label="Run sections">
         {tabs.map((t) => (
           <Link
@@ -110,12 +116,30 @@ export function RunDetails(
           </Link>
         ))}
       </div>
+      {finished &&
+        tab === "Overview" &&
+        session.play &&
+        !session.failed &&
+        !session.pending && (
+          <Recap
+            key={e.id}
+            event={e}
+            play={session.play}
+            group={data.group_id}
+          />
+        )}
       {tab === "Overview" && (
         <div className="overview">
           <div className="eyebrow">
             {statuses[e.status]} · Target {e.target_team_size}
           </div>
-          <h2>{e.title}</h2>
+          <h2>{finished ? "Booking & RSVPs" : e.title}</h2>
+          {finished && (
+            <p>
+              {date.format(start)} · {clock.format(start)}{" "}
+              {e.ends_at && "– " + clock.format(new Date(e.ends_at))}
+            </p>
+          )}
           {(current || finished) && games ? (
             <>
               <h2 className="result">

@@ -115,3 +115,9 @@ Partition eligible Going players with the existing fill-first or even size rules
 ### D6 substitution interpretation
 
 Count each permanent player once per game they played. An outgoing participant and their substitute share the same side's outcome and count as teammates even if their minutes never overlapped. Returning to play adds no second credit. Resting players and replacements removed before play get no credit. A scored game's differential is the whole team's final margin for each participant. There is no individual scoring or on-court plus/minus. Winner-only scores remain null.
+
+## D7 run summaries
+
+Use the same validated game and appearance histories as Stats, scoped to one completed run. Include all actual participants, including guests and players subsequently archived. Display their record, rate, current streak and longest winning streak for this run only. The table orders by wins with shared competition ranks and alphabetical display within a tie. No season qualification or awards apply. The Top Five export includes every player ranked fifth or better, five rows per image. Equal leaders share Most wins. The closest scored game minimizes absolute margin among complete scores, with the earliest sequence breaking ties. Never infer a margin for winner-only results.
+
+For team records, count each named source slot once per game under its saved draw revision. A modified lineup retains its source label. Custom sides have no enduring team identity. Compute participant credit solely from actual sides regardless of team labels. A missed game appended at the end affects streaks in recorded order.

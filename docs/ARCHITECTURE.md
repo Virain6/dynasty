@@ -109,3 +109,7 @@ Home.tsx consumes the existing schedule and confirmed helpers. No new data fetch
 RunDetails opens the court with ?court. EventPlay reuses usePlay for membership-checked snapshots and atomic writes. RunMode renders court.ts transitions. courtStorage retains a draft with IDs, scores, undo history, source and reviewed revisions, game sequence and submission UUID in sessionStorage scoped by account, group and run. No player names, API snapshots or credentials enter that draft. Clear it on confirmed save or access loss. Recovery needs the same tab, storage availability and fresh authorization. This is no offline queue.
 
 Check for a saved UUID, new sequence and changed team revision before submission. Warn on matching outcomes even with sides reversed. A different scorer can still save the same real-world game concurrently with a different UUID. See [D6 verification](D6-VERIFICATION.md).
+
+## D7 recaps
+
+RunDetails passes the authorized event snapshot to RunRecap. recap.ts verifies scope, reuses analyze and groups named teams by draw. No persisted aggregates. usePlay reloads after an acknowledged write. The share dialog calls poster.ts only on demand, waits for bundled fonts and the Summit image, and creates an in-memory PNG. The preview and download share the same blob. Replace it when inputs change and revoke its object URL when disposed. Use file sharing only when supported. No service-worker cache entries for private outputs.

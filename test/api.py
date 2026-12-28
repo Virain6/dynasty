@@ -202,6 +202,22 @@ def play_checks():
         request(member,"rpc/save_play_change",200,"POST",dict(g=group,request_id=str(uuid.uuid4()),
             command=dict(op="teams",event_id=court,version=0,teams=[roster[:4],roster[4:8],roster[8:]])))
         os.environ["COURT_"+theme]=court
+        recap=run(op="event", version=0, title="Evening basketball", location="North Gym",
+                  starts_at="2032-01-07T00:00Z",status="completed",target_team_size=3)
+        for player in roster[:8]:
+            run(op="rsvp",version=0,id=player,event_id=recap,status="yes")
+        teams=[roster[:3],roster[3:5],roster[5:8]]
+        def record(**values):
+            return request(member,"rpc/save_play_change",200,"POST",dict(g=group,request_id=str(uuid.uuid4()),
+                command=dict(event_id=recap,version=0,**values)))
+        record(op="teams",teams=teams)
+        for left,right,score in [(1,2,7),(1,3,9),(2,3,8),(1,2,None)]:
+            record(op="game",a=teams[left-1],b=teams[right-1],winner_side="A",reviewed=1,
+                   source_team_a=left,source_team_b=right,source_soft_revision=1,
+                   score_a=11 if score else None,score_b=score)
+        os.environ["RECAP_"+theme]=recap
+    os.environ["EMPTY_RECAP"]=run(op="event",version=0,title="Open gym",starts_at="2032-01-09T00:00Z",
+        status="completed",target_team_size=4)
     os.environ["STATS_EVENT"] = stats_event
     return fixture
 
@@ -243,6 +259,14 @@ try:
         subprocess.run(["npm", "run", "test:e2e"], check=True, env=dict(
             os.environ, TEST_SOCKET=endpoint, TEST_USERS=json.dumps([(i, token(i)) for i in identities])))
         for theme in ("dark","light"):
+            rid=os.environ["RECAP_"+theme]
+            games=request(token(identities[0]),"rpc/event_play_snapshot",200,"POST",dict(booking=rid))["games"]
+            missed,corrected,*earlier=games
+            assert missed["sequence"]==5 and len(earlier)==3
+            assert corrected["version"]==4 and corrected["winner_side"]=="B" and not corrected["archived_at"]
+            assert all(g["score_a"] is None and g["score_b"] is None for g in (corrected,missed))
+            assert all(g["version"]==1 for g in earlier)
+            print("Recap: correction, archive, restore, missed game, null scores and unchanged earlier games",theme)
             eid=os.environ["COURT_"+theme]
             snapshot=request(token(identities[0]),"rpc/event_play_snapshot",200,"POST",dict(booking=eid))
             pine,lake,ridge=snapshot["teams"]

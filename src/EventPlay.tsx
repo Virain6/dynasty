@@ -1,3 +1,4 @@
+import { sideName } from "./recap";
 import { RunMode } from "./RunMode";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useNavigate } from "react-router";
@@ -31,6 +32,7 @@ export function EventPlay({
   const navigate = useNavigate();
   const target = play?.games.find((g) => g.id === game);
   const selected = useRef<HTMLElement>(null);
+  const [oldest, sort] = useState(false);
   const [archived, show] = useState(false);
   useEffect(() => {
     if (!game || !play) return;
@@ -125,12 +127,14 @@ export function EventPlay({
             submit={submit}
           />
         </div>
-        <section hidden={tab !== "Games"}>
-          {!draft && event.status !== "cancelled" && (
-            <Link className="text-link" to={"/runs/" + event.id + "?court"}>
-              Run Mode →
-            </Link>
-          )}
+        <section className="history" hidden={tab !== "Games"}>
+          {!draft &&
+            event.status !== "cancelled" &&
+            event.status !== "completed" && (
+              <Link className="text-link" to={"/runs/" + event.id + "?court"}>
+                Run Mode →
+              </Link>
+            )}
           <div className="row">
             <h2 tabIndex={-1} ref={heading}>
               Games ({active.length})
@@ -189,9 +193,19 @@ export function EventPlay({
               </button>
             </p>
           )}
-          <button onClick={() => show(!archived)}>
-            {archived ? "Active games" : "Archived games"}
-          </button>
+          {!draft && event.status === "completed" && (
+            <p className="recap-note">
+              Missed games are added at the end of the run.
+            </p>
+          )}
+          <div className="row">
+            <button onClick={() => sort(!oldest)}>
+              {oldest ? "Oldest first ↑" : "Newest first ↓"}
+            </button>
+            <button onClick={() => show(!archived)}>
+              {archived ? "Active games" : "Archived games"}
+            </button>
+          </div>
           {game && !target && (
             <article ref={selected} tabIndex={-1} role="alert">
               Game unavailable.
@@ -200,25 +214,40 @@ export function EventPlay({
           {!history.length && (
             <p>{archived ? "No archived games." : "No games recorded."}</p>
           )}
-          {history.map((g) => (
+          {(oldest ? [...history].reverse() : history).map((g) => (
             <article
-              className="item"
+              className="history-game"
               key={g.id}
               tabIndex={-1}
               ref={game === g.id ? selected : undefined}
             >
               <h3>
-                Game {g.sequence} · {g.winner_side} won · {g.score_a ?? "—"} –{" "}
-                {g.score_b ?? "—"}
+                Game {g.sequence} · {sideName(g, g.winner_side === "A" ? 0 : 1)}{" "}
+                won {g.score_a === null && "· No score"}
               </h3>
-              <p>
-                {g.lineup_kind} · A ({g.a.length}) vs B ({g.b.length})
-              </p>
+              <div className="match-result">
+                <span>
+                  {sideName(g, 0)}
+                  {g.winner_side === "A" && " ✓"}
+                </span>{" "}
+                <b>
+                  {g.score_a === null ? "vs" : g.score_a + " – " + g.score_b}
+                </b>{" "}
+                <span>
+                  {sideName(g, 1)}
+                  {g.winner_side === "B" && " ✓"}
+                </span>
+              </div>
               <details open={game === g.id || undefined}>
                 <summary>Actual lineups</summary>
+                <p>
+                  {g.lineup_kind} · {g.a.length} vs {g.b.length}{" "}
+                  {g.version > 1 && " · v" + g.version}
+                </p>
                 {[g.a, g.b].map((line, i) => (
                   <p key={i}>
-                    {i ? "B" : "A"} · {line.map(members.name).join(", ")}
+                    {sideName(g, i)} ({line.length}) ·{" "}
+                    {line.map(members.name).join(", ")}
                   </p>
                 ))}
                 <p>
@@ -230,43 +259,45 @@ export function EventPlay({
                     : "Custom lineups"}
                 </p>
               </details>
-              <Link
-                className="text-link"
-                to={"/runs/" + event.id + "/games/" + g.id}
-              >
-                Game link
-              </Link>
-              {!archived && (
+              <div className="row">
+                <Link
+                  className="text-link"
+                  to={"/runs/" + event.id + "/games/" + g.id}
+                >
+                  Game link
+                </Link>
+                {!archived && (
+                  <button
+                    disabled={!!draft}
+                    onClick={() => {
+                      open({ base: play, original: g, key: Date.now() });
+                      focus();
+                    }}
+                  >
+                    Correct
+                  </button>
+                )}
                 <button
                   disabled={!!draft}
                   onClick={() => {
-                    open({ base: play, original: g, key: Date.now() });
-                    focus();
+                    if (archived || confirm("Archive Game " + g.sequence + "?"))
+                      submit(
+                        {
+                          op: "archive",
+                          id: g.id,
+                          version: g.version,
+                          archived: !archived,
+                        },
+                        () => {
+                          mark("");
+                          show(false);
+                        },
+                      );
                   }}
                 >
-                  Correct
+                  {archived ? "Restore" : "Archive"}
                 </button>
-              )}
-              <button
-                disabled={!!draft}
-                onClick={() => {
-                  if (archived || confirm("Archive Game " + g.sequence + "?"))
-                    submit(
-                      {
-                        op: "archive",
-                        id: g.id,
-                        version: g.version,
-                        archived: !archived,
-                      },
-                      () => {
-                        mark("");
-                        show(false);
-                      },
-                    );
-                }}
-              >
-                {archived ? "Restore" : "Archive"}
-              </button>
+              </div>
             </article>
           ))}
         </section>
