@@ -1,16 +1,10 @@
 import { Link, useParams } from "react-router";
 import { useTabValue } from "./Navigation";
 import { lazy, Suspense, useState } from "react";
-import {
-  answers,
-  confirmed,
-  search,
-  type Player,
-  type Attendance,
-} from "./domain";
+import { search, type Player } from "./domain";
 import type { Screen } from "./useRuns";
 
-function Identity({
+export function Identity({
   player: p,
   players,
 }: {
@@ -229,117 +223,5 @@ export function Roster(props: Screen & { blocked: boolean }) {
         </Suspense>
       )}
     </>
-  );
-}
-export function AttendancePanel(props: Screen & { event: string }) {
-  const { data, save, event } = props;
-  const [mode, setMode] = useState<"add" | "manage" | "closed">("closed");
-  const [term, setTerm] = useState("");
-  const [creating, create] = useState(false);
-  const yes = confirmed(data, event);
-  const responses = new Map(
-    data.attendance
-      .filter((a) => a.event_id === event)
-      .map((a) => [a.player_id, a]),
-  );
-  function change(player: Player, status: Attendance["status"]) {
-    return save({
-      op: "rsvp",
-      event_id: event,
-      id: player.id,
-      status,
-      version: responses.get(player.id)?.version ?? 0,
-    });
-  }
-  const results = search(data.players, term, mode === "manage").filter(
-    (p) => mode === "manage" || !yes.includes(p),
-  );
-  function toggle(next: typeof mode) {
-    setTerm("");
-    create(false);
-    setMode(next === mode ? "closed" : next);
-  }
-  return (
-    <section>
-      <div className="row">
-        <h2>Attendance ({yes.length})</h2>
-        <button aria-expanded={mode === "add"} onClick={() => toggle("add")}>
-          {mode === "add" ? "Done" : "Add players"}
-        </button>
-      </div>
-      <div className="row">
-        {yes.map((p) => (
-          <button
-            className="chip"
-            key={p.id}
-            onClick={() => change(p, "pending")}
-          >
-            <Identity player={p} players={data.players} />
-            <span className="sr-only"> Remove</span> ×
-          </button>
-        ))}
-      </div>
-      {!yes.length && <p>No confirmed players yet.</p>}
-      <button
-        aria-expanded={mode === "manage"}
-        onClick={() => toggle("manage")}
-      >
-        {mode === "manage" ? "Close manager" : "Manage attendance"}
-      </button>
-      {mode !== "closed" &&
-        (creating ? (
-          <PlayerForm
-            {...props}
-            initial={term}
-            close={() => {
-              create(false);
-              setTerm("");
-            }}
-          />
-        ) : (
-          <>
-            <label>
-              Find player
-              <input
-                type="search"
-                value={term}
-                onChange={(e) => setTerm(e.target.value)}
-              />
-            </label>
-            {mode === "add" && (
-              <button onClick={() => create(true)}>
-                Create player{term.trim() ? " “" + term.trim() + "”" : ""}
-              </button>
-            )}
-            {!results.length && <p>No matching players.</p>}
-            {results.map((p) => (
-              <div key={p.id} className="row item">
-                <Identity player={p} players={data.players} />
-                {mode === "add" ? (
-                  <button onClick={() => change(p, "yes")}>Confirm</button>
-                ) : (
-                  <select
-                    aria-label={"Response for " + p.display_name}
-                    value={responses.get(p.id)?.status ?? "pending"}
-                    onChange={(e) =>
-                      change(p, e.target.value as Attendance["status"])
-                    }
-                  >
-                    {Object.entries(answers).map(([value, label]) => (
-                      <option
-                        key={value}
-                        value={value}
-                        disabled={!!p.archived_at && value === "yes"}
-                      >
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </div>
-            ))}
-          </>
-        ))}
-    </section>
   );
 }

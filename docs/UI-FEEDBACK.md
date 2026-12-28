@@ -12,3 +12,12 @@ This is a design observation for M4. No change to the M2 workflow is requested.
 - Revisit “With scores” and prefer a meaningful basketball performance measure supported by recorded data.
 - Complete approved M5-C, C2 and upright 03 artwork integration after verification.
 - Keep physical iPhone, VoiceOver and native sharing checks as release requirements.
+
+## Final visual polish after D4 approval
+
+- Remove decorative drag handles from panels without drag-to-dismiss.
+- Review repetitive attendance row dividers.
+- Distinguish RSVP counts from actual recorded participation on completed runs.
+- Give duplicate-name warnings greater prominence.
+
+Once verified player linking exists, automatically mark the linked creator Going on each new booking. Never infer a player from account details.

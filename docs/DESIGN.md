@@ -38,7 +38,11 @@ Previous events
 
 Active session, if explicitly started, appears first. Show concise date/time and confirmed count, with game count on past events. All cards navigate to the event details. Example values are illustrative only.
 
-### Event details
+### D4 booking and run details
+
+Follow [D4 verification](D4-VERIFICATION.md) for the current booking review, pinned sections and unified attendance workflow. This replaces the separate attendance controls in the original sketch.
+
+### Event details (earlier baseline)
 
 ```text
 < Back           Tuesday Runs        ...

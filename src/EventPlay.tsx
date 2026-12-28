@@ -11,12 +11,15 @@ export function EventPlay({
   data,
   save,
   refresh,
-}: Screen & { event: Booking; refresh: () => Promise<unknown> }) {
-  const { play, submit, busy, error, failed, load, pending, retry } = usePlay(
-    data,
-    event.id,
-    refresh,
-  );
+  session,
+  tab,
+}: Screen & {
+  session: ReturnType<typeof usePlay>;
+  tab: string;
+  event: Booking;
+  refresh: () => Promise<unknown>;
+}) {
+  const { play, submit, busy, error, failed, load, pending, retry } = session;
   const [draft, open] = useState<{
     base: Play;
     original?: Game;
@@ -92,13 +95,15 @@ export function EventPlay({
         </section>
       )}
       <fieldset disabled={!!pending || busy || failed || starting}>
-        <TeamBuilder
-          event={event}
-          play={play}
-          roster={members}
-          submit={submit}
-        />
-        <section>
+        <div hidden={tab !== "Teams"}>
+          <TeamBuilder
+            event={event}
+            play={play}
+            roster={members}
+            submit={submit}
+          />
+        </div>
+        <section hidden={tab !== "Games"}>
           <div className="row">
             <h2 tabIndex={-1} ref={heading}>
               Games ({active.length})

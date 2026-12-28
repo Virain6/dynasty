@@ -269,6 +269,7 @@ test("D3 timeline, D2 shell and Home appearance, device preferences and accessib
   await tab("Runs").click();
   await expect(page.getByLabel("Next week")).toBeVisible();
   await page.getByRole("link", { name: "Create run" }).click();
+  await page.locator(".sentence button").last().click();
   await page.getByLabel("Location").fill("Unsubmitted");
   await open.click();
   await expect(appearance).toBeVisible();
@@ -375,7 +376,10 @@ test("D3 timeline, D2 shell and Home appearance, device preferences and accessib
   await expect(resume).toHaveCount(1);
   await resume.click();
   await expect(page).toHaveURL(/#\/runs\/0$/);
-  await expect(resume).toHaveCount(0);
+  await expect(resume).toHaveCount(1);
+  await expect(page.locator(".tab-dock").getByText("Resume run")).toHaveCount(
+    0,
+  );
   await page.goto("./#/events/0/edit");
   await expect(page).toHaveURL(/#\/runs\/0\/edit$/);
   await page.reload();

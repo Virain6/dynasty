@@ -38,11 +38,13 @@ The D2 shell calls bookings Runs. The data model and API retain the event identi
 
 ## 5. Event details
 
+Overview, Attendance, Teams and Games share one run. Keep game drafts and team previews mounted when switching sections. Overview counts open the matching RSVP group.
+
 ### Attendance
 
 Default is a compact list/chips of confirmed players and a count. Add (`+`) opens searchable roster with multi-select or tap-to-add. If no matching player, create a permanent player inline and immediately mark Yes for this event. Removing from the compact list excludes that player from the pool; it must not delete their global profile or past records.
 
-Expanded `Manage attendance` lists all eligible roster players, allowing Yes / No / Maybe; unanswered is a distinct internal state. Approved semantics: quick removal clears to unanswered; an explicit No is only set from the expanded view. Unselected/No/Maybe/unanswered are all excluded from shuffle. Keep this simple; no separate check-in requirement during MVP. Actual played-in-event counts are derived from saved game participation; confirmed RSVP is a different metric.
+Attendance combines response editing, search, batch additions and guest creation. Going, Maybe, Out and No response map to yes, maybe, no and pending. Unanswered guests are available through Add players. Approved semantics: quick removal clears to unanswered; an explicit No is only set from the expanded view. Unselected/No/Maybe/unanswered are all excluded from shuffle. Keep this simple; no separate check-in requirement during MVP. Actual played-in-event counts are derived from saved game participation; confirmed RSVP is a different metric.
 
 ### Team builder
 

@@ -65,6 +65,8 @@ async function connect(page: Page, index: number) {
     lose = true;
   };
 }
+const tapSection = (p: Page, name: string) =>
+  p.getByRole("link", { name, exact: true }).click();
 test("two members share a run, recover a guest save and resolve RSVP conflicts", async ({
   page,
   browser,
@@ -90,41 +92,57 @@ test("two members share a run, recover a guest save and resolve RSVP conflicts",
   await page.getByLabel("Next month").click();
   await page.getByLabel("Previous month").click();
   await page.getByRole("link", { name: "Create run" }).click();
+  await page.getByText("Choose time").click();
   await page.getByLabel("Start date").fill("2030-01-15");
   await page.getByLabel("Start time").fill("20:00");
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByText("Add location").click();
   await page.getByLabel("Location").fill("Court A");
   await page.context().setOffline(true);
   await expect(page.getByText(/offline/)).toBeVisible();
-  await expect(page.getByText("Save run")).toBeHidden();
+  await expect(page.getByRole("button", { name: "Create run" })).toBeHidden();
   await page.context().setOffline(false);
   await expect(page.getByLabel("Location")).toHaveValue("Court A");
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320);
-  await page.getByText("Save run").click();
-  await expect(page.getByText("Attendance (0)")).toBeVisible();
-  await page.getByText("Add players").click();
+  await page.getByRole("button", { name: "Create run" }).click();
+  await expect(
+    page.getByRole("link", { name: "Attendance (0)" }),
+  ).toBeVisible();
+  await page.getByText("+ Add players").click();
   await page.getByLabel("Find player").fill("P1");
   await page.getByText("Create player", { exact: false }).click();
   lose();
   await page.getByText("Create and confirm").click();
   await expect(page.getByText(/Save unconfirmed/)).toBeVisible();
   await page.getByText("Create and confirm").click();
-  await expect(page.getByText("Attendance (1)")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Attendance (1)" }),
+  ).toBeVisible();
   await other.goto(page.url());
   await other.getByText("Continue with Google").click();
-  await expect(other.getByText("Attendance (1)")).toBeVisible();
+  await expect(
+    other.getByRole("link", { name: "Attendance (1)" }),
+  ).toBeVisible();
   await expect(other.getByText(/8:00/)).toBeVisible();
-  await other.getByText("Manage attendance").click();
+  await other.getByRole("link", { name: /Attendance/ }).click();
+  await page.getByLabel("Close player selection").click();
   await page.getByRole("button", { name: /P1.*Remove/ }).click();
-  await expect(page.getByText("Attendance (0)")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Attendance (0)" }),
+  ).toBeVisible();
   await other.getByLabel("Response for P1").selectOption("no");
   await expect(other.getByText(/Someone changed/)).toBeVisible();
   await expect(other.getByLabel("Response for P1")).toHaveValue("pending");
   await other.getByLabel("Response for P1").selectOption("maybe");
   await expect(other.getByLabel("Response for P1")).toHaveValue("maybe");
   await other.getByLabel("Response for P1").selectOption("yes");
-  await expect(other.getByText("Attendance (1)")).toBeVisible();
+  await expect(
+    other.getByRole("link", { name: "Attendance (1)" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Refresh", exact: true }).click();
-  await expect(page.getByText("Attendance (1)")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Attendance (1)" }),
+  ).toBeVisible();
   await page.getByRole("link", { name: "Players", exact: true }).click();
   await page.getByLabel("Search players").fill("P1");
   await page.getByText("Edit", { exact: true }).click();
@@ -133,12 +151,14 @@ test("two members share a run, recover a guest save and resolve RSVP conflicts",
   await expect(page.getByText("P2 · Guest")).toBeVisible();
   await other.reload();
   await expect(other.getByText(/P2 · Guest/)).toBeVisible();
-  await other.getByText("Edit run").click();
+  await other.getByLabel("Edit run").click();
   await other.getByLabel("Status").selectOption("cancelled");
   other.once("dialog", (d) => d.accept());
   await other.getByText("Save run").click();
   await expect(other.getByText(/Cancelled · Target/)).toBeVisible();
-  await expect(other.getByText("Attendance (1)")).toBeVisible();
+  await expect(
+    other.getByRole("link", { name: "Attendance (1)" }),
+  ).toBeVisible();
   page.once("dialog", (d) => d.accept());
   await page.getByLabel("Search players").fill("P2");
   await page.getByText("Archive", { exact: true }).click();
@@ -149,7 +169,9 @@ test("two members share a run, recover a guest save and resolve RSVP conflicts",
   await page.getByRole("link", { name: "Home" }).click();
   await page.getByText("All runs").click();
   await page.getByRole("link", { name: /Court A/ }).click();
-  await expect(page.getByText("Attendance (1)")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Attendance (1)" }),
+  ).toBeVisible();
   await page.route("**/rpc/run_snapshot", (route) =>
     route.fulfill({ contentType: "application/json", body: "null" }),
   );
@@ -203,6 +225,7 @@ test("eleven players, independent games, recovery and shared corrections", async
   };
   await page.goto(url);
   await page.getByText("Continue with Google").click();
+  await tapSection(page, "Teams");
   await page.getByText(/Team builder · 11/).press("Enter");
   await tap("Generate teams");
   await expect(page.getByText("Team 3 (3)")).toBeVisible();
@@ -211,6 +234,7 @@ test("eleven players, independent games, recovery and shared corrections", async
   await expect(page.getByLabel("Copy for Messenger")).toHaveValue(
     /Team 2 .*Court 05, Court 06, Court 07, Court 08/,
   );
+  await tapSection(page, "Games");
   await start();
   await tap("Add to B");
   await expect(
@@ -234,6 +258,7 @@ test("eleven players, independent games, recovery and shared corrections", async
   await page.getByLabel("Score B").fill("7");
   await other.goto(page.url());
   await other.getByText("Continue with Google").click();
+  await tapSection(other, "Teams");
   await other.getByText(/Team builder · 11/).click();
   await tap("Reshuffle", other);
   await tap("Save teams", other);
@@ -281,21 +306,28 @@ test("eleven players, independent games, recovery and shared corrections", async
   await tap("B wins");
   await tap("Save game");
   await expect(game(3)).toContainText("Court 12");
-  await expect(page.getByText("Attendance (11)")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Attendance (11)" }),
+  ).toBeVisible();
   await tap("Add game");
   await tap("Add to A");
   await page.getByLabel("Find substitute").fill("Court 13");
   await tap("Confirm and add");
-  await expect(page.getByText("Attendance (12)")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Attendance (12)" }),
+  ).toBeVisible();
   await tap("Add to B");
   await tap("New guest");
   await page.getByLabel("Player name").fill("Extra guest");
   await tap("Create and confirm");
-  await expect(page.getByText("Attendance (13)")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Attendance (13)" }),
+  ).toBeVisible();
   await tap("Review complete");
   await tap("A wins");
   await tap("Save game");
   await expect(game(4)).toContainText("Extra guest");
+  await tapSection(page, "Teams");
   await page.getByText(/Team builder · 13/).click();
   await tap("Reconcile changes");
   for (const player of ["Court 13", "Extra guest"]) {
@@ -311,6 +343,7 @@ test("eleven players, independent games, recovery and shared corrections", async
   await tap("Save teams");
   await expect(page.getByText(/Saved revision 4/)).toBeVisible();
   await tap("Reshuffle");
+  await tapSection(page, "Games");
   await tap("Add game");
   await expect(
     page.getByRole("button", { name: "Remove Court 01 from A" }),
@@ -323,6 +356,7 @@ test("eleven players, independent games, recovery and shared corrections", async
   page.once("dialog", (d) => d.accept());
   await tap("Save game");
   await expect(game(6)).toContainText("B won");
+  await tapSection(page, "Teams");
   await tap("Discard preview");
   // A recorder cannot overwrite a newer shared draw through a local move.
   await tap("Manual setup", other);
@@ -462,6 +496,7 @@ test("statistics range, navigation, refresh and corrections", async ({
   await expect(card).toBeHidden();
   await other.goto("./#/events/" + process.env.STATS_EVENT);
   await other.getByText("Continue with Google").click();
+  await tapSection(other, "Games");
   const game = other.locator("article").filter({ hasText: "Game 2 ·" });
   await game.getByText("Correct").click();
   await button("A wins", other).click();

@@ -105,3 +105,10 @@ D1 is the approved foundation. Preserve M5-C, the C2 achievement emblem and the 
 - Use explicit live and completed statuses. For a completed run that has started, measure the inclusive 48 hours from scheduled end or start if absent. An early completion is immediately eligible. Toronto dates drive day-of priority. Overdue scheduled runs remain incomplete.
 - Reuse the authorized statistics snapshot and existing editor. Duplicate only pre-fills descriptive fields and target size. Require a fresh time. No schema, permission or identity changes.
 - The standalone photograph was missing. The original generated Summit scene in src/summit.jpg is approved. Keep production icons and identity artwork unchanged.
+
+## M4 · D4 booking and attendance · approved
+
+- Preserve the explicit calendar date. Suggest the most recent matching Toronto weekday, time and location seen at least twice in past non-cancelled bookings. Preserve elapsed duration when moving the start. Treat missing ends as point bookings for advisory conflict checks.
+- Keep existing hash routes and event identifiers. Use query parameters for run sections and response filters. Reuse the event play snapshot for actual participation. An unanswered guest remains available through search. Never assume a signed-in member is a particular player.
+- Batch selection uses permanent IDs and sequential versioned RSVP saves. Stop on the first unconfirmed write and retain unresolved selections. Each save is independent. Guest creation with confirmation remains one atomic operation.
+- The M-series roadmap governs scope. Recurrence remains M6. Claims and active/inactive availability require separate decisions. No hard limit or waitlist.
