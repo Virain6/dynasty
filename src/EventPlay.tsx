@@ -1,3 +1,4 @@
+import { RunMode } from "./RunMode";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useNavigate } from "react-router";
 import type { Booking } from "./domain";
@@ -105,6 +106,16 @@ export function EventPlay({
         </section>
       )}
       <fieldset disabled={!!pending || busy || failed || starting}>
+        {tab === "Court" && (
+          <RunMode
+            data={snapshot}
+            event={event}
+            play={play}
+            session={session}
+            roster={members}
+            blocked={!!draft}
+          />
+        )}
         <div hidden={tab !== "Teams"}>
           <TeamBuilder
             event={event}
@@ -115,6 +126,11 @@ export function EventPlay({
           />
         </div>
         <section hidden={tab !== "Games"}>
+          {!draft && event.status !== "cancelled" && (
+            <Link className="text-link" to={"/runs/" + event.id + "?court"}>
+              Run Mode →
+            </Link>
+          )}
           <div className="row">
             <h2 tabIndex={-1} ref={heading}>
               Games ({active.length})

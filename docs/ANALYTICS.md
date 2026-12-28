@@ -111,3 +111,7 @@ D1 retains the M3 calculation and filter contract. The later standings redesign 
 ### D5 constrained random draws
 
 Partition eligible Going players with the existing fill-first or even size rules. Reserve complete locked teams and the selected team for each locked player. Adjust open capacities for those reservations, keeping each team nonempty. Shuffle the remaining IDs with the same rejection-sampled Fisher–Yates implementation and fill open slots in order. Randomness applies to unlocked positions given the selected capacities. Manual editing, local exclusions and team names do not affect analytics. Only valid games and actual participants count.
+
+### D6 substitution interpretation
+
+Count each permanent player once per game they played. An outgoing participant and their substitute share the same side's outcome and count as teammates even if their minutes never overlapped. Returning to play adds no second credit. Resting players and replacements removed before play get no credit. A scored game's differential is the whole team's final margin for each participant. There is no individual scoring or on-court plus/minus. Winner-only scores remain null.

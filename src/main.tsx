@@ -1,3 +1,4 @@
+import { courtAccount, clearCourt } from "./courtStorage";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { HashRouter, Routes, Route, Navigate, useLocation } from "react-router";
@@ -43,6 +44,9 @@ function Header({
 }
 function Shell({ logout }: { logout: () => void }) {
   const { data, save, refresh, busy, message, issue, offline } = useRuns();
+  useEffect(() => {
+    if (data === null) clearCourt();
+  }, [data]);
   if (data === null)
     return (
       <>
@@ -148,7 +152,10 @@ function App() {
       void access()
         .catch(() => "error" as const)
         .then((result) => {
-          if (id === version) set(result);
+          if (id === version) {
+            if (result === "pending" || result === "login") clearCourt();
+            set(result);
+          }
         });
     }
     let current: string | undefined;
@@ -156,6 +163,7 @@ function App() {
       if (session && current === session.user.id && event !== "INITIAL_SESSION")
         return;
       current = session?.user.id;
+      courtAccount(current ?? "");
       set("loading");
       setTimeout(refresh, 0);
     });

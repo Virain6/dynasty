@@ -1,3 +1,4 @@
+import { activeCourt } from "./courtStorage";
 import {
   createContext,
   useContext,
@@ -117,14 +118,16 @@ export function Navigation({
     };
     // Query-only changes (profiles, appearance and calendar) manage their own focus.
   }, [scrollKey, blocked]);
+  const court = !blocked && activeCourt(data.group_id, data.events);
   const live =
-    !blocked &&
-    schedule(data.events).next.find((e) => e.status === "in_progress");
-  const onLive = live && pathname === "/runs/" + live.id;
+    court ||
+    (!blocked &&
+      schedule(data.events).next.find((e) => e.status === "in_progress")?.id);
+  const onLive = live && pathname === "/runs/" + live;
   return (
     <div className="tab-dock">
       {live && !onLive && (
-        <Link className="resume" to={"/runs/" + live.id}>
+        <Link className="resume" to={"/runs/" + live + (court ? "?court" : "")}>
           <span>Resume run</span>
           <ArrowRight aria-hidden />
         </Link>

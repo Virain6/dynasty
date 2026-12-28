@@ -3,7 +3,11 @@ import { readPlay, writePlay } from "./data";
 import type { Mutation, Play } from "./play";
 import type { Snapshot } from "./domain";
 type Submission = { id: string; change: Mutation; done: (id: string) => void };
-export type Submit = (change: Mutation, done: (id: string) => void) => void;
+export type Submit = (
+  change: Mutation,
+  done: (id: string) => void,
+  requestId?: string,
+) => void;
 export function usePlay(
   data: Snapshot,
   event: string,
@@ -80,8 +84,8 @@ export function usePlay(
       lock.current = false;
     }
   }
-  const submit: Submit = (change, done) => {
-    if (!pending) void send({ change, done, id: crypto.randomUUID() });
+  const submit: Submit = (change, done, requestId) => {
+    if (!pending) void send({ change, done, id: requestId ?? crypto.randomUUID() });
   };
   return {
     play,

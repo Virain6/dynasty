@@ -648,3 +648,126 @@ test("large mobile history opens in batches", async ({ page }) => {
   );
   await expect(open).toBeVisible();
 });
+
+for (const theme of ["dark", "light"])
+  test(
+    "Run Mode " + theme + " · 11 players, 3 games, substitution and pickup",
+    async ({ page }) => {
+      test.skip(!process.env.TEST_SOCKET, "Use test:integration");
+      test.setTimeout(60000);
+      const lose = await connect(page, 0);
+      await page.addInitScript(
+        (theme) =>
+          localStorage.setItem(
+            "dynasty.appearance.v1",
+            JSON.stringify({ theme, reduced: true }),
+          ),
+        theme,
+      );
+      await page.setViewportSize({ width: 390, height: 844 });
+      const snap = async (name: string) => {
+        await page.mouse.move(0, 0);
+        await page.evaluate(async () => {
+          await document.fonts.ready;
+          window.scrollTo(0, 0);
+        });
+        expect(await page.evaluate(() => document.body.scrollWidth)).toBe(
+          page.viewportSize()!.width,
+        );
+        if (process.env.D6_SCREENSHOTS)
+          await page.screenshot({
+            path:
+              process.env.D6_SCREENSHOTS + "/d6-" + name + "-" + theme + ".png",
+          });
+      };
+      const button = (name: string) =>
+        page.getByRole("button", { name, exact: true });
+      const tap = (name: string) => button(name).click({ timeout: 4000 });
+      await page.goto("./#/runs/" + process.env["COURT_" + theme] + "?court");
+      await page.getByText("Continue with Google").click();
+      await expect(button("Start game")).toBeVisible();
+      await expect(page.getByRole("navigation")).toHaveCount(0);
+      await snap("match");
+      await tap("Start game");
+      await snap("live");
+      await tap("Substitute Jay");
+      await snap("sub");
+      await page.locator(".candidate").filter({ hasText: "Aman" }).click();
+      await expect(page.getByText("Also played · Jay")).toBeVisible();
+      await snap("credit");
+      await tap("Open scoreboard");
+      for (let i = 0; i < 4; i++) {
+        await tap("Pine plus 2");
+        await tap("Lake plus 2");
+      }
+      await tap("Pine plus 1");
+      await tap("Lake plus 2");
+      await tap("Undo");
+      await page.reload();
+      await expect(page.locator(".score-grid strong")).toHaveText(["09", "08"]);
+      await page.getByRole("link", { name: "Run", exact: true }).click();
+      await expect(page).toHaveURL(/#\/runs\/[^?]+$/);
+      await page.getByRole("navigation").getByText("Players").click();
+      const resume = page
+        .locator(".tab-dock")
+        .getByRole("link", { name: "Resume run" });
+      await expect(resume).toHaveAttribute("href", /\?court$/);
+      await expect(page.getByLabel("Search players")).toBeVisible();
+      await snap("resume");
+      await resume.click();
+      await expect(page.locator(".score-grid strong")).toHaveText(["09", "08"]);
+      await snap("score");
+      await tap("Swap sides");
+      await expect(page.locator(".score-grid strong")).toHaveText(["08", "09"]);
+      await tap("Swap sides");
+      await page.setViewportSize({ width: 844, height: 390 });
+      await snap("landscape");
+      await tap("Spectator view");
+      await snap("spectator");
+      await tap("Scorekeeper");
+      await page.setViewportSize({ width: 390, height: 844 });
+      await tap("Pine plus 2");
+      await tap("Record result");
+      await expect(
+        page.getByText(/Pine · Aman, Sam, Leo, Ben, Jay/),
+      ).toBeVisible();
+      await snap("result");
+      lose();
+      await tap("Save result");
+      await tap("Retry submission");
+      await expect(page.getByText("Game 1 saved")).toBeVisible();
+      await expect(button("+ Pickup Ridge")).toBeVisible();
+      await expect(button("+ Pickup Pine")).toHaveCount(0);
+      await snap("next");
+      await tap("+ Pickup Ridge");
+      await tap("Cancel");
+      await expect(page.getByText("Game 1 saved")).toBeVisible();
+      await tap("+ Pickup Ridge");
+      await snap("pickup");
+      await page.locator(".candidate").filter({ hasText: "Eva" }).click();
+      for (const name of ["Jay", "Aman", "Eva"])
+        await expect(button("Replace " + name)).toBeVisible();
+      await tap("Start game");
+      await tap("Record result");
+      await tap("Ridge wins");
+      await snap("winner");
+      await tap("Save result");
+      await expect(page.getByText("Game 2 saved")).toBeVisible();
+      await tap("Next matchup →");
+      await tap("Change matchup");
+      await page.getByLabel("Side A").selectOption("1");
+      await page.getByLabel("Side B").selectOption("0");
+      await snap("override");
+      await tap("Start game");
+      await tap("Record result");
+      await tap("Final score");
+      await page.getByLabel("Lake score").fill("9");
+      await page.getByLabel("Pine score").fill("9");
+      await tap("Lake wins");
+      await expect(button("Save result")).toBeDisabled();
+      await page.getByLabel("Pine score").fill("7");
+      await tap("Lake wins");
+      await tap("Save result");
+      await expect(page.getByText("Game 3 saved")).toBeVisible();
+    },
+  );

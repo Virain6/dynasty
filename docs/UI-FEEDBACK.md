@@ -28,3 +28,12 @@ Once verified player linking exists, automatically mark the linked creator Going
 - Refine alignment and grouping in the adaptive three-team grid.
 - Distinguish exclusion from a draw, sitting out one game and leaving the run.
 - Preserve the approved team colours and minimal visual treatment.
+
+## D6 final polish checklist
+
+- Verify the reset confirmation prevents accidental loss, including canceling a reset.
+- Evaluate optional scoring haptics on supported devices.
+- Check contrast and score visibility in bright courtside conditions.
+- Evaluate screen wake lock during active scoring and release when leaving it.
+- Test one-handed play, rotation, interruption and recovery on a physical iPhone.
+- Make clear that scoring is local to this device and unsaved progress can disappear if the tab closes or storage is unavailable.

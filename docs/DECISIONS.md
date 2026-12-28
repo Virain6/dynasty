@@ -119,3 +119,15 @@ D1 is the approved foundation. Preserve M5-C, the C2 achievement emblem and the 
 - Use the existing secure random draw on the unlocked pool. Whole-team locks freeze membership. Player locks retain the team, with no positional significance. If configured sizes conflict, adjust free slots before shuffling or explain which locks need review. Manual starts with roster order.
 - Local locks, temporary exclusions and up to 40 undo steps are scoped to the mounted run. Save or discard ends the preview. Every shared draw still requires every eligible Going player exactly once. Change actual departures in Attendance. Temporary game substitutions belong in Games.
 - Reuse the existing game editor for short-team pickups. Read fresh defaults before starting. Keep the draft unchanged when switching run sections. No queue, rotation, mandatory winner-stays rule, live mode, predictive algorithm or schema changes.
+
+## D6 local review after D5 approval (cf4cabb)
+
+- Suggest the last winning team against the longest waiting eligible team using saved game sequence and the current team revision. Reset suggestions on a new draw. Both sides remain editable.
+- One scorer operates a local scoreboard. Same-tab recovery is a limited exception to the D2 preference-only persistence decision. Spectator mode is a display on that device. Cross-device handover needs separate concurrency and authorization design.
+- Save all actual participants once per side through the existing game command. No substitution timeline, attendance automation, new statistics or schema changes. Run status remains explicitly managed.
+
+### D6 interaction review
+
+Approved full-screen searchable substitutions, native matchup selectors, device-local scoring and the existing participation rules. Defer synchronized scoring, exclusive ownership, handover, substitution timestamps and playing-time tracking.
+
+Prefer the most recently active recoverable game for the global shortcut, including a game started on a scheduled run. Ignore setup previews, canceled or completed runs and unavailable events. Preserve overview fallback for an in-progress run. Next-game pickups use the same optional draft-only picker.

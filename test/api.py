@@ -190,6 +190,18 @@ def play_checks():
             command.update(score_a=[11,0,9][i],score_b=[7,0,11][i])
         request(member, "rpc/save_play_change", 200, "POST",
                 dict(g=group, request_id=str(uuid.uuid4()), command=command))
+    for theme in ("dark","light"):
+        court = run(op="event", version=0, title=theme+" court", starts_at="2031-01-07T23:00Z",
+                    status="scheduled", target_team_size=4)
+        if theme=="dark":
+            roster=[run(op="player", version=0, display_name=name, roster_type="regular",event_id=court)
+                    for name in "Jay Sam Leo Ben Eva Kim Max Ali Aman Kai Noah".split()]
+        else:
+            for player in roster:
+                run(op="rsvp",version=0,id=player,event_id=court,status="yes")
+        request(member,"rpc/save_play_change",200,"POST",dict(g=group,request_id=str(uuid.uuid4()),
+            command=dict(op="teams",event_id=court,version=0,teams=[roster[:4],roster[4:8],roster[8:]])))
+        os.environ["COURT_"+theme]=court
     os.environ["STATS_EVENT"] = stats_event
     return fixture
 
@@ -230,6 +242,19 @@ try:
         identities = ["00000000-0000-4000-8000-000000000003", "00000000-0000-4000-8000-000000000004"]
         subprocess.run(["npm", "run", "test:e2e"], check=True, env=dict(
             os.environ, TEST_SOCKET=endpoint, TEST_USERS=json.dumps([(i, token(i)) for i in identities])))
+        for theme in ("dark","light"):
+            eid=os.environ["COURT_"+theme]
+            snapshot=request(token(identities[0]),"rpc/event_play_snapshot",200,"POST",dict(booking=eid))
+            pine,lake,ridge=snapshot["teams"]
+            assert list(map(len,snapshot["teams"]))==[4,4,3] and snapshot["revision"]==1
+            third,second,first=snapshot["games"]
+            assert first["winner_side"]=="A" and (first["score_a"],first["score_b"])==(11,8)
+            assert sorted(first["a"])==sorted(pine+[ridge[0]]) and first["b"]==lake
+            assert second["a"]==pine and second["b"]==ridge+[lake[0]]
+            assert second["score_a"] is None and second["score_b"] is None
+            assert third["a"]==lake and third["b"]==pine
+            assert len([a for a in snapshot["attendance"] if a["status"]=="yes"])==11
+            print("Run Mode: three unique games, full credit, no RSVP or shared-team changes",theme)
 finally:
     server.terminate()
     server.wait(timeout=10)

@@ -107,3 +107,11 @@ The [approved M3 plan](M3-PLAN.md) covers the Stats workflow. League overview in
 ## 9. Outside MVP
 
 The dedicated visual redesign follows core statistics in M4. Predictive intelligence and validated balanced generation belong to M5. Recurring schedules, game rematch, awards/recaps, sophisticated balance models, player photo customization and advanced duplicate merge can follow core data collection. Messenger integration is manual share/copy; no automatic poll-reading bot is assumed. No live play-by-play, payments, public matchmaking or per-player box scores.
+
+## D6 courtside flow
+
+Open Run Mode from a run. Accept or change the matchup, tap a player to replace them or sit them out, or pick up a waiting player. Shared team edits remain available separately. Start game marks the point from which substitutions retain outgoing players for credit. Review everyone credited before saving. Sitting out and borrowing leave RSVPs intact.
+
+Use winner only, enter a final score or optionally keep score live with undo, adjustment and display-side swap. No target, margin or rotation is enforced. Next matchup reloads the saved teams. Rematch and keeping eligible finishing players are explicit choices. Historical corrections and archive/restore remain under Games.
+
+Resume run opens the last active local gameplay view directly. Use Run to return to the overview. Without a recoverable game, the shortcut opens the in-progress run overview or stays hidden if none exists. A suggested side below the target size or shorter than its opponent offers + Pickup directly below the names. Cancel returns to the suggestion. Proceeding short is always allowed with a nonempty side.

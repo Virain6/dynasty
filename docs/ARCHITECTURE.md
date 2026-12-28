@@ -85,7 +85,7 @@ The project site uses `/dynasty/` and hash routing. The Pages workflow builds on
 
 - `src/main.tsx` handles auth and routing. `Events.tsx` and `Players.tsx` contain reusable views and local form drafts. `tokens.css` owns design values and `style.css` consumes them.
 - `domain.ts` implements ordering, calendar, Toronto time conversion, search and confirmation rules. `rows.ts` is generated from the migrated local PostgreSQL catalog. `data.ts` encapsulates RPC calls. `useRuns.ts` owns snapshots, revalidation, retry keys and messages.
-- The small private group loads a single authorized snapshot. Revisit volume before adding game history. No private API response enters service worker storage. On a network error the previous view is hidden with drafts retained in memory. Account change and access denial remove private views. Refresh on foreground, reconnect, save and demand. Retry an unconfirmed operation with unchanged fields before leaving the page. Reload discards in-memory drafts and retry keys.
+- The small private group loads a single authorized snapshot. Revisit volume before adding game history. No private API response enters service worker storage. On a network error the previous view is hidden with drafts retained in memory. Account change and access denial remove private views. Refresh on foreground, reconnect, save and demand. Retry an unconfirmed operation with unchanged fields before leaving the page. Reload discards in-memory drafts and retry keys except for Run Mode (below).
 - The workflow tests the migration and two browser identities with an isolated PostgREST binary pinned by checksum. The owner confirmed the M1 workflow and Pages release at 3bf1ec8. See the [M2 implementation](M2-PLAN.md) for event-specific reads and draft handling.
 
 ## M2 local modules
@@ -103,3 +103,9 @@ Stats loads separately on its route. The read in src/data.ts returns a single ra
 The HTML bootstrap validates a new device-only dynasty.appearance.v1 preference before paint. Appearance.tsx controls a native dialog and updates the root theme and motion attributes. CSS follows the live OS scheme when requested. Storage failure leaves appearance usable in memory. The app stores only theme and reduced motion here. Auth and domain storage keys are unchanged.
 
 Home.tsx consumes the existing schedule and confirmed helpers. No new data fetch or analytics load occurs on Home. Theme tokens retain aliases for earlier screens. Font URLs resolve under the Vite base, with WOFF2 in the app-shell precache. Only approved production icons and local fonts belong under public/. Keep handoff assets outside the build.
+
+## D6 Run Mode
+
+RunDetails opens the court with ?court. EventPlay reuses usePlay for membership-checked snapshots and atomic writes. RunMode renders court.ts transitions. courtStorage retains a draft with IDs, scores, undo history, source and reviewed revisions, game sequence and submission UUID in sessionStorage scoped by account, group and run. No player names, API snapshots or credentials enter that draft. Clear it on confirmed save or access loss. Recovery needs the same tab, storage availability and fresh authorization. This is no offline queue.
+
+Check for a saved UUID, new sequence and changed team revision before submission. Warn on matching outcomes even with sides reversed. A different scorer can still save the same real-world game concurrently with a different UUID. See [D6 verification](D6-VERIFICATION.md).

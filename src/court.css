@@ -1,0 +1,206 @@
+main:has(.court) {
+  padding-bottom: 0;
+  max-width: 56rem;
+}
+main:has(.court) .app-bar,
+main:has(.court) .tab-dock,
+.run-details:has(.court) > :is(.run-tools, .app-page-title, .when, .run-tabs) {
+  display: none;
+}
+.court {
+  --ridge: light-dark(#69408c, #dab8f4);
+  --tone: var(--action);
+  min-height: 100dvh;
+  text-align: center;
+  padding-block: env(safe-area-inset-top)
+    calc(var(--md) + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.court [data-color="1"],
+.court [data-color="4"] {
+  --tone: var(--stat);
+}
+.court [data-color="2"],
+.court [data-color="5"] {
+  --tone: var(--ridge);
+}
+.court .court-head {
+  font: 700 1.15rem var(--font-display);
+  text-transform: uppercase;
+}
+.court button,
+.court .text-link {
+  gap: var(--xs);
+  min-width: 44px;
+}
+.court h1,
+.court h2,
+.court h3,
+.court .action,
+.court .kicker,
+.court-title p,
+.court .winners button {
+  font: 700 var(--section-size)/1.1 var(--font-display);
+  text-transform: uppercase;
+  margin: 0;
+}
+.court h1 {
+  font-weight: 800;
+  font-size: var(--hero-size);
+  margin-block: var(--xs);
+}
+.court .kicker,
+.court-title p,
+.court h3 {
+  font-size: 1.125rem;
+  letter-spacing: 0.09em;
+  color: var(--action);
+}
+.court .match,
+.score-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.court h2 {
+  color: var(--tone);
+  font-size: var(--page-size);
+  margin-bottom: var(--xs);
+}
+.court .on-court,
+.court .match p {
+  width: 100%;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 1.0625rem;
+  padding: var(--xs);
+}
+.court .pickup {
+  color: var(--tone);
+  width: 100%;
+  padding-inline: 0;
+}
+.court .waiting {
+  margin: auto 0;
+}
+.court .waiting h3 {
+  color: var(--ridge);
+}
+.court .waiting p,
+.court > p {
+  font-size: var(--small);
+  color: var(--muted);
+}
+.court p[role="alert"] {
+  color: var(--error);
+}
+.court .court-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sm);
+}
+.court-actions button {
+  flex: 1 0 7rem;
+}
+.court .action,
+.court .outline,
+.court .points button,
+.court .winners button {
+  min-height: 3.25rem;
+  border-radius: var(--field-radius);
+}
+.court .action {
+  width: 100%;
+  flex-basis: 100%;
+  background: var(--action);
+  color: var(--on-action);
+}
+.court .outline,
+.court .winners button {
+  border: 1px solid var(--control-border);
+  color: var(--ink);
+  font-size: var(--copy-size);
+}
+.court .winners button {
+  color: var(--tone);
+  font-size: 1.35rem;
+}
+.court .winners button[aria-pressed="true"],
+.court .points button {
+  background: var(--tone);
+  color: var(--on-action);
+}
+.court .candidate {
+  justify-content: space-between;
+  gap: var(--gap);
+  min-height: 3rem;
+  border-bottom: 1px solid var(--divider);
+  text-align: left;
+}
+.court .candidate b {
+  color: var(--ink);
+}
+.court.pickup-list {
+  gap: var(--xs);
+  text-align: left;
+}
+.court.pickup-list > button:first-child {
+  align-self: start;
+}
+.court .score-inputs {
+  width: 100%;
+}
+.court .score-inputs input {
+  font: 600 2.5rem var(--font-number);
+  color: var(--stat);
+  text-align: center;
+}
+.score-grid {
+  margin: auto 0;
+}
+.score-grid strong {
+  display: block;
+  font: 600 min(calc(62vw / var(--digits)), 19dvh)/1.2 var(--font-number);
+  color: var(--tone);
+}
+.court.watch strong {
+  font-size: min(calc(72vw / var(--digits)), 32dvh);
+}
+.points {
+  display: grid;
+  gap: var(--gap);
+  margin-block: var(--md);
+}
+.court .points button {
+  font: 600 2.5rem/1 var(--font-number);
+  min-height: 4.5rem;
+}
+@media (orientation: landscape) and (max-height: 36rem) {
+  .court.scoreboard {
+    gap: var(--xs);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .court.scoreboard h2 {
+    font-size: 1.55rem;
+  }
+  .court.scoreboard .points {
+    grid-template-columns: 1fr 1fr;
+    margin: 0.35rem 0;
+  }
+  .court.scoreboard .points button {
+    min-height: 3.25rem;
+    font-size: 2rem;
+  }
+  .score-grid strong {
+    font-size: min(calc(58vw / var(--digits)), 28dvh);
+  }
+  .court.watch strong {
+    font-size: min(calc(66vw / var(--digits)), 50dvh);
+  }
+  .court.scoreboard .action {
+    flex-basis: 9rem;
+    font-size: 1.125rem;
+  }
+}

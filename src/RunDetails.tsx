@@ -29,9 +29,11 @@ export function RunDetails(
   const [message, notify] = useState("");
   const tab = game
     ? "Games"
-    : query.has("attendance")
-      ? "Attendance"
-      : (tabs.find((t) => t === query.get("tab")) ?? "Overview");
+    : query.has("court")
+      ? "Court"
+      : query.has("attendance")
+        ? "Attendance"
+        : (tabs.find((t) => t === query.get("tab")) ?? "Overview");
   const root = "/runs/" + e.id;
   const to = (t: string) => root + (t === "Overview" ? "" : "?tab=" + t);
   const groups = groupPlayers(data, e.id);
@@ -129,6 +131,11 @@ export function RunDetails(
               )}
             </>
           ) : null}
+          {!current && !finished && e.status !== "cancelled" && (
+            <Link className="text-link" to={root + "?court"}>
+              Run Mode →
+            </Link>
+          )}
           <div className="numbers">
             {(["yes", "maybe", "no"] as Attendance["status"][]).map((k) => (
               <Link key={k} to={root + "?attendance=" + k}>
@@ -158,13 +165,17 @@ export function RunDetails(
           )}
           <Link
             className="action"
-            to={to(
-              current || finished
-                ? "Games"
-                : e.status === "cancelled"
-                  ? "Attendance"
-                  : "Teams",
-            )}
+            to={
+              current
+                ? root + "?court"
+                : to(
+                    finished
+                      ? "Games"
+                      : e.status === "cancelled"
+                        ? "Attendance"
+                        : "Teams",
+                  )
+            }
           >
             {current
               ? "Resume run"
