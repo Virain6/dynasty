@@ -1,6 +1,6 @@
 # M3 local verification · 2026-12-26
 
-**M3 hosted database verified. Pages remains on M2.** [Approved plan and metric fixtures](M3-PLAN.md) · [Recovery procedure](BACKUPS.md).
+**Released at 458c592.** Hosted M3 database verified. The deployed Pages bundle includes M3 and the owner confirmed physical iPhone verification. [Approved plan](M3-PLAN.md) · [Recovery procedure](BACKUPS.md).
 
 ## Evidence
 
@@ -65,6 +65,6 @@ The owner completed manual M3 functionality testing, confirmed secure off-device
 
 Final regression passed with npm run lint, npm run typecheck, npm test (19 tests) and npm run test:integration (isolated PostgreSQL, PostgREST authorization, revocation, concurrent saves, retries and all six Playwright tests). PAGES_BASE=/dynasty/ npm run build produced the production PWA with 14 precache entries. The migration checksum matches the approved hosted version.
 
-The owner will push and deploy. After successful Pages deployment, launch the installed PWA on a physical iPhone and verify the new shell, Google session persistence, Stats loading, qualification changes, horizontal table scrolling, vertical profile scrolling, swipes and return position. Check event history and refresh without changing historical results. Record the outcome before starting M4. Keep the first-invitation authorization test open.
+The owner confirmed M3 on the physical iPhone before D1 began. Real second-account authorization testing remains deferred until the first invitation.
 
 The staged release and production assets were checked for the operator password, credential patterns and sensitive data. UUID matches were reviewed against synthetic fixtures. No privileged credentials, database exports or private player records were found. Git ignores local environment files and backup archives.

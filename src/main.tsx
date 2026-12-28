@@ -8,7 +8,13 @@ import {
   Navigate,
   useLocation,
 } from "react-router";
-import { House, CalendarDays, ChartNoAxesColumn } from "lucide-react";
+import { Appearance, IconButton } from "./Appearance";
+import {
+  RefreshCw,
+  House,
+  CalendarDays,
+  ChartNoAxesColumn,
+} from "lucide-react";
 import { access, client, login } from "./auth";
 import "./style.css";
 import { Schedule, EventRoute } from "./Events";
@@ -25,30 +31,53 @@ function RouteFocus() {
   useEffect(() => {
     window.scrollTo(0, 0);
     document
-      .querySelector<HTMLElement>("fieldset")
+      .querySelector<HTMLElement>("fieldset[tabindex]")
       ?.focus({ preventScroll: true });
   }, [pathname]);
   return null;
 }
-function Shell() {
+function Header({
+  logout,
+  children,
+}: {
+  logout?: () => void;
+  children?: React.ReactNode;
+}) {
+  return (
+    <header className="app-bar">
+      <strong>Dynasty</strong>
+      {children}
+      <Appearance />
+      {logout && <button onClick={logout}>Sign out</button>}
+    </header>
+  );
+}
+function Shell({ logout }: { logout: () => void }) {
   const { data, save, refresh, busy, message, issue, offline } = useRuns();
   if (data === null)
     return (
-      <p role="alert">
-        Access unavailable. Ask your group owner to check your membership.{" "}
-        <button onClick={refresh}>Try again</button>
-      </p>
+      <>
+        <Header logout={logout} />
+        <p role="alert">
+          Access unavailable. Ask your group owner to check your membership.{" "}
+          <button onClick={refresh}>Try again</button>
+        </p>
+      </>
     );
   const warning = offline ? "You’re offline. Reconnect to continue." : issue;
   return (
     <HashRouter>
-      <div className="row notice">
-        <span role="status">
-          {warning || (busy ? "Saving…" : (message ?? ""))}
-        </span>
-        <button onClick={refresh} disabled={busy || offline}>
-          Refresh
-        </button>
+      <Header logout={logout}>
+        <IconButton
+          label="Refresh"
+          onClick={refresh}
+          disabled={busy || offline}
+        >
+          <RefreshCw aria-hidden />
+        </IconButton>
+      </Header>
+      <div className="notice" role="status">
+        {warning || (busy ? "Saving…" : (message ?? ""))}
       </div>
       {data ? (
         <fieldset
@@ -158,41 +187,44 @@ function App() {
   }
   return (
     <main className="mx-auto max-w-2xl px-5 pb-32">
-      <header className="flex items-center justify-between">
-        <strong>Dynatasy</strong>
-        {["pending", "approved", "error"].includes(state) && (
-          <button onClick={() => act(false)}>Sign out</button>
-        )}
-      </header>
       {state === "approved" ? (
-        <Shell />
+        <Shell logout={() => act(false)} />
       ) : (
-        <section className="mt-16">
-          <img
-            width="76"
-            height="76"
-            className="rounded-2xl"
-            src={import.meta.env.BASE_URL + "ball-192.png"}
-            alt=""
+        <>
+          <Header
+            logout={
+              ["pending", "error"].includes(state)
+                ? () => act(false)
+                : undefined
+            }
           />
-          <h1>
-            {state === "pending"
-              ? "Approval required"
-              : "Private basketball runs"}
-          </h1>
-          <p role="status">{messages[state]}</p>
-          {state === "login" ? (
-            <button className="action" onClick={() => act(true)}>
-              Continue with Google
-            </button>
-          ) : (
-            state !== "loading" && (
-              <button className="action" onClick={() => location.reload()}>
-                Try again
+          <section className="mt-16">
+            <img
+              width="76"
+              height="76"
+              className="rounded-2xl"
+              src={import.meta.env.BASE_URL + "ball-192.png"}
+              alt=""
+            />
+            <h1>
+              {state === "pending"
+                ? "Approval required"
+                : "Private basketball runs"}
+            </h1>
+            <p role="status">{messages[state]}</p>
+            {state === "login" ? (
+              <button className="action" onClick={() => act(true)}>
+                Continue with Google
               </button>
-            )
-          )}
-        </section>
+            ) : (
+              state !== "loading" && (
+                <button className="action" onClick={() => location.reload()}>
+                  Try again
+                </button>
+              )
+            )}
+          </section>
+        </>
       )}
     </main>
   );

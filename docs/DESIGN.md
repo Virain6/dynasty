@@ -6,13 +6,13 @@ Visual identity remains provisional. Optimize for a few taps, readable controls,
 
 ## Visual direction for M4
 
-Dynatasy should feel like a modern private fantasy league, with a utility-first event experience and a richer analytics experience. Take inspiration from Yahoo Fantasy's dense sortable tables, player cards and navigation patterns, not its logos, branding or exact visual assets.
+Dynasty should feel like a modern private fantasy league, with a utility-first event experience and a richer analytics experience. Take inspiration from Yahoo Fantasy's dense sortable tables, player cards and navigation patterns, not its logos, branding or exact visual assets.
 
-Proposed design defaults: neutral surfaces, one distinctive accent (orange is an option, not a requirement), team colors with text labels, green/red plus explicit W/L labels, tabular numerals for stats, compact spacing, light/dark themes. Use initials when no avatar exists. Do not invent a final logo or enforce a palette without design approval.
+Use [Summit and Snowfall](design/system.md) and the [target experience](design/experience.md). D1 introduces the foundations on Home. Existing artwork stays in use until separately verified. Later screen blueprints below describe the pre-redesign baseline where they differ.
 
 ## App shell
 
-- Three persistent bottom destinations: Home | Events | Stats. Preserve tab state and scroll when practical.
+- The approved D2 destinations are Home, Runs, Players and Stats. Retain existing routes in D1. Preserve tab state, scroll and legacy Events links during the transition.
 - Respect iOS safe areas, keyboard and touch targets (aim for 44px minimum on primary controls).
 - Use a consistent back action and deep links for events and player cards. Browser back closes an overlay before leaving its page.
 - Member menu can provide sign-out, settings, roster access and owner-only access management. Avoid extra bottom tabs.
@@ -22,7 +22,7 @@ Proposed design defaults: neutral surfaces, one distinctive accent (orange is an
 ### Home
 
 ```text
-Dynatasy                           Settings
+Dynasty                           Settings
 Upcoming / active session          + Event
 [ Tue Dec 22 | 8 PM | 11 going       > ]
 [ Sat Dec 26 | 7 PM |  8 going       > ]

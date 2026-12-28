@@ -2,7 +2,7 @@
 
 ## 1. Purpose and users
 
-Dynatasy is a private basketball group companion for weekly Tuesday runs and occasional extra bookings. The group typically plays 4v4 with around 8–16 players, though the app must not enforce this range. The group already coordinates through Messenger; Dynatasy should complement that workflow, not require migrating the chat.
+Dynasty is a private basketball group companion for weekly Tuesday runs and occasional extra bookings. The group typically plays 4v4 with around 8–16 players, though the app must not enforce this range. The group already coordinates through Messenger; Dynasty should complement that workflow, not require migrating the chat.
 
 Members are trusted collaborators. Anyone authorized to use the app can create players, events and games, modify attendance, shuffle teams, and correct results. A guest can exist in the roster without an account. The owner retains access-management and destructive maintenance privileges only (proposed safeguard).
 

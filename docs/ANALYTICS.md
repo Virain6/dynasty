@@ -103,3 +103,7 @@ Start with all participants from one appearance. Provisional means below the sel
 Use America/Toronto event dates. Last 30 Days includes today and the preceding 29 calendar dates. Custom endpoints include both dates. Recompute cumulative wins divided by appearances after each game, streaks, records and pair samples inside the same window. DIFF measures the team's mean signed margin on scored appearances only.
 
 For each teammate, subtract together GP and wins from the focal player's GP and wins to get without. This includes games played against that teammate. Display 100 × (with win fraction − without win fraction) in percentage points when both samples exist. These splits describe observed lineups and cannot attribute causality.
+
+## Approved redesign transition
+
+D1 retains the M3 calculation and filter contract. The later standings redesign will default to the current Toronto calendar year, independent profiles to All Time. Preserve explicitly chosen ranges during drill-down. Keep 10 individual and 5 shared games adjustable. Official championship rules and larger lineup eligibility remain deferred.

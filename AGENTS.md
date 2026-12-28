@@ -1,8 +1,8 @@
-# AGENTS.md — Dynatasy
+# AGENTS.md — Dynasty
 
 ## Mission
 
-Build a mobile-first private basketball runs PWA that makes game recording exceptionally easy and exploring player statistics fun. The product is called **Dynatasy** (preserve this spelling). Do not turn the app into a general-purpose league administration platform.
+Build a mobile-first private basketball runs PWA that makes game recording exceptionally easy and exploring player statistics fun. The public name is **Dynasty**. Preserve technical identifiers, storage, PWA identity, OAuth redirects and deployment paths. Do not turn the app into a general-purpose league administration platform.
 
 ## Read before implementation
 
@@ -12,13 +12,14 @@ Build a mobile-first private basketball runs PWA that makes game recording excep
 - `docs/ARCHITECTURE.md` and `docs/DATABASE.md`: proposed implementation and data invariants.
 - `docs/ANALYTICS.md`: metric definitions and team algorithms.
 - `docs/ROADMAP.md`: milestones and verification.
+- `docs/design/README.md` and its linked specifications govern D1–D11. Supplied reference images may stay in the public repository. Never ship reference images in the PWA or use them as fixtures.
 - `docs/DECISIONS.md`: agreed requirements vs provisional choices.
 
 Explicit newer user instructions supersede these files. When requirements change, update affected docs and tests; record consequential decisions in DECISIONS.md. Do not treat proposed defaults as immutable requirements.
 
 ## Non-negotiable product rules
 
-- Three bottom tabs: Home, Events, Stats. Attendance, soft team generation and games live on event details. Player creation is inline; player editing is available from profiles/management.
+- Approved D2 navigation uses Home, Runs, Players and Stats. D1 retains Home, Events and Stats. Preserve legacy event links through the transition. Attendance, soft team generation and games live on event details. Player creation is inline; player editing is available from profiles/management.
 - All approved members can perform ordinary player/event/attendance/team/game operations. No admin-only bottleneck for routine work. Player identity is independent of authentication identity.
 - Attendance defaults to showing Yes players only. Unselected players are excluded from team generation. Expanded manager may distinguish No, Maybe and unanswered.
 - Random team generation uses unbiased Fisher–Yates; default target size 4; allow configurable count/size and manual changes. No skill filtering in random mode.

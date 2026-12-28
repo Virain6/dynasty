@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 380" fill="none">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#739d9b"/><stop offset=".48" stop-color="#dbe4bb"/><stop offset="1" stop-color="#315660"/></linearGradient>
+  <linearGradient id="slope" x2=".3" y2="1"><stop stop-color="#214f53"/><stop offset="1" stop-color="#95b2a4"/></linearGradient>
+  <path id="pine" d="M0 0l-5 21 3-2-7 19 5-3-8 20 10-4v9h4v-9l10 4-8-20 5 3-7-19 3 2Z"/>
+  <g id="trees"><use href="#pine" transform="translate(0 11) scale(.7)"/><use href="#pine" x="12"/><use href="#pine" transform="translate(24 18) scale(.55)"/><use href="#pine" transform="translate(35 10) scale(.78)"/></g>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h500v380H0z"/>
+ <circle cx="380" cy="65" r="29" fill="#f7eed1"/>
+ <path fill="#87a29e" d="M0 155 152 84 201 111 264 61 278 68 307 47 333 79 352 83 390 109 500 52V280H0Z"/>
+ <path fill="#d8dfcb" d="M251 87 307 47 333 79 313 67 319 86 302 59 286 79 290 68Z"/>
+ <path fill="url(#slope)" d="M0 86 110 132 202 98 289 151 342 131 362 126 415 74 431 82 469 40 500 72V295H0Z"/>
+ <path fill="#eef2df" opacity=".85" d="M366 124 415 74 431 82 469 40 500 72 474 57 484 79 466 54 440 93 449 72 417 109 423 90 413 85Z"/>
+ <path fill="#2a5753" d="M0 176 215 133 290 171 344 159 387 169 448 121 500 95V380H0Z"/>
+ <g fill="#153c39"><use href="#trees" x="300" y="168"/><use href="#trees" x="339" y="161"/><use href="#trees" x="376" y="147"/><use href="#trees" x="412" y="142"/><use href="#trees" x="447" y="125"/><use href="#trees" x="484" y="115"/><path d="M0 254 211 203 288 213 372 199 500 154V380H0Z"/></g>
+</svg>

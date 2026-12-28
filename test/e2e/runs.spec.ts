@@ -120,7 +120,7 @@ test("two members share a run, recover a guest save and resolve RSVP conflicts",
   await expect(other.getByLabel("Response for P1")).toHaveValue("maybe");
   await other.getByLabel("Response for P1").selectOption("yes");
   await expect(other.getByText("Attendance (1)")).toBeVisible();
-  await page.getByText("Refresh").click();
+  await page.getByRole("button", { name: "Refresh", exact: true }).click();
   await expect(page.getByText("Attendance (1)")).toBeVisible();
   await page.getByText("Stats", { exact: true }).click();
   await page.getByLabel("Search players").fill("P1");
@@ -149,7 +149,7 @@ test("two members share a run, recover a guest save and resolve RSVP conflicts",
   await page.route("**/rpc/run_snapshot", (route) =>
     route.fulfill({ contentType: "application/json", body: "null" }),
   );
-  await page.getByText("Refresh").click();
+  await page.getByRole("button", { name: "Refresh", exact: true }).click();
   await expect(page.getByText(/Access unavailable/)).toBeVisible();
   await expect(page.getByText(/P2 · Guest/)).toHaveCount(0);
   await other.close();

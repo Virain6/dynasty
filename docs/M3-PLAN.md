@@ -1,6 +1,6 @@
 # Milestone 3 — Statistics and Analytics
 
-**Approved and implemented locally.** See [verification](M3-VERIFICATION.md). Baseline [M2 release](M2-VERIFICATION.md) at 672cbac. Hosted database verified. Frontend release candidate approved after manual testing. The product rules in [PRODUCT](PRODUCT.md), [ANALYTICS](ANALYTICS.md), [DESIGN](DESIGN.md) and AGENTS.md apply.
+**Approved and implemented locally.** See [verification](M3-VERIFICATION.md). Baseline [M2 release](M2-VERIFICATION.md) at 672cbac. Hosted database verified. Frontend released and verified on iPhone. The product rules in [PRODUCT](PRODUCT.md), [ANALYTICS](ANALYTICS.md), [DESIGN](DESIGN.md) and AGENTS.md apply.
 
 ## What an approved member can do
 

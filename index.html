@@ -6,9 +6,32 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
-    <meta name="theme-color" content="#121723" />
+    <meta name="theme-color" content="#0c1918" />
+    <script>
+      // Apply validated device preferences before the first paint.
+      const root = document.documentElement;
+      try {
+        const saved = JSON.parse(localStorage.getItem("dynasty.appearance.v1"));
+        if (["light", "dark", "system"].includes(saved?.theme))
+          root.dataset.theme = saved.theme;
+        if (saved?.reduced === true) root.dataset.motion = "reduced";
+      } catch {}
+      const scheme = matchMedia("(prefers-color-scheme: light)");
+      function tint() {
+        const theme = root.dataset.theme;
+        document.querySelector('meta[name="theme-color"]').content =
+          theme === "light" || (theme === "system" && scheme.matches)
+            ? "#f5f7f3"
+            : "#0c1918";
+      }
+      tint();
+      scheme.addEventListener("change", tint);
+      new MutationObserver(tint).observe(root, {
+        attributeFilter: ["data-theme"],
+      });
+    </script>
     <link rel="apple-touch-icon" href="%BASE_URL%ball-192.png" />
-    <title>Dynatasy</title>
+    <title>Dynasty</title>
   </head>
   <body>
     <div id="root"></div>

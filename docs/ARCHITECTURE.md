@@ -97,3 +97,9 @@ The event snapshot loads all games for one event. The group snapshot carries cou
 ## Local M3 statistics
 
 Stats loads separately on its route. The read in src/data.ts returns a single range snapshot. src/stats/analytics.ts validates IDs, results and sides, orders appearances, builds league and player indexes and calculates splits independently of React. Stats.tsx owns filters, request identity and return position. Display.tsx and Profile.tsx render the results. Date changes and refreshed runs invalidate the earlier response. Retry reads fresh data. No analytics storage, service worker API cache or aggregate writes. See [scale measurements](M3-VERIFICATION.md).
+
+## D1 presentation boundary
+
+The HTML bootstrap validates a new device-only dynasty.appearance.v1 preference before paint. Appearance.tsx controls a native dialog and updates the root theme and motion attributes. CSS follows the live OS scheme when requested. Storage failure leaves appearance usable in memory. The app stores only theme and reduced motion here. Auth and domain storage keys are unchanged.
+
+Home.tsx consumes the existing schedule and confirmed helpers. No new data fetch or analytics load occurs on Home. Theme tokens retain aliases for earlier screens. Font URLs resolve under the Vite base, with WOFF2 in the app-shell precache. Only approved production icons and local fonts belong under public/. Keep handoff assets outside the build.

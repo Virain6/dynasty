@@ -1,6 +1,6 @@
 # Implementation plan and inspection findings
 
-M1 and M2 are released. The [M3 implementation plan](M3-PLAN.md) is implemented and approved for frontend release. Physical iPhone verification after deployment is required before M4. See [verification and release gates](M3-VERIFICATION.md).
+M1–M3 are released. M3 physical iPhone verification is confirmed. Follow [the roadmap](ROADMAP.md) for D1–D11. Only D1 is in local review.
 
 | Stage | Implementation order | Evidence needed to advance |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ M1 and M2 are released. The [M3 implementation plan](M3-PLAN.md) is implemented 
 
 ## Milestone 2 · released and complete
 
-See [Teams and Games](M2-PLAN.md) for the schema, workflows, concurrency rules, recovery rehearsal and test matrix. See [release evidence and operational follow-up](M2-VERIFICATION.md). Hosted M3 migration verified on December 27 UTC. Frontend publication requires separate approval.
+See [Teams and Games](M2-PLAN.md) for the schema, workflows, concurrency rules, recovery rehearsal and test matrix. See [release evidence and operational follow-up](M2-VERIFICATION.md). Hosted M3 migration verified on December 27 UTC. The M3 frontend shipped at 458c592. D1 publication requires separate approval.
 
 ## Milestone 1 · released and complete
 
@@ -57,7 +57,7 @@ Goal: two approved members can open the same booking, add a guest in one flow an
 
 ### 5. Release checks
 
-- Preserve the three tabs. Use compact fantasy-style rows, accessible names, 44px controls, visible focus, dark/light contrast and safe areas. Check 320px width, keyboard and iPhone Safari/home-screen layouts. Keep drafts in memory on recoverable errors. Confirm server success before displaying a save. Clear private state on logout or lost access.
+- Preserve the three tabs through D1 and legacy links through D2. Use compact fantasy-style rows, accessible names, 44px controls, visible focus, dark/light contrast and safe areas. Check 320px width, keyboard and iPhone Safari/home-screen layouts. Keep drafts in memory on recoverable errors. Confirm server success before displaying a save. Clear private state on logout or lost access.
 - Run lint, types, unit, SQL, direct HTTP, production build and Playwright. Use two browser contexts and synthetic fixtures. Rehearse the complete path from a shared booking through inline guest creation, concurrent RSVP, rename, cancellation and reload.
 - Document migrations, recovery, permissions and acceptance evidence. Verify backups and request separate authorization before any hosted migration or deployment. Stop before soft teams, games, analytics or model work.
 

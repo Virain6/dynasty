@@ -1,3 +1,4 @@
+import { Home } from "./Home";
 import { EventPlay } from "./EventPlay";
 import { useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
@@ -103,6 +104,8 @@ export function Schedule({
   } catch {
     /* Invalid links use today. */
   }
+  if (!calendar)
+    return <Home data={data} create={"/events/new?day=" + selected} />;
   const { next, previous } = schedule(data.events);
   function list(title: string, events: Booking[], empty: string) {
     return (
@@ -122,34 +125,25 @@ export function Schedule({
   return (
     <>
       <div className="row">
-        <h1>{calendar ? "Events" : "Home"}</h1>
+        <h1>Events</h1>
         <Link className="action" to={"/events/new?day=" + selected}>
           Create event
         </Link>
       </div>
-      {calendar ? (
-        <>
-          <Calendar
-            date={selected}
-            setDate={(day) => setParams({ day }, { replace: true })}
-            events={data.events}
-          />
-          {list(
-            selected,
-            data.events
-              .filter((e) => local(e.starts_at).startsWith(selected))
-              .sort(
-                (a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at),
-              ),
-            "No bookings this day.",
-          )}
-        </>
-      ) : (
-        <Link className="text-link" to="/events">
-          View events
-        </Link>
+
+      <Calendar
+        date={selected}
+        setDate={(day) => setParams({ day }, { replace: true })}
+        events={data.events}
+      />
+      {list(
+        selected,
+        data.events
+          .filter((e) => local(e.starts_at).startsWith(selected))
+          .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at)),
+        "No bookings this day.",
       )}
-      {calendar && !data.events.length ? (
+      {!data.events.length ? (
         <p>No events yet</p>
       ) : (
         <>

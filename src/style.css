@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source not "../docs/design";
 @import "./tokens.css";
 body {
   background: var(--canvas);
@@ -102,7 +103,7 @@ button:disabled {
 .action,
 .calendar [aria-pressed="true"] {
   background: var(--accent);
-  color: var(--panel);
+  color: var(--on-action);
   border-radius: var(--field-radius);
 }
 .action {
@@ -158,7 +159,7 @@ a.item {
   height: 0.65rem;
 }
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 nav {
@@ -198,4 +199,130 @@ button[aria-pressed="true"] {
 }
 .item button {
   min-width: var(--target);
+}
+
+.app-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-height: calc(4rem + env(safe-area-inset-top));
+  border: 0;
+}
+.app-bar strong {
+  margin-right: auto;
+  letter-spacing: 0.04em;
+  font: 800 1.75rem/1 var(--font-display);
+  text-transform: uppercase;
+}
+.app-bar button {
+  color: var(--ink);
+  font-size: var(--small);
+}
+.icon-button {
+  width: var(--target);
+  height: var(--target);
+  padding: 0;
+}
+.icon-button svg,
+.appearance svg,
+.home-actions svg,
+.feature .action svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+}
+button,
+.action,
+.text-link,
+.run-row {
+  transition:
+    background-color var(--press),
+    color var(--press);
+  border-radius: var(--field-radius);
+}
+button:enabled:active,
+.text-link:active,
+.run-row:active {
+  background-color: var(--raised);
+}
+.action:active,
+button.action:enabled:active,
+.calendar button[aria-pressed="true"]:enabled:active {
+  background: color-mix(in srgb, var(--action) 88%, var(--bg));
+}
+@media (hover: hover) {
+  button:enabled:not(.action, [aria-pressed="true"]):hover,
+  .text-link:hover,
+  .run-row:hover {
+    background-color: var(--raised);
+  }
+  .action:hover {
+    box-shadow: inset 0 0 0 2px var(--ink);
+  }
+}
+button[aria-pressed="true"]:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+[role="alert"] {
+  color: var(--error);
+}
+.notice:not(:empty) {
+  padding-block: var(--sm);
+}
+.appearance {
+  margin: auto;
+  width: min(24rem, calc(100% - 2 * var(--gutter)));
+  max-height: 85dvh;
+  border-radius: var(--dialog-radius);
+  color: var(--ink);
+  background: var(--raised);
+  padding: var(--gutter);
+}
+.appearance::backdrop {
+  background: #03100fc4;
+}
+.appearance h2,
+.home h2 {
+  font: 700 var(--section-size)/1.1 var(--font-display);
+  text-transform: uppercase;
+}
+.appearance legend,
+.eyebrow {
+  font-size: var(--meta-size);
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.appearance fieldset {
+  padding-block: var(--sm);
+  margin-block: var(--md);
+  border-bottom: 1px solid var(--line);
+}
+.appearance label {
+  display: flex;
+  gap: var(--gap);
+  align-items: center;
+  min-height: var(--xxl);
+  font-size: var(--copy-size);
+  cursor: pointer;
+}
+.appearance input:is([type="radio"], [type="checkbox"]) {
+  margin: 0 0 0 auto;
+  width: 1.25rem;
+  min-height: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  accent-color: var(--action);
+}
+.appearance p:not([role="alert"]),
+.appearance legend {
+  color: var(--muted);
+}
+.appearance p {
+  font-size: var(--small);
+}
+/* Programmatic route focus is a landmark, not an interactive control. */
+fieldset[tabindex="-1"]:focus {
+  outline: none;
 }

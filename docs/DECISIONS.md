@@ -1,16 +1,16 @@
 # Product and architecture decisions
 
-This document separates user-approved direction from implementation proposals. The user explicitly liked the latest plan and named the project Dynatasy. That is approval of the overall direction, not a guarantee that every suggested threshold, policy or implementation detail is final.
+This document records earlier decisions and their approved revisions. The latest explicit decisions supersede previous proposals.
 
 ## Agreed product direction
 
 | ID | Decision | Rationale |
 | --- | --- | --- |
-| D01 | Project name `Dynatasy` | User-selected spelling |
+| D01 | Public name Dynasty | Supersedes the original spelling for display only |
 | D02 | Three primary entities: Players, Events, Games | Simple mental model |
 | D03 | Mobile-first PWA, GitHub Pages desired | Easy access/install, low hosting overhead |
 | D04 | All trusted members can create players, events and games | No admin bottleneck |
-| D05 | Home, Events, Stats bottom navigation | Reduce redundant screens |
+| D05 | Home, Runs, Players, Stats beginning D2 | Preserve old routes and links |
 | D06 | Home stacks upcoming/past events; Events uses calendar + list | Quick access and scheduling |
 | D07 | Compact confirmed attendance, searchable inline add/create, expanded manager | Low friction and control |
 | D08 | Editable event-level soft teams, random Fisher–Yates in M2 and balanced option in M5 | Flexibility and competitive games |
@@ -79,3 +79,16 @@ For future changes, add date, decision ID, reason, status (proposed/accepted/sup
 
 - 2026-12-22 UTC · D27 (released). Owner confirmed 672cbac pushed, deployed and verified on a physical iPhone. The three confirmed test games were archived through M2. Retain actual lineups for recovery and exclude archived games from analytics at the source. See [verification](M2-VERIFICATION.md) for outstanding backup and authorization checks.
 - 2026-12-26 P17–P24 accepted with owner refinements, confirming P09 and P10. See [approved definitions](M3-PLAN.md). Show every participant immediately and sort by value regardless of qualification. The owner refined P19 before release. Provisional follows individual qualification (default 10 GP). Shared minimums remain independent (default 5). All Time defaults across every metric. Without includes opposing appearances. Keep team margins descriptive and private analytics in memory. Hosted release remains separate.
+
+## M4 · D1 design foundations · 2026-12-28 UTC
+
+- Owner confirmed physical M3 verification. Dynasty supersedes the earlier public spelling. Retain technical identifiers, OAuth redirects, hash routes, the Pages base, manifest installation identity and existing artwork.
+- D1–D11 identify design slices within the M-series. D1 alone is authorized. The four approved destinations supersede the three-tab rule beginning at D2. Keep Home, Events and Stats working in D1.
+- Use Summit Dark by default, Snowfall Light and Follow System. Use local Barlow Condensed, Oswald and Inter. Device preferences include an explicit motion reduction option. The operating system can always request less motion.
+- Current-year standings and independent All Time profiles are future defaults. Keep explicit filter context and adjustable 10 individual / 5 shared qualification. D1 leaves M3 calculations and periods untouched.
+- Keep winner-only entry, optional paired scores, flexible lineups and credit once for each actual participant. Shared live scoring and advanced courtside work require later design and authorization. Resolve outstanding rules in their affected slices.
+- The supplied illustrative reference images may be retained publicly in docs/design/references/. Keep them out of deployed assets and test data. This approval excludes actual production information, credentials, exports and backups.
+
+## D1 checkpoint · owner approved
+
+D1 is the approved foundation. Preserve M5-C, the C2 achievement emblem and the original upright 03 Summit wordmark direction. Review artwork separately before promotion. D2 moves appearance and sign-out into account settings. D3 replaces the temporary ridge illustration with atmospheric photographic imagery matching the supplied references. Keep the typography hierarchy, minimal dividers and open lists. Use the references as the visual quality target for every slice.

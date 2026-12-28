@@ -1,0 +1,19 @@
+:root,[data-theme="dark"]{
+ color-scheme:dark;
+ --bg:#0C1918;--surface:#122422;--raised:#19312D;--line:#29413C;
+ --ink:#F1F4EE;--muted:#9CAFAA;--action:#B6E3A1;--on-action:#0C1918;
+ --stat:#91C6E4;--award:#D9C297;
+}
+[data-theme="light"]{
+ color-scheme:light;
+ --bg:#F5F7F3;--surface:#EAF0EB;--raised:#FFFFFF;--line:#D5DED8;
+ --ink:#0C1918;--muted:#52645E;--action:#205B44;--on-action:#FFFFFF;
+ --stat:#236586;--award:#896525;
+}
+:root{
+ --heading:"Barlow Condensed",sans-serif;--number:Oswald,sans-serif;--body:Inter,sans-serif;
+ --press:90ms;--tab:160ms;--page:220ms;--sheet:260ms;--rsvp:180ms;
+ --swap:250ms;--stat-change:350ms;--shuffle:900ms;--award-reveal:1200ms;--recap:600ms;
+}
+@media(prefers-reduced-motion:reduce){:root{--press:0ms;--tab:0ms;--page:0ms;--sheet:0ms;--rsvp:0ms;--swap:0ms;--stat-change:0ms;--shuffle:0ms;--award-reveal:0ms;--recap:0ms}}
+:root[data-motion="reduced"]{--press:0ms;--tab:0ms;--page:0ms;--sheet:0ms;--rsvp:0ms;--swap:0ms;--stat-change:0ms;--shuffle:0ms;--award-reveal:0ms;--recap:0ms}

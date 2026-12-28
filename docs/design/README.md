@@ -1,0 +1,19 @@
+# Dynasty • design handoff 01
+
+Start here. These files describe the target experience. They do not change the running app. Read the repository AGENTS.md and the existing product, design, analytics, architecture, database, decisions and release docs before coding. The owner approved the design language and phased delivery. The [roadmap](../ROADMAP.md) separates current work from future workflows.
+
+## Approved boundaries
+
+- Dynasty is the public name. Preserve deployment paths, redirects, manifest identity, storage and existing links.
+- D1 includes appearance and device motion preferences. Four destinations are approved for D2. Keep legacy Events links working as Runs.
+- Current M3 statistics retain All Time. Future standings open on the current calendar year and independent profiles on All Time. Preserve explicit selections and adjustable minimums of ten individual games and five shared games.
+- The owner approved public GitHub visibility of the supplied illustrative names and statistics in references/. Keep these images in docs/design/references/ only. Never include them in the deployed PWA, seed records from them or publish production data, private account details, credentials, backups or exports. Written specifications override incidental mockup details.
+- Review artwork remains unapproved for deployment. Use the existing production icons until device verification.
+
+## Contents
+
+- system.md and tokens.css define appearance, interaction and asset usage.
+- experience.md describes product flows and decision boundaries.
+- delivery.md maps incremental implementation and verification.
+- references/index.md links 32 mockups. Some include rejected alternatives. Follow captions in the specs.
+- brand/ holds review artwork. Do not publish it automatically.

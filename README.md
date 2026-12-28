@@ -1,10 +1,10 @@
-# Dynatasy
+# Dynasty
 
 > A private, mobile-first basketball runs manager with fantasy-style player analytics.
 
-Dynatasy helps a group of friends organize basketball runs, confirm attendance, generate teams, record results, and discover how they perform with and against each other. It is inspired by the information density and player-card experience of Yahoo Fantasy, without requiring anyone to track individual box-score statistics.
+Dynasty helps a group of friends organize basketball runs, confirm attendance, generate teams, record results, and discover how they perform with and against each other. It is inspired by the information density and player-card experience of Yahoo Fantasy, without requiring anyone to track individual box-score statistics.
 
-**Released** · [Milestone 2 — Teams and Games](docs/M2-VERIFICATION.md) at [672cbac](https://github.com/Virain6/dynasty/commit/672cbac). The owner confirmed the push, [Pages deployment](https://virain6.github.io/dynasty/) and physical iPhone verification. [Milestone 3 — Statistics and Analytics](docs/M3-PLAN.md) has a [verified hosted database](docs/M3-VERIFICATION.md). The owner completed manual M3 testing and approved the frontend release candidate. GitHub push, Pages deployment and physical iPhone verification remain with the owner.
+**Released** · [M3 Statistics and Analytics](docs/M3-VERIFICATION.md) at `458c592`. The owner confirmed physical iPhone verification. [D1 appearance foundations](docs/D1-VERIFICATION.md) are local for review. Use the header appearance button to choose Summit Dark (default), Snowfall Light or Follow System, and reduce motion on this device.
 
 ## Product principles
 
@@ -30,9 +30,9 @@ Dynatasy helps a group of friends organize basketball runs, confirm attendance, 
 | --- | --- |
 | Home | Upcoming and previous events; quick access to an active run |
 | Events | Calendar, event creation/editing and event history |
-| Stats | League overview, leaderboard, swipeable profiles and roster management (local M3). |
+| Stats | League overview, leaderboard, swipeable profiles and roster management. |
 
-The event detail screen contains attendance, team builder and game history. Player management lives inside attendance search and Stats, not a fourth navigation tab.
+D1 retains these routes. The approved D2 shell will use Home, Runs, Players and Stats with compatible Events links. Attendance, team building and games stay on run details.
 
 ## Technology choices
 

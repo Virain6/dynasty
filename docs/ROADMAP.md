@@ -51,7 +51,7 @@ Local exit passed. Ran the 11-player, 4/4/3 substitution scenario end-to-end; re
 
 ## Milestone 3 — Statistics and Analytics
 
-**Frontend release candidate approved.** [Approved plan](M3-PLAN.md) · [Verification and release requirements](M3-VERIFICATION.md). Hosted M3 database verified. Owner completed manual testing and confirmed off-device backups. Owner will push and deploy. Verify the installed PWA on a physical iPhone before beginning M4.
+**Released and complete at 458c592.** [M3 verification](M3-VERIFICATION.md). Owner confirmed manual testing, off-device backups and physical iPhone verification.
 
 - [x] Canonical participation metrics, league overview and game counts.
 - [x] Sortable/searchable leaderboard, sticky name column, filters and minimum game eligibility.
@@ -62,6 +62,13 @@ Local exit passed. Ran the 11-player, 4/4/3 substitution scenario end-to-end; re
 Exit: derived outputs match independently calculated fixture data, table usable on small iPhone screens and desktop, no bogus stats when empty.
 
 ## Milestone 4 — Dedicated UI/UX Redesign and Branding
+
+Use [D1–D11](design/delivery.md) as design slices inside the product roadmap. D1 alone is implemented locally. Review each slice before advancing.
+
+- M4A covers D1 foundations, device preferences from D10 and subsequently the D2 shell.
+- M4B covers the existing workflows in D3–D7, including calendar, unified attendance, generation, winner-first recording and history.
+- M4C covers D8 directory and profiles, D9 comparison and Stats, remaining D10 settings and D11 rehearsal. Directory extraction can accompany D2.
+- Optional M4D requires separate planning for claims, availability, rotation, advanced courtside features and live scoring. Keep predictive balancing in M5 and recurrence, achievements, official season rules, advanced combinations and sharing extensions in M6. Verify each release with D11 checks.
 
 Review [UI feedback](UI-FEEDBACK.md) before redesigning the attendance flow.
 

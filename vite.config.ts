@@ -30,11 +30,11 @@ export default defineConfig(({ mode }) => {
         injectRegister: "script",
         manifest: {
           description: "Private basketball runs and player stats",
-          name: "Dynatasy",
-          short_name: "Dynatasy",
+          name: "Dynasty",
+          short_name: "Dynasty",
           display: "standalone",
-          theme_color: "#121723",
-          background_color: "#121723",
+          theme_color: "#0c1918",
+          background_color: "#0c1918",
           icons: [192, 512].map((size) => ({
             src: "ball-" + size + ".png",
             sizes: size + "x" + size,
@@ -42,7 +42,7 @@ export default defineConfig(({ mode }) => {
           })),
         },
         workbox: {
-          globPatterns: ["**/*.{js,css,html,png,webmanifest}"],
+          globPatterns: ["**/*.{js,css,html,png,webmanifest,woff2}"],
           navigateFallback: null,
         },
       }),
