@@ -1,0 +1,233 @@
+.generator {
+  --ridge: light-dark(#69408c, #dab8f4);
+  --team: var(--action);
+  padding-bottom: var(--md);
+}
+.generator h2,
+.generator h3,
+.team-title,
+.draw-status {
+  font: 700 var(--section-size)/1.1 var(--font-display);
+  text-transform: uppercase;
+}
+.generator .draw-setup h2 {
+  font-size: var(--page-size);
+}
+.generator h3 {
+  margin-top: var(--md);
+}
+.generator button {
+  gap: var(--sm);
+  min-width: var(--target);
+}
+.generator svg {
+  flex: none;
+}
+.generator .action {
+  width: 100%;
+  margin-top: var(--gap);
+  min-height: var(--xxl);
+  font: 700 1.35rem/1 var(--font-display);
+  text-transform: uppercase;
+}
+.generator .pool-total {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  font-weight: 600;
+}
+.pool-total b,
+.sizes b {
+  display: block;
+  font: 600 2.5rem/1.25 var(--font-number);
+  color: var(--stat);
+}
+.draw-modes {
+  display: flex;
+  margin: var(--gap) 0;
+}
+.draw-modes button {
+  flex: 1;
+  color: var(--ink);
+}
+.generator button[aria-pressed="true"]:not(:focus-visible) {
+  outline: none;
+}
+.draw-modes button[aria-pressed="true"] {
+  box-shadow: inset 0 -3px var(--action);
+  color: var(--action);
+}
+.step {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) var(--target) 3.25rem var(--target);
+  font-weight: 600;
+}
+.step input[type="number"] {
+  font: 500 1.375rem var(--font-number);
+  background: none;
+  border: 0;
+  text-align: center;
+  appearance: textfield;
+  padding: 0;
+  margin: 0;
+}
+.step input::placeholder {
+  color: var(--ink);
+}
+.step input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.pool-row,
+.even {
+  display: flex;
+  align-items: center;
+  gap: var(--sm);
+  min-height: var(--target);
+}
+.pool-row {
+  justify-content: space-between;
+}
+.sizes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));
+  gap: var(--gap);
+  text-align: center;
+  margin-block: var(--sm);
+  font-weight: 600;
+}
+.sizes > div:nth-child(3n + 2),
+.squad:nth-child(3n + 2) {
+  --team: var(--stat);
+}
+.sizes > div:nth-child(3n),
+.squad:nth-child(3n) {
+  --team: var(--ridge);
+}
+.sizes b,
+.generator .team-title {
+  color: var(--team);
+}
+.generator .caption {
+  color: var(--muted);
+  font-size: var(--meta-size);
+  margin-block: var(--gap);
+}
+.draw-tools button {
+  color: var(--ink);
+}
+.draw-status {
+  font-size: 1rem;
+  letter-spacing: 0.1em;
+  color: var(--action);
+  margin: var(--sm) 0;
+}
+.team-grid {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}
+.team-grid.compact {
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+}
+.squad {
+  min-width: 0;
+}
+.generator .team-player,
+.generator .team-title {
+  display: flex;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 0 2px;
+  width: 100%;
+  gap: var(--xs);
+}
+.generator .team-player {
+  color: var(--ink);
+  font-weight: 600;
+}
+.team-name svg {
+  display: inline;
+  margin-left: var(--xs);
+}
+.generator .team-player[aria-pressed="true"] {
+  background: var(--team);
+  color: var(--on-action);
+  border-radius: var(--field-radius);
+}
+.team-title svg {
+  opacity: 0.8;
+}
+.team-title {
+  letter-spacing: 0.03em;
+}
+.team-grid .pickup {
+  padding: 0;
+  color: var(--muted);
+}
+.generator .edit-team {
+  margin-top: var(--md);
+  border-top: 1px solid var(--divider);
+  padding-block: var(--gap);
+}
+.generator .edit-team .action {
+  width: auto;
+  min-width: 45%;
+  margin: 0;
+}
+.generator summary {
+  color: var(--action);
+  font-weight: 600;
+}
+@media (max-width: 23rem) {
+  .team-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .generator .team-title {
+    font-size: 1.2rem;
+  }
+}
+.team-grid.measuring .team-title,
+.team-grid.measuring .team-name {
+  width: max-content;
+  max-width: none;
+  flex: none;
+}
+.team-grid:not(.compact) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.team-grid:not(.compact) .squad:last-child:nth-child(odd) {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--gap);
+}
+.team-grid:not(.compact) .squad:last-child:nth-child(odd) .team-title {
+  grid-column: 1/-1;
+}
+@media (max-width: 19rem) {
+  .team-grid:not(.compact),
+  .team-grid:not(.compact) .squad:last-child:nth-child(odd) {
+    grid-template-columns: 1fr;
+  }
+}
+.generator .pickup {
+  padding: 0;
+  color: var(--muted);
+  justify-content: flex-start;
+}
+.generator .hint {
+  display: flex;
+  align-items: center;
+  min-height: var(--target);
+  font-weight: 600;
+}
+.draw-setup .caption {
+  margin-block: var(--xs);
+}
+.generator .draw-setup h3 {
+  margin-top: var(--xs);
+}
+.draw-modes button {
+  border-radius: 0;
+}

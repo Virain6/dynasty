@@ -46,6 +46,71 @@ export function sizes(n: number, target: number, count?: number, even = false) {
       : Math.min(target, n - i * target),
   );
 }
+function shuffle(ids: string[], draw?: () => number) {
+  if (draw)
+    for (let n = ids.length; n > 1; n--) {
+      const limit = Math.floor(2 ** 32 / n) * n;
+      let value = draw();
+      while (value >= limit) value = draw();
+      const j = value % n;
+      [ids[n - 1], ids[j]] = [ids[j], ids[n - 1]];
+    }
+}
+
+export const teamName = (index: number) =>
+  ["Pine", "Lake", "Ridge", "Peak", "Dawn", "River"][index] ??
+  "Team " + (index + 1);
+export type Locks = { players: string[]; teams: number[] };
+
+// Keep locked rosters whole. Fill the remaining positions from a single unbiased permutation.
+export function redraw(
+  pool: string[],
+  parts: number[],
+  previous: Teams,
+  locks: Locks,
+  draw?: () => number,
+): Teams {
+  if (!locks.players.length && !locks.teams.length)
+    return distribute(pool, parts, draw);
+  const pinned = previous.map((team, i) =>
+    locks.teams.includes(i)
+      ? team
+      : team.filter((p) => locks.players.includes(p)),
+  );
+  const fixed = pinned.flat();
+  if (
+    fixed.some((p) => !pool.includes(p)) ||
+    pinned.slice(parts.length).some((t) => t.length) ||
+    locks.teams.some((i) => !previous[i]?.length || i >= parts.length)
+  )
+    throw Error("Unlock affected teams or players before changing this draw.");
+  const free = pool.filter((id) => !fixed.includes(id));
+  const slots = parts.map((size, i) =>
+    locks.teams.includes(i) ? 0 : Math.max(0, size - (pinned[i]?.length ?? 0)),
+  );
+  const adjustable = slots
+    .map((_, i) => i)
+    .filter((i) => !locks.teams.includes(i));
+  const total = () => slots.reduce((a, b) => a + b, 0);
+  while (total() !== free.length) {
+    const delta = free.length > total() ? 1 : -1;
+    const options = adjustable.filter(
+      (i) =>
+        delta > 0 || (slots[i] > 0 && slots[i] + (pinned[i]?.length ?? 0) > 1),
+    );
+    if (!options.length)
+      throw Error("Unlock a team or change the team count to fit everyone.");
+    const order = (i: number) =>
+      delta * (slots[i] + (pinned[i]?.length ?? 0) - parts[i]);
+    options.sort((a, b) => order(a) - order(b) || delta * (a - b));
+    slots[options[0]] += delta;
+  }
+  shuffle(free, draw);
+  return slots.map((n, i) => {
+    const team = [...(pinned[i] ?? []), ...free.splice(0, n)];
+    return team;
+  });
+}
 export function distribute(
   pool: string[],
   parts: number[],
@@ -59,14 +124,7 @@ export function distribute(
     parts.reduce((a, b) => a + b, 0) !== ids.length
   )
     throw Error("Invalid partition");
-  if (draw)
-    for (let n = ids.length; n > 1; n--) {
-      const limit = Math.floor(2 ** 32 / n) * n;
-      let value = draw();
-      while (value >= limit) value = draw();
-      const j = value % n;
-      [ids[n - 1], ids[j]] = [ids[j], ids[n - 1]];
-    }
+  shuffle(ids, draw);
   let offset = 0;
   return parts.map((n) => ids.slice(offset, (offset += n)));
 }

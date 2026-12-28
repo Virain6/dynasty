@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { PlayerForm } from "./Players";
 import {
   candidates,
+  teamName,
   differences,
   invalidResult,
   type Game,
@@ -16,6 +17,7 @@ type Props = Screen & {
   play: Play;
   base: Play;
   original?: Game;
+  pickup?: number;
   roster: Roster;
   submit: Submit;
   close: (id?: string) => void;
@@ -28,6 +30,7 @@ export function GameEditor({
   play,
   base,
   original,
+  pickup,
   roster: { name, pool },
   submit,
   close,
@@ -43,6 +46,11 @@ export function GameEditor({
       if (
         e.target instanceof Element &&
         e.target.closest("a[href]") &&
+        !e.target
+          .closest("a[href]")
+          ?.getAttribute("href")
+          ?.split("?")[0]
+          .endsWith("/runs/" + event) &&
         !e.metaKey &&
         !e.ctrlKey &&
         !confirm("Leave and discard this game draft?")
@@ -57,24 +65,29 @@ export function GameEditor({
       window.removeEventListener("beforeunload", leave);
       document.removeEventListener("click", navigate, true);
     };
-  }, []);
+  }, [event]);
   const defaults = base.teams;
   const auto = defaults.length === 2 && !original;
   const [sources, choose] = useState<(number | null)[]>(
-    auto ? [1, 2] : [null, null],
+    auto ? [1, 2] : [pickup === undefined ? null : pickup + 1, null],
   );
   const [sides, set] = useState(() =>
     original
       ? [original.a, original.b]
       : auto
         ? defaults.map((t) => [...t])
-        : ([[], []] as string[][]),
+        : ([
+            pickup === undefined ? [] : [...defaults[pickup]],
+            [],
+          ] as string[][]),
   );
   const [winner, win] = useState<string>(original?.winner_side ?? "");
   const [x, scoreA] = useState(original?.score_a?.toString() ?? "");
   const [y, scoreB] = useState(original?.score_b?.toString() ?? "");
   const [only, allow] = useState<string[]>([]);
-  const [adding, add] = useState<number>();
+  const [adding, add] = useState<number | undefined>(
+    pickup === undefined ? undefined : auto ? pickup : 0,
+  );
   const [term, find] = useState("");
   const [guest, create] = useState(false);
   const [notice, report] = useState("");
@@ -256,7 +269,7 @@ export function GameEditor({
                       key={j}
                       value={j + 1}
                     >
-                      Team {j + 1} · {team.map(name).join(", ")}
+                      {teamName(j)} · {team.map(name).join(", ")}
                     </option>
                   ))}
                 </select>
@@ -349,7 +362,15 @@ export function GameEditor({
                   </label>
                   {eligible.map(({ id, rank }) => (
                     <div className="item" key={id}>
-                      {name(id)} · {["Resting", "Confirmed", "Other"][rank]}
+                      {name(id)} ·{" "}
+                      {rank === 0
+                        ? "Resting · " +
+                          teamName(
+                            defaults.findIndex((team) => team.includes(id)),
+                          )
+                        : rank === 1
+                          ? "Confirmed"
+                          : "Other"}
                       {rank === 2 && !original ? (
                         <>
                           <button onClick={() => confirmPlayer(id)}>

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useNavigate } from "react-router";
 import type { Booking } from "./domain";
 import type { Screen } from "./useRuns";
-import { roster, type Play, type Game } from "./play";
+import { teamName, roster, type Play, type Game } from "./play";
 import { usePlay } from "./usePlay";
 import { TeamBuilder } from "./TeamBuilder";
 import { GameEditor } from "./GameEditor";
@@ -23,9 +23,11 @@ export function EventPlay({
   const [draft, open] = useState<{
     base: Play;
     original?: Game;
+    pickup?: number;
     key: number;
   }>();
   const { game } = useParams();
+  const navigate = useNavigate();
   const target = play?.games.find((g) => g.id === game);
   const selected = useRef<HTMLElement>(null);
   const [archived, show] = useState(false);
@@ -48,15 +50,23 @@ export function EventPlay({
   function focus() {
     requestAnimationFrame(() => heading.current?.focus());
   }
-  async function begin() {
+  async function begin(pickup?: number) {
     start(true);
     const base = await load();
     if (base) {
-      open({ base, key: Date.now() });
+      if (pickup !== undefined) {
+        if (play?.revision !== base.revision || !base.teams[pickup]) {
+          start(false);
+          return false;
+        }
+        navigate("/runs/" + event.id + "?tab=Games");
+      }
+      open({ base, pickup, key: Date.now() });
       mark("");
       focus();
     }
     start(false);
+    return !!base;
   }
   if (!play)
     return (
@@ -100,6 +110,7 @@ export function EventPlay({
             event={event}
             play={play}
             roster={members}
+            pickup={draft ? undefined : begin}
             submit={submit}
           />
         </div>
@@ -112,7 +123,7 @@ export function EventPlay({
               (event.status === "cancelled" ? (
                 <p>Reopen to record new games.</p>
               ) : (
-                <button className="action" onClick={begin}>
+                <button className="action" onClick={() => begin()}>
                   Add game
                 </button>
               ))}
@@ -124,6 +135,7 @@ export function EventPlay({
               play={play}
               base={draft.base}
               original={draft.original}
+              pickup={draft.pickup}
               data={snapshot}
               save={save}
               submit={submit}
@@ -197,7 +209,7 @@ export function EventPlay({
                   {g.source_team_a || g.source_team_b
                     ? "Started from " +
                       [g.source_team_a, g.source_team_b]
-                        .map((n) => (n ? "Team " + n : "Custom"))
+                        .map((n) => (n ? teamName(n - 1) : "Custom"))
                         .join(" vs ")
                     : "Custom lineups"}
                 </p>

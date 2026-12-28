@@ -107,3 +107,7 @@ For each teammate, subtract together GP and wins from the focal player's GP and 
 ## Approved redesign transition
 
 D1 retains the M3 calculation and filter contract. The later standings redesign will default to the current Toronto calendar year, independent profiles to All Time. Preserve explicitly chosen ranges during drill-down. Keep 10 individual and 5 shared games adjustable. Official championship rules and larger lineup eligibility remain deferred.
+
+### D5 constrained random draws
+
+Partition eligible Going players with the existing fill-first or even size rules. Reserve complete locked teams and the selected team for each locked player. Adjust open capacities for those reservations, keeping each team nonempty. Shuffle the remaining IDs with the same rejection-sampled Fisher–Yates implementation and fill open slots in order. Randomness applies to unlocked positions given the selected capacities. Manual editing, local exclusions and team names do not affect analytics. Only valid games and actual participants count.

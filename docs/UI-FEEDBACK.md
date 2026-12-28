@@ -21,3 +21,10 @@ This is a design observation for M4. No change to the M2 workflow is requested.
 - Give duplicate-name warnings greater prominence.
 
 Once verified player linking exists, automatically mark the linked creator Going on each new booking. Never infer a player from account details.
+
+## Final visual polish after D5 approval
+
+- Strengthen locked and unlocked states for both players and teams.
+- Refine alignment and grouping in the adaptive three-team grid.
+- Distinguish exclusion from a draw, sitting out one game and leaving the run.
+- Preserve the approved team colours and minimal visual treatment.

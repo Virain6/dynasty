@@ -226,13 +226,12 @@ test("eleven players, independent games, recovery and shared corrections", async
   await page.goto(url);
   await page.getByText("Continue with Google").click();
   await tapSection(page, "Teams");
-  await page.getByText(/Team builder · 11/).press("Enter");
   await tap("Generate teams");
-  await expect(page.getByText("Team 3 (3)")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Lock Ridge" })).toBeVisible();
   await tap("Save teams");
   await tap("Copy teams");
   await expect(page.getByLabel("Copy for Messenger")).toHaveValue(
-    /Team 2 .*Court 05, Court 06, Court 07, Court 08/,
+    /Lake .*Court 05, Court 06, Court 07, Court 08/,
   );
   await tapSection(page, "Games");
   await start();
@@ -259,7 +258,6 @@ test("eleven players, independent games, recovery and shared corrections", async
   await other.goto(page.url());
   await other.getByText("Continue with Google").click();
   await tapSection(other, "Teams");
-  await other.getByText(/Team builder · 11/).click();
   await tap("Reshuffle", other);
   await tap("Save teams", other);
   await expect(other.getByText("Teams saved.")).toBeVisible();
@@ -328,16 +326,16 @@ test("eleven players, independent games, recovery and shared corrections", async
   await tap("Save game");
   await expect(game(4)).toContainText("Extra guest");
   await tapSection(page, "Teams");
-  await page.getByText(/Team builder · 13/).click();
   await tap("Reconcile changes");
   for (const player of ["Court 13", "Extra guest"]) {
     await tap("Assign " + player);
-    await tap("Move to 1");
+    await tap("Move to Pine");
   }
   await tap("Save teams");
   await expect(page.getByText("Teams saved.")).toBeVisible();
-  await page.getByText("Distribution options").click();
-  await page.getByLabel("Team count").fill("2");
+  await tap("Distribution options");
+  await tap("Manual");
+  await page.getByLabel("Team count", { exact: true }).fill("2");
   await tap("Manual setup");
   await expect(page.getByText(/Short or oversized/)).toBeVisible();
   await tap("Save teams");
@@ -359,13 +357,15 @@ test("eleven players, independent games, recovery and shared corrections", async
   await tapSection(page, "Teams");
   await tap("Discard preview");
   // A recorder cannot overwrite a newer shared draw through a local move.
+  await tap("Distribution options", other);
+  await tap("Manual", other);
   await tap("Manual setup", other);
   await tap("Save teams", other);
   await expect(other.getByText(/Shared teams changed/)).toBeVisible();
   await other.getByRole("button", { name: "Court 01", exact: true }).click();
   await tap("Unassign", other);
   await tap("Assign Court 01", other);
-  await tap("Move to 1", other);
+  await tap("Move to Pine", other);
   await expect(
     other.getByRole("button", { name: "Save teams" }),
   ).toBeDisabled();

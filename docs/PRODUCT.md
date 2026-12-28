@@ -48,7 +48,9 @@ Attendance combines response editing, search, batch additions and guest creation
 
 ### Team builder
 
-- Appears near the top of the event page, immediately after compact attendance or as a visible quick action.
+- Open Teams from the pinned run sections or Overview. Preview the distribution and choose Random or Manual. Tap one name for moves, exclusion or a player lock. Tap a second name and confirm to swap. Tap the heading to lock the whole team.
+- Pine, Lake, Ridge, Peak, Dawn and River label the first six slots. Additional slots use their team number. Locks and exclusions belong to the local preview. Return or reassign all confirmed players before saving a shared draw.
+- Pickup on a saved short team opens an ordinary game draft with that team and the substitute search. Keep a draft already in progress. Always permit custom lineups and uneven sides.
 - M2 offers random Fisher–Yates generation and manual adjustment. Predictive balancing and its validation/fallback UI are deferred to M5.
 - Default 4 players per team; configurable number and distribution. See ANALYTICS.md for rules and examples.
 - Generated results are **soft teams**: event-specific, editable default groups. Allow add/remove, move/swap and reshuffle, and copy/share formatted results to Messenger.

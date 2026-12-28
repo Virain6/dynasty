@@ -112,3 +112,10 @@ D1 is the approved foundation. Preserve M5-C, the C2 achievement emblem and the 
 - Keep existing hash routes and event identifiers. Use query parameters for run sections and response filters. Reuse the event play snapshot for actual participation. An unanswered guest remains available through search. Never assume a signed-in member is a particular player.
 - Batch selection uses permanent IDs and sequential versioned RSVP saves. Stop on the first unconfirmed write and retain unresolved selections. Each save is independent. Guest creation with confirmation remains one atomic operation.
 - The M-series roadmap governs scope. Recurrence remains M6. Claims and active/inactive availability require separate decisions. No hard limit or waitlist.
+
+## M4 · D5 team generator · approved
+
+- Maintain numbered database slots. Display Pine, Lake, Ridge, Peak, Dawn, River and then Team 7 onward. Names describe the source slot at the time of a game. Only permanent participants determine results.
+- Use the existing secure random draw on the unlocked pool. Whole-team locks freeze membership. Player locks retain the team, with no positional significance. If configured sizes conflict, adjust free slots before shuffling or explain which locks need review. Manual starts with roster order.
+- Local locks, temporary exclusions and up to 40 undo steps are scoped to the mounted run. Save or discard ends the preview. Every shared draw still requires every eligible Going player exactly once. Change actual departures in Attendance. Temporary game substitutions belong in Games.
+- Reuse the existing game editor for short-team pickups. Read fresh defaults before starting. Keep the draft unchanged when switching run sections. No queue, rotation, mandatory winner-stays rule, live mode, predictive algorithm or schema changes.

@@ -42,6 +42,10 @@ Active session, if explicitly started, appears first. Show concise date/time and
 
 Follow [D4 verification](D4-VERIFICATION.md) for the current booking review, pinned sections and unified attendance workflow. This replaces the separate attendance controls in the original sketch.
 
+### D5 team generator
+
+Use [the adaptive team board](D5-VERIFICATION.md) in Teams. Short names fit in adjacent columns. Longer names and larger draws use a two-column grid with a wide final team when needed. Preserve full names and a clear unsaved state. Keep game-only pickups in the existing game editor.
+
 ### Event details (earlier baseline)
 
 ```text
