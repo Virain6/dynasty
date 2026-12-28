@@ -8,7 +8,8 @@ import { IconButton } from "./Appearance";
 import { RefreshCw } from "lucide-react";
 import { access, client, login } from "./auth";
 import "./style.css";
-import { Schedule, EventRoute } from "./Events";
+import { Schedule } from "./Timeline";
+import { EventRoute } from "./Events";
 const Stats = lazy(() => import("./stats/Stats"));
 import { useRuns } from "./useRuns";
 
@@ -86,8 +87,11 @@ function Shell({ logout }: { logout: () => void }) {
                   <EventRoute refresh={refresh} data={data} save={save} />
                 }
               />
-              <Route path="/" element={<Schedule data={data} />} />
-              <Route path="/runs" element={<Schedule data={data} calendar />} />
+              <Route path="/" element={<Schedule save={save} data={data} />} />
+              <Route
+                path="/runs"
+                element={<Schedule save={save} data={data} calendar />}
+              />
               <Route
                 path="/runs/new"
                 element={

@@ -5,3 +5,10 @@
 During M2 manual testing, the separate **Manage Attendance** dropdown and **Add Player** interface felt repetitive. Explore one attendance management interface during the redesign. Preserve quick confirmation and removal, roster search, inline player and guest creation, all RSVP states, and the default Yes-only view.
 
 This is a design observation for M4. No change to the M2 workflow is requested.
+
+## Final visual polish after D3 approval
+
+- Blend the approved mountain-court photograph into Home more smoothly, especially in Snowfall Light. Explore extending the atmosphere behind the Summit Dark headline.
+- Revisit “With scores” and prefer a meaningful basketball performance measure supported by recorded data.
+- Complete approved M5-C, C2 and upright 03 artwork integration after verification.
+- Keep physical iPhone, VoiceOver and native sharing checks as release requirements.

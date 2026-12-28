@@ -1,19 +1,14 @@
-import { Home } from "./Home";
 import { EventPlay } from "./EventPlay";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import {
   instant,
   local,
-  month,
-  confirmed,
   repeated,
-  schedule,
   statuses,
   today,
   zone,
   type Booking,
-  type Snapshot,
 } from "./domain";
 import type { Screen } from "./useRuns";
 import { AttendancePanel } from "./Players";
@@ -37,120 +32,6 @@ function Summary({ event: e }: { event: Booking }) {
         {statuses[e.status]}
         {e.location ? " · " + e.location : ""}
       </p>
-    </>
-  );
-}
-function Calendar({
-  date,
-  setDate,
-  events,
-}: {
-  date: string;
-  setDate: (value: string) => void;
-  events: Booking[];
-}) {
-  const grid = month(date);
-  const booked = new Set(events.map((e) => local(e.starts_at).slice(0, 10)));
-  return (
-    <section>
-      <div className="row">
-        <button
-          aria-label="Previous month"
-          onClick={() => setDate(grid.previous)}
-        >
-          ‹
-        </button>
-        <h2>{grid.title}</h2>
-        <button aria-label="Next month" onClick={() => setDate(grid.next)}>
-          ›
-        </button>
-      </div>
-      <div className="calendar">
-        {"SMTWTFS".split("").map((d, i) => (
-          <span key={i}>{d}</span>
-        ))}
-        {grid.days.map((day, i) => (
-          <button
-            key={day}
-            aria-label={day + (booked.has(day) ? ", has runs" : "")}
-            aria-pressed={day === date}
-            style={i === 0 ? { gridColumnStart: grid.offset + 1 } : undefined}
-            onClick={() => setDate(day)}
-          >
-            {i + 1}
-            <small>{booked.has(day) ? "•" : ""}</small>
-          </button>
-        ))}
-      </div>
-      <button onClick={() => setDate(today())}>Today</button>
-    </section>
-  );
-}
-export function Schedule({
-  data,
-  calendar = false,
-}: {
-  data: Snapshot;
-  calendar?: boolean;
-}) {
-  const [params, setParams] = useSearchParams();
-  const date = params.get("day") || today();
-  let selected = today();
-  try {
-    if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-      month(date);
-      selected = date;
-    }
-  } catch {
-    /* Invalid links use today. */
-  }
-  if (!calendar)
-    return <Home data={data} create={"/runs/new?day=" + selected} />;
-  const { next, previous } = schedule(data.events);
-  function list(title: string, events: Booking[], empty: string) {
-    return (
-      <section>
-        <h2>{title}</h2>
-        {!events.length && <p>{empty}</p>}
-        {events.map((e) => (
-          <Link className="item" key={e.id} to={"/runs/" + e.id}>
-            <Summary event={e} />
-            <b>{confirmed(data, e.id).length} going</b> · {e.game_count ?? 0}{" "}
-            games
-          </Link>
-        ))}
-      </section>
-    );
-  }
-  return (
-    <>
-      <div className="row">
-        <h1 className="app-page-title">Runs</h1>
-        <Link className="action" to={"/runs/new?day=" + selected}>
-          Create run
-        </Link>
-      </div>
-
-      <Calendar
-        date={selected}
-        setDate={(day) => setParams({ day }, { replace: true })}
-        events={data.events}
-      />
-      {list(
-        selected,
-        data.events
-          .filter((e) => local(e.starts_at).startsWith(selected))
-          .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at)),
-        "No bookings this day.",
-      )}
-      {!data.events.length ? (
-        <p>No runs yet</p>
-      ) : (
-        <>
-          {list("Upcoming runs", next, "No upcoming runs")}
-          {list("Previous runs", previous, "No previous runs.")}
-        </>
-      )}
     </>
   );
 }
@@ -221,7 +102,11 @@ function TimeInput({
     </div>
   );
 }
-function Editor({ event, save }: Pick<Screen, "save"> & { event?: Booking }) {
+function Editor({
+  event,
+  save,
+  copy,
+}: Pick<Screen, "save"> & { event?: Booking; copy?: Booking }) {
   const [base, setBase] = useState(event);
   const [error, setError] = useState("");
   const [params] = useSearchParams();
@@ -281,7 +166,7 @@ function Editor({ event, save }: Pick<Screen, "save"> & { event?: Booking }) {
             <input
               name="title"
               required
-              defaultValue={base?.title ?? "Basketball Runs"}
+              defaultValue={base?.title ?? copy?.title ?? "Basketball Runs"}
             />
           </label>
           <p>Toronto time · End optional</p>
@@ -293,7 +178,10 @@ function Editor({ event, save }: Pick<Screen, "save"> & { event?: Booking }) {
           <TimeInput label="End" iso={base?.ends_at} />
           <label>
             Location
-            <input name="location" defaultValue={base?.location ?? ""} />
+            <input
+              name="location"
+              defaultValue={base?.location ?? copy?.location ?? ""}
+            />
           </label>
           <label>
             Target team size
@@ -302,7 +190,9 @@ function Editor({ event, save }: Pick<Screen, "save"> & { event?: Booking }) {
               name="size"
               min="1"
               required
-              defaultValue={base?.target_team_size ?? 4}
+              defaultValue={
+                base?.target_team_size ?? copy?.target_team_size ?? 4
+              }
             />
           </label>
           <label>
@@ -317,7 +207,10 @@ function Editor({ event, save }: Pick<Screen, "save"> & { event?: Booking }) {
           </label>
           <label>
             Notes
-            <textarea name="notes" defaultValue={base?.notes ?? ""} />
+            <textarea
+              name="notes"
+              defaultValue={base?.notes ?? copy?.notes ?? ""}
+            />
           </label>
           {error && <p role="alert">{error}</p>}
           {event && event.version !== base?.version ? (
@@ -347,6 +240,18 @@ export function EventRoute(
 ) {
   const { id } = useParams();
   const event = props.data.events.find((e) => e.id === id);
+  const [query] = useSearchParams();
+  const attendance = query.has("attendance");
+  useEffect(() => {
+    if (!attendance) return;
+    const frame = requestAnimationFrame(() => {
+      const node = document.getElementById("attendance");
+      node?.focus();
+      node?.scrollIntoView();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [attendance, id]);
+  const copy = props.data.events.find((e) => e.id === query.get("copy"));
   const [share, setShare] = useState("");
   if (id && !event)
     return (
@@ -356,7 +261,14 @@ export function EventRoute(
       </>
     );
   if (!event || props.edit)
-    return <Editor key={id ?? "new"} event={event} save={props.save} />;
+    return (
+      <Editor
+        copy={event ? undefined : copy}
+        key={id ?? "new"}
+        event={event}
+        save={props.save}
+      />
+    );
   return (
     <div key={id}>
       <Link
@@ -398,7 +310,7 @@ export function EventRoute(
         </div>
         {share && <p role="status">{share}</p>}
       </section>
-      <div id="attendance">
+      <div id="attendance" tabIndex={-1}>
         <AttendancePanel {...props} event={event.id} />
       </div>
       <EventPlay key={event.id} {...props} event={event} />

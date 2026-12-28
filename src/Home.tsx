@@ -1,173 +1,239 @@
-import { ArrowRight, ChevronRight, Plus, Clock3, MapPin } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 import { Link } from "react-router";
-import {
-  confirmed,
-  schedule,
-  statuses,
-  zone,
-  type Booking,
-  type Snapshot,
-} from "./domain";
+import { confirmed, zone, type Snapshot } from "./domain";
+import { context } from "./context";
+import { useTabValue } from "./Navigation";
+import { rank, provisionalGames } from "./stats/analytics";
+import { useStats } from "./stats/useStats";
+import photo from "./summit.jpg";
 import "./home.css";
 
-function date(options: Intl.DateTimeFormatOptions) {
-  return new Intl.DateTimeFormat("en-US", { timeZone: zone, ...options });
-}
-const day = date({ day: "numeric" }),
-  year = date({ year: "numeric" }),
-  month = date({ month: "short" }),
-  weekday = date({ weekday: "long" }),
-  full = date({
-    weekday: "short",
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  }),
-  time = date({ hour: "numeric", minute: "2-digit", timeZoneName: "short" });
-function times(event: Booking) {
-  const start = new Date(event.starts_at);
-  const end = event.ends_at && new Date(event.ends_at);
-  return (
-    time.format(start) +
-    (end
-      ? " – " +
-        (full.format(start) === full.format(end)
-          ? ""
-          : full.format(end) + " ") +
-        time.format(end)
-      : "")
-  );
-}
-
-function RunList({
-  title,
-  events,
+const format = (options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat("en-US", { timeZone: zone, ...options }).format;
+const weekday = format({ weekday: "long" }),
+  date = format({ month: "short", day: "numeric" }),
+  time = format({ hour: "numeric", minute: "2-digit" });
+export function Home({
   data,
-  empty,
+  now,
+  create,
 }: {
-  title: string;
-  events: Booking[];
   data: Snapshot;
-  empty: string;
+  now: number;
+  create: string;
 }) {
-  return (
-    <section className="run-list">
-      <h2>{title}</h2>
-      {!events.length && <p>{empty}</p>}
-      {events.map((event) => {
-        const start = new Date(event.starts_at);
-        const games = event.game_count ?? 0;
-        return (
-          <Link key={event.id} to={"/runs/" + event.id} className="run-row">
-            <time dateTime={event.starts_at}>
-              {month.format(start)}
-              <b>{day.format(start)}</b>
-              {year.format(start)}
-            </time>
-            <div>
-              <h3>{event.title}</h3>
-              <p>
-                {weekday.format(start)} · {times(event)}
-              </p>
-              {event.location && <p>{event.location}</p>}
-              <p>
-                {statuses[event.status]} · {confirmed(data, event.id).length}{" "}
-                going · {games} {games === 1 ? "game" : "games"}
-              </p>
-            </div>
-            <ChevronRight aria-hidden />
-          </Link>
-        );
-      })}
-    </section>
+  const { event, last, upcoming, live, dayOf, recap } = context(
+    data.events,
+    now,
   );
-}
-
-export function Home({ data, create }: { data: Snapshot; create: string }) {
-  const { next, previous } = schedule(data.events);
-  const event = next.find((e) => e.status !== "cancelled");
   const start = event && new Date(event.starts_at);
-  const upcoming = next.filter((e) => e !== event);
+  const { league, error, retry } = useStats(data, "All Time", "", "");
+  const [minimum] = useTabValue("stats.minimum", provisionalGames);
+  const [choice, choose] = useTabValue("home.period", "");
+  const periods = live ? ["Current run"] : ["Last run", "Last 10", "All time"];
+  const period = live
+    ? periods[0]
+    : choice || (dayOf ? "Last 10" : recap ? "Last run" : "All time");
+  const games = league?.games ?? [];
+  const sample =
+    period === "All time"
+      ? games
+      : period === "Last 10"
+        ? games.slice(-10)
+        : games.filter((g) => g.event_id === (live ?? last)?.id);
+  const leaders = rank(league?.lines ?? [], "rate", true, minimum).filter(
+    (r) => r.place && r.place <= 3,
+  );
+  const streak = league?.lines.reduce(
+    (best, line) => (line.streak > best.streak ? line : best),
+    { name: "", streak: 0 },
+  );
+  const latest = games.filter((g) => g.event_id === last?.id).at(-1);
+  const title = live
+    ? "In progress"
+    : dayOf
+      ? "Game day"
+      : recap
+        ? "Run complete"
+        : event
+          ? "Next run"
+          : "";
   return (
     <div className="home">
       <h1 className="sr-only">Home</h1>
-      <section className="feature">
-        <div className="eyebrow">
-          {event
-            ? event.status === "in_progress"
-              ? "In progress"
-              : "Next run"
-            : "Your schedule"}
-        </div>
+      <img className="summit" alt="" src={photo} />
+      <div className="feature">
         {event && start ? (
           <>
+            <div className="eyebrow">{title}</div>
             <h2>
-              {weekday.format(start)}
-              <br />
-              {month.format(start)} {day.format(start)}{" "}
-              <span>{year.format(start)}</span>
+              {live
+                ? event.title
+                : dayOf
+                  ? Number(
+                      new Intl.DateTimeFormat("en-GB", {
+                        hour: "2-digit",
+                        timeZone: zone,
+                      }).format(start),
+                    ) >= 17
+                    ? "Tonight"
+                    : "Today"
+                  : weekday(start)}
             </h2>
-            <h3>{event.title}</h3>
             <p>
-              <Clock3 aria-hidden />
-              {times(event)}
+              {date(start)}{" "}
+              {!recap && (
+                <>
+                  {" "}
+                  / <b>{time(start)}</b>
+                </>
+              )}
             </p>
-            {event.location && (
-              <p>
-                <MapPin aria-hidden />
-                {event.location}
-              </p>
-            )}
-            <div className="run-summary">
-              {confirmed(data, event.id).length} going · {event.game_count ?? 0}{" "}
-              {event.game_count === 1 ? "game" : "games"}
-            </div>
+            <p>
+              {event.location || (!live && event.title)}{" "}
+              {(event.location || !live) && " · "}
+              {recap || live
+                ? event.game_count + " games"
+                : confirmed(data, event.id).length + " attending"}
+            </p>
           </>
         ) : (
-          <h2>No upcoming runs</h2>
+          <>
+            <h2>No run scheduled</h2>
+            {last && <p>Last run · {date(new Date(last.starts_at))}</p>}
+          </>
         )}
-        {event?.status !== "in_progress" && (
+        {!live && (
           <Link
             className="action"
+            to={event ? "/runs/" + event.id : create}
             aria-label={
-              event
+              event && !recap
                 ? ["View run", event.title, event.location]
                     .filter(Boolean)
                     .join(" · ")
                 : undefined
             }
-            to={event ? "/runs/" + event.id : create}
           >
-            {event ? "View run" : "Create run"}
+            {recap ? "View recap" : event ? "View run" : "Schedule a run"}{" "}
             <ArrowRight aria-hidden />
           </Link>
         )}
+      </div>
+      {recap && upcoming && (
+        <Link className="text-link" to={"/runs/" + upcoming.id}>
+          Next run · {date(new Date(upcoming.starts_at))} · {upcoming.title} →
+        </Link>
+      )}
+      <section>
+        <h2 className="eyebrow">
+          {live ? "Current run" : "Group performance"}
+        </h2>
+        {!live && (
+          <div className="periods">
+            {periods.map((p) => (
+              <button
+                key={p}
+                aria-pressed={p === period}
+                onClick={() => choose(p)}
+              >
+                {p}
+              </button>
+            ))}
+          </div>
+        )}
+        {error ? (
+          <p role="alert">
+            {error}
+            <button onClick={retry}>Retry</button>
+          </p>
+        ) : !league ? (
+          <p>Loading results…</p>
+        ) : (
+          <div className="numbers">
+            <div>
+              <b>{new Set(sample.flatMap((g) => [...g.a, ...g.b])).size}</b>
+              Players
+            </div>
+            <div>
+              <b>{sample.length}</b>Games
+            </div>
+            <div>
+              {period === "Last run" || live ? (
+                <>
+                  <b>{sample.filter((g) => g.score_a !== null).length}</b>With
+                  scores
+                </>
+              ) : (
+                <>
+                  <b>{new Set(sample.map((g) => g.event_id)).size}</b>Runs
+                </>
+              )}
+            </div>
+          </div>
+        )}
       </section>
-      <div className="row home-actions">
+      {last && !recap && (
+        <section>
+          <h2 className="eyebrow">Last completed run</h2>
+          <p>
+            {date(new Date(last.starts_at))} · {last.game_count} games
+          </p>
+          {latest && (
+            <Link
+              className="text-link"
+              to={`/runs/${last.id}/games/${latest.id}`}
+            >
+              Game {latest.sequence} · Side {latest.winner_side} won{" "}
+              {latest.score_a !== null &&
+                `(A ${latest.score_a}–${latest.score_b} B)`}
+            </Link>
+          )}
+          <Link className="text-link" to={"/runs/" + last.id}>
+            View recap ↗
+          </Link>
+        </section>
+      )}
+      {league && games.length > 0 && (
+        <section>
+          <h2 className="eyebrow">Leaderboard · All time</h2>
+          {!leaders.length && <p>Qualify with {minimum} games.</p>}
+          {leaders.map(({ place, line }) => (
+            <Link
+              className="leader"
+              key={line.person.id}
+              to={"/players/" + line.person.id}
+            >
+              {place}
+              <span>{line.name}</span>
+              <small>{line.gp} GP</small>
+              {((line.rate ?? 0) * 100).toFixed(1)}%
+            </Link>
+          ))}
+          <Link className="text-link" to="/stats?period=All+Time">
+            All standings →
+          </Link>
+          {streak && streak.streak > 1 && (
+            <>
+              <h2 className="eyebrow">On a streak</h2>
+              <p>
+                {streak.name} has won {streak.streak} straight games.
+              </p>
+            </>
+          )}
+        </section>
+      )}
+      <div className="row">
         <Link className="text-link" to="/runs">
-          All runs <ChevronRight aria-hidden />
+          All runs
         </Link>
         {event && (
           <Link className="text-link" to={create}>
-            <Plus aria-hidden />
+            <Plus />
             Create run
           </Link>
         )}
       </div>
-      {upcoming.length > 0 && (
-        <RunList
-          title="Upcoming runs"
-          events={upcoming}
-          data={data}
-          empty="No upcoming runs"
-        />
-      )}
-      <RunList
-        title="Previous runs"
-        events={previous}
-        data={data}
-        empty="No previous runs."
-      />
     </div>
   );
 }

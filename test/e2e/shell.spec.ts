@@ -61,7 +61,7 @@ test("offline shell", async ({ page, context }) => {
   await expect(page.getByRole("status")).toContainText("offline");
 });
 
-test("D2 shell and Home appearance, device preferences and accessible controls", async ({
+test("D3 timeline, D2 shell and Home appearance, device preferences and accessible controls", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -73,14 +73,14 @@ test("D2 shell and Home appearance, device preferences and accessible controls",
   const events = [
     "Tuesday Run",
     "Thursday Open Gym",
-    "Sunday Session",
+    "Open Session",
     "Holiday Run",
     "Tuesday Run",
   ].map((title, index) => ({
     title,
     id: String(index),
     starts_at:
-      ["2027-01-06", "2027-01-08", "2027-01-04", "2026-12-30", "2026-12-23"][
+      ["2027-01-06", "2027-01-08", "2027-01-02", "2026-12-30", "2026-12-23"][
         index
       ] + "T00:30:00Z",
     target_team_size: 4,
@@ -184,9 +184,11 @@ test("D2 shell and Home appearance, device preferences and accessible controls",
     ),
   ).toBe(true);
   const capture = async (name: string) => {
-    if (process.env.D2_SCREENSHOTS)
+    await page.mouse.move(0, 0);
+    await page.evaluate(() => document.fonts.ready);
+    if (process.env.D3_SCREENSHOTS)
       await page.screenshot({
-        path: process.env.D2_SCREENSHOTS + "/" + name + ".png",
+        path: process.env.D3_SCREENSHOTS + "/" + name + ".png",
       });
   };
   const tab = (name: string) =>
@@ -197,10 +199,10 @@ test("D2 shell and Home appearance, device preferences and accessible controls",
     "Players",
     "Stats",
   ]);
-  await capture("d2-summit");
+  await capture("d3-summit");
   await tab("Players").click();
   await expect(page.getByLabel("Search players")).toBeVisible();
-  await capture("d2-players-dark");
+  await capture("d3-players-dark");
   await page.evaluate(() => window.scrollTo(0, 105));
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(105);
   await tab("Home").click();
@@ -214,14 +216,17 @@ test("D2 shell and Home appearance, device preferences and accessible controls",
   await expect(
     page.getByRole("heading", { name: "Runs", exact: true }),
   ).toBeVisible();
-  await capture("d2-runs-dark");
+  await capture("d3-runs-dark");
   await tab("Stats").click();
   await expect(
     page.getByRole("region", { name: "Player statistics" }),
   ).toBeVisible();
-  await capture("d2-stats-dark");
+  await capture("d3-stats-dark");
   await tab("Runs").click();
-  await expect(page.getByLabel("Next month")).toBeVisible();
+  await expect(page.getByLabel("Next week")).toBeVisible();
+  await page
+    .getByRole("button", { name: /20[0-9]{2}$/, expanded: false })
+    .click();
   await page.getByLabel("Next month").click();
   const selected = page.url();
   await tab("Players").click();
@@ -233,7 +238,7 @@ test("D2 shell and Home appearance, device preferences and accessible controls",
   await tab("Home").click();
   await open.click();
   await expect(appearance).toBeVisible();
-  await capture("d2-account-dark");
+  await capture("d3-account-dark");
   await page.goBack();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await open.click();
@@ -249,25 +254,25 @@ test("D2 shell and Home appearance, device preferences and accessible controls",
   await expect(page.getByText("Next run")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await expect(body).toHaveCSS("background-color", "rgb(245, 247, 243)");
-  await capture("d2-snowfall");
+  await capture("d3-snowfall");
   await tab("Players").click();
   await expect(page.getByLabel("Search players")).toBeVisible();
-  await capture("d2-players-light");
+  await capture("d3-players-light");
   await tab("Runs").click();
-  await expect(page.getByLabel("Next month")).toBeVisible();
-  await capture("d2-runs-light");
+  await expect(page.getByLabel("Next week")).toBeVisible();
+  await capture("d3-runs-light");
   await tab("Stats").click();
   await expect(
     page.getByRole("region", { name: "Player statistics" }),
   ).toBeVisible();
-  await capture("d2-stats-light");
+  await capture("d3-stats-light");
   await tab("Runs").click();
-  await expect(page.getByLabel("Next month")).toBeVisible();
-  await page.getByText("Create run").click();
+  await expect(page.getByLabel("Next week")).toBeVisible();
+  await page.getByRole("link", { name: "Create run" }).click();
   await page.getByLabel("Location").fill("Unsubmitted");
   await open.click();
   await expect(appearance).toBeVisible();
-  await capture("d2-account-light");
+  await capture("d3-account-light");
   await page.goBack();
   await expect(page.getByLabel("Location")).toHaveValue("Unsubmitted");
   await tab("Home").click();
@@ -275,7 +280,7 @@ test("D2 shell and Home appearance, device preferences and accessible controls",
   await appearance.click();
   await expect(dialog.getByLabel("Reduce motion")).toBeChecked();
   await expect(open).toHaveCSS("transition-duration", /^0s(, 0s)*$/);
-  await capture("d2-appearance");
+  await capture("d3-appearance");
   await dialog.getByLabel("Follow System").check();
   await dialog.getByLabel("Reduce motion").uncheck();
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
@@ -290,12 +295,81 @@ test("D2 shell and Home appearance, device preferences and accessible controls",
       json: { revision: 0, teams: [], games: [], players, attendance },
     }),
   );
+  const refresh = async (label: string) => {
+    await page.getByRole("button", { name: "Refresh" }).click();
+    await expect(page.getByText(label, { exact: true }).first()).toBeVisible();
+    await expect(page.locator(".numbers")).toBeVisible();
+  };
+  const original = events.map((e) => ({ ...e }));
+  for (const colorScheme of ["dark", "light"] as const) {
+    await page.emulateMedia({ colorScheme });
+    events[0].starts_at = "2027-01-05T00:30:00Z";
+    await refresh("Game day");
+    await expect(page.getByRole("button", { name: "Last 10" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await capture("d3-today-" + colorScheme);
+    Object.assign(events[0], original[0]);
+    events[2].starts_at = "2027-01-04T00:30:00Z";
+    await refresh("Run complete");
+    await expect(page.getByRole("link", { name: /Next run/ })).toHaveAttribute(
+      "href",
+      "#/runs/0",
+    );
+    await capture("d3-recap-" + colorScheme);
+    events[2].status = "in_progress";
+    await refresh("In progress");
+    await expect(page.getByRole("link", { name: "Resume run" })).toHaveCount(1);
+    await capture("d3-active-" + colorScheme);
+    Object.assign(events[2], original[2]);
+    events[0].status = events[1].status = "cancelled";
+    await refresh("No run scheduled");
+    await capture("d3-empty-" + colorScheme);
+    events[0].status = events[1].status = "scheduled";
+    await refresh("Next run");
+    await tab("Runs").click();
+    await tab("Runs").click();
+    await page.getByRole("button", { name: "January 2027" }).click();
+    await expect(page.getByLabel("Next month")).toBeVisible();
+    await capture("d3-month-" + colorScheme);
+    await page.getByRole("button", { name: "January 2027" }).click();
+    await page.getByLabel("2027-01-05, has runs").click();
+    await expect(
+      page.getByRole("heading", { name: "Tuesday, January 5, 2027" }),
+    ).toBeVisible();
+    await page.getByLabel("Actions for Tuesday Run").first().click();
+    await expect(
+      page.getByRole("dialog", { name: "Run actions" }),
+    ).toBeVisible();
+    await capture("d3-sheet-" + colorScheme);
+    if (colorScheme === "dark") {
+      await page.getByText("Duplicate run").click();
+      await expect(page.getByLabel("Title")).toHaveValue("Tuesday Run");
+      await expect(page.getByLabel("Start time")).toHaveValue("");
+      await expect(page.getByLabel("Status")).toHaveValue("scheduled");
+      await page.goBack();
+    } else await page.keyboard.press("Escape");
+    await page.getByLabel("2027-01-06").click();
+    await expect(page.getByText(/Schedule a run for/)).toHaveAttribute(
+      "href",
+      "#/runs/new?day=2027-01-06",
+    );
+    await page.getByRole("button", { name: "Today" }).click();
+    await tab("Home").click();
+  }
+  await page.getByRole("button", { name: "Last run", exact: true }).click();
+  await tab("Runs").click();
+  await tab("Home").click();
+  await expect(
+    page.getByRole("button", { name: "Last run", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
   events[0].status = "in_progress";
   await page.getByRole("button", { name: "Refresh" }).click();
   const resume = page.getByRole("link", { name: "Resume run" });
   await expect(resume).toHaveCount(1);
   await expect(page.getByRole("link", { name: /View run/ })).toHaveCount(0);
-  await capture("d2-live-light");
+  await capture("d3-live-light");
   await tab("Players").click();
   await expect(page.getByLabel("Search players")).toBeVisible();
   await expect(resume).toHaveCount(1);

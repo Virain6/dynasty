@@ -42,7 +42,7 @@ export default defineConfig(({ mode }) => {
           })),
         },
         workbox: {
-          globPatterns: ["**/*.{js,css,html,png,webmanifest,woff2}"],
+          globPatterns: ["**/*.{js,css,html,png,jpg,webmanifest,woff2}"],
           navigateFallback: null,
         },
       }),

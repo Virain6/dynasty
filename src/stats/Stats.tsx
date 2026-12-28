@@ -3,10 +3,8 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import type { Screen } from "../useRuns";
 import { useTabValue } from "../Navigation";
 import { today } from "../domain";
-import { readStats } from "../data";
+import { useStats } from "./useStats";
 import {
-  analyze,
-  bounds,
   columns,
   periods,
   provisionalGames,
@@ -14,72 +12,11 @@ import {
   rank,
   type Period,
   type Metric,
-  type League,
 } from "./analytics";
 import { BoardHeader, Overview, cell, titles } from "./Display";
 import { Profile } from "./Profile";
 import "./stats.css";
 
-function useStats(
-  data: Screen["data"],
-  period: Period,
-  start: string,
-  end: string,
-) {
-  const [attempt, retry] = useState(0);
-  const key = useMemo(
-    () => ({ data, period, start, end, attempt }),
-    [data, period, start, end, attempt],
-  );
-  const [result, set] = useState<{
-    key: typeof key;
-    league?: League;
-    error?: string;
-  }>();
-  useEffect(() => {
-    let current = true;
-    async function fetchStats() {
-      let range;
-      try {
-        range = bounds(period, start, end);
-      } catch {
-        set({
-          key,
-          error: "Choose valid dates with the end on or after the start.",
-        });
-        return;
-      }
-      try {
-        const source = await readStats(range);
-        if (!current) return;
-        if (!source || source.group_id !== data.group_id) {
-          set({
-            key,
-            error: "Access unavailable. Refresh to check membership.",
-          });
-          return;
-        }
-        set({ key, league: analyze(source, data.group_id) });
-      } catch {
-        if (current)
-          set({
-            key,
-            error:
-              "Statistics unavailable. Check your connection or refresh access.",
-          });
-      }
-    }
-    void fetchStats();
-    return () => {
-      current = false;
-    };
-  }, [key, data, period, start, end]);
-  return {
-    league: result?.key === key ? result.league : undefined,
-    error: result?.key === key ? result.error : undefined,
-    retry: () => retry((n) => n + 1),
-  };
-}
 function Threshold({
   label,
   value,

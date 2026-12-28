@@ -18,7 +18,7 @@ Attendance, soft teams, participants and authentication are supporting concepts,
 
 ## 3. Home
 
-- Stack upcoming events by ascending start time; previous events by descending date.
+- Prioritize an active run, today’s upcoming booking, a completion within 48 hours, the next booking and finally an invitation to schedule. Keep the next booking accessible after a recent run. Full lists live under Runs.
 - Show event title, date/time, optional location, confirmed attendance count; previous events also show recorded game count.
 - Open the same event detail screen from any entry point.
 - Provide create-event action. If an event is in progress, surface it first with quick access.
@@ -28,7 +28,7 @@ Attendance, soft teams, participants and authentication are supporting concepts,
 
 The D2 shell calls bookings Runs. The data model and API retain the event identifiers. Home, Runs, Players and Stats are fixed destinations. Players owns roster management. Stats retains a shortcut and filtered profiles.
 
-- Month calendar is the primary view; navigate previous/next months and return to today.
+- Start with a Monday-first week, expand to a month and offer swipe, previous, next and Today. Show the next three, allow expansion and group history by month.
 - Mark days with events; selecting a day shows all events on that day (multiple bookings allowed).
 - Add/edit event from selected date. Event list below shows upcoming and old events.
 - Required: date/start time; defaults: title `Basketball Runs`, target size 4, timezone America/Toronto. Optional: location, end time, notes.

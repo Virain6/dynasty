@@ -93,8 +93,15 @@ For future changes, add date, decision ID, reason, status (proposed/accepted/sup
 
 D1 is the approved foundation. Preserve M5-C, the C2 achievement emblem and the original upright 03 Summit wordmark direction. Review artwork separately before promotion. D2 moves appearance and sign-out into account settings. D3 replaces the temporary ridge illustration with atmospheric photographic imagery matching the supplied references. Keep the typography hierarchy, minimal dividers and open lists. Use the references as the visual quality target for every slice.
 
-## M4 · D2 application shell · local review
+## M4 · D2 application shell · approved
 
 - Use hash navigation with canonical Runs URLs and history replacement for old Events links. Keep player identity separate from the signed-in account. Roster actions now live in Players. Preserve M3 profile links, including their period. Directory profiles use All Time.
 - Open account settings over the current route so changing appearance preserves the underlying screen. No new account privileges, claims or backend contracts. Keep sign-out local to the device.
 - Keep visited paths, filters and scroll positions in memory within the group session. Only appearance persists on the device. Use the existing in-progress status for one Resume run shortcut to run details until D6 supports dedicated Run Mode.
+
+## M4 · D3 Home and Runs · approved
+
+- Keep identity unlinked until a verified association exists. Omit personal RSVP, self rankings and personal records. Use actual participants and qualified all-time leaders with the existing minimum. Use scored-game count for single-run samples because a saved team count cannot be inferred from historical lineups.
+- Use explicit live and completed statuses. For a completed run that has started, measure the inclusive 48 hours from scheduled end or start if absent. An early completion is immediately eligible. Toronto dates drive day-of priority. Overdue scheduled runs remain incomplete.
+- Reuse the authorized statistics snapshot and existing editor. Duplicate only pre-fills descriptive fields and target size. Require a fresh time. No schema, permission or identity changes.
+- The standalone photograph was missing. The original generated Summit scene in src/summit.jpg is approved. Keep production icons and identity artwork unchanged.

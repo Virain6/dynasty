@@ -4,7 +4,7 @@
 
 Dynasty helps a group of friends organize basketball runs, confirm attendance, generate teams, record results, and discover how they perform with and against each other. It is inspired by the information density and player-card experience of Yahoo Fantasy, without requiring anyone to track individual box-score statistics.
 
-**Released** · [M3 Statistics and Analytics](docs/M3-VERIFICATION.md) at `458c592`. The owner confirmed physical iPhone verification. [D1](docs/D1-VERIFICATION.md) is checkpointed locally at e7a51b0. [D2](docs/D2-VERIFICATION.md) is in local review. Open Account settings → Appearance to choose Summit Dark (default), Snowfall Light or Follow System, and reduce motion on this device.
+**Released** · [M3 Statistics and Analytics](docs/M3-VERIFICATION.md) at `458c592`. The owner confirmed physical iPhone verification. [D1](docs/D1-VERIFICATION.md) is checkpointed locally at e7a51b0. [D2](docs/D2-VERIFICATION.md) was approved at c0d8d6a. [D3](docs/D3-VERIFICATION.md) is approved locally. Open Account settings → Appearance to choose Summit Dark (default), Snowfall Light or Follow System, and reduce motion on this device.
 
 ## Product principles
 
@@ -28,12 +28,12 @@ Dynasty helps a group of friends organize basketball runs, confirm attendance, g
 
 | Tab | Purpose |
 | --- | --- |
-| Home | Upcoming and previous events; quick access to an active run |
+| Home | Adaptive run preview, group performance and standings |
 | Runs | Calendar, run creation/editing and game history |
 | Players | Search, add, edit, archive, restore and open player profiles |
 | Stats | League overview, leaderboard, swipeable profiles and a link to Players |
 
-These are the local D2 destinations. Legacy Events URLs redirect to Runs, retaining selected dates and detail links. Attendance, team building and games stay on run details.
+These are the local destinations. Legacy Events URLs redirect to Runs, retaining selected dates and detail links. Attendance, team building and games stay on run details.
 
 ## Technology choices
 

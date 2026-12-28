@@ -84,9 +84,12 @@ test("two members share a run, recover a guest save and resolve RSVP conflicts",
   await page.goto("./");
   await page.getByText("Continue with Google").click();
   await page.getByRole("link", { name: "Runs", exact: true }).click();
+  await page
+    .getByRole("button", { name: /20[0-9]{2}$/, expanded: false })
+    .click();
   await page.getByLabel("Next month").click();
   await page.getByLabel("Previous month").click();
-  await page.getByText("Create run").click();
+  await page.getByRole("link", { name: "Create run" }).click();
   await page.getByLabel("Start date").fill("2030-01-15");
   await page.getByLabel("Start time").fill("20:00");
   await page.getByLabel("Location").fill("Court A");
@@ -144,6 +147,7 @@ test("two members share a run, recover a guest save and resolve RSVP conflicts",
   await page.getByText("Restore").click();
   await expect(page.getByText("Archive", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Home" }).click();
+  await page.getByText("All runs").click();
   await page.getByRole("link", { name: /Court A/ }).click();
   await expect(page.getByText("Attendance (1)")).toBeVisible();
   await page.route("**/rpc/run_snapshot", (route) =>

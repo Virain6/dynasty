@@ -1,6 +1,6 @@
 # Dynasty · D2 application shell
 
-D1 checkpoint `e7a51b06ba6d39a012d2ce98b57f8b62802c47fe` includes the approved handoff and 32 references. The review artwork directory remains untracked. D2 is a local change for approval. D3 has not started.
+D1 checkpoint `e7a51b06ba6d39a012d2ce98b57f8b62802c47fe` includes the approved handoff and 32 references. The review artwork directory remains untracked. D2 was approved and checkpointed locally at c0d8d6a.
 
 ## Route checks
 

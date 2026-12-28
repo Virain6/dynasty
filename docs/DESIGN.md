@@ -19,7 +19,11 @@ Use [Summit and Snowfall](design/system.md) and the [target experience](design/e
 
 ## Screen blueprint
 
-### Home
+### D3 Home and Runs
+
+[Local D3 behavior](D3-VERIFICATION.md) supersedes the earlier Home and calendar sketches. The group dashboard and C+ timeline follow the unlinked-member references.
+
+### Home (earlier baseline)
 
 ```text
 Dynasty                           Settings
