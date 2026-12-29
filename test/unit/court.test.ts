@@ -91,6 +91,7 @@ test("suggest actual winner and longest waiting, reset borrowed players, respect
     { ...game(2, 1, 3), archived_at: "archived" },
   ];
   expect(rotation({ ...play, games }, pool)).toEqual([2, 0, 1]);
+  expect(rotation({ ...play, games }, pool, false)).toEqual([0, 1, 2]);
   expect(rotation({ ...play, games, revision: 2 }, pool)).toEqual([0, 1, 2]);
   expect(rotation({ ...play, games }, pool.slice(0, 8))).toEqual([0, 1]);
 });

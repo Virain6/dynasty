@@ -62,3 +62,10 @@ Use the approved local package at `docs/design/share-assets/README.md` unchanged
 - Review matrix readability, sticky row and column labels, horizontal movement and touch targets on narrow screens.
 - Integrate dedicated photographic assets and final branding. Keep opposing names legible in both themes.
 - Refine Change players in the photographic header, especially in Snowfall Light. Explore larger opposing names with long-name handling. Review explanatory text size and readability on a physical iPhone.
+
+## D10 · final visual polish
+
+- Explore branded theme controls and small previews for Summit Dark, Snowfall Light and Follow System.
+- Refine Reduce motion while keeping accessible controls and respecting the operating system preference.
+- Pair the approved wordmark with the application version and build identifier in the Settings footer.
+- Shorten the Basketball explanation while keeping the difference between personal defaults and saved run details clear.

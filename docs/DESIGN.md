@@ -139,3 +139,7 @@ D9 defaults to This Year and All players. Independent profiles open on All Time.
 ### D9 refinements
 
 Keep the season visible alongside Filters and show the count of non-default secondary settings. Location, recorded size including substitutes, qualification and the column guide share a bottom sheet with Reset, Apply and Cancel. Use a dedicated full-screen comparison with contextual Back, local season choice, green and blue names over the Summit photograph and a compact Change players action. Keep all three modes accessible without a permanent selector row. Preserve the source view and scroll position.
+
+### D10 settings
+
+Use full-screen native dialogs with contextual Back, large condensed titles and restrained preference rows. Settings leads to My account, Basketball and Appearance. Use account initials or an icon. Do not substitute a player identity. Keep the single disabled administration row visible. See the approved settings reference in design/references.

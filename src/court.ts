@@ -33,7 +33,7 @@ export function participants(d: Court) {
 export function sequence(play: Play) {
   return Math.max(0, ...play.games.map((g) => g.sequence));
 }
-export function rotation(play: Play, pool: string[]) {
+export function rotation(play: Play, pool: string[], winnerStays = true) {
   const history = play.games
     .filter((g) => !g.archived_at && g.source_soft_revision === play.revision)
     .sort((a, b) => b.sequence - a.sequence);
@@ -52,7 +52,7 @@ export function rotation(play: Play, pool: string[]) {
     );
   }
   waiting.sort((a, b) => recent(a) - recent(b) || a - b);
-  if (winner && waiting.includes(winner - 1))
+  if (winnerStays && winner && waiting.includes(winner - 1))
     return [winner - 1, ...waiting.filter((i) => i !== winner - 1)];
   return waiting;
 }

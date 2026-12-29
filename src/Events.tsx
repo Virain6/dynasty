@@ -1,3 +1,6 @@
+import { useContext } from "react";
+import { AccountIdentity, readDefaults, storeDefaults } from "./preferences";
+import { CourtChoices } from "./Basketball";
 import { useState, useRef } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { repeated, statuses, today, zone, type Booking } from "./domain";
@@ -97,6 +100,8 @@ function Editor({
   copy,
   data,
 }: Screen & { event?: Booking; copy?: Booking }) {
+  const { id: account } = useContext(AccountIdentity);
+  const [defaults, changeDefaults] = useState(() => readDefaults(account));
   const [base, setBase] = useState(event);
   const [error, setError] = useState("");
   const [params] = useSearchParams();
@@ -113,13 +118,15 @@ function Editor({
     }
     const hint =
       !event && !copy ? suggestion(data.events, date, Date.now()) : undefined;
-    const source = event ?? hint;
+    const source = event ?? copy;
     const start = event
       ? stamp(event.starts_at)
       : { ...stamp(hint?.starts_at), date, occurrence: "" };
     const duration = source?.ends_at
       ? Date.parse(source.ends_at) - Date.parse(source.starts_at)
-      : 0;
+      : source
+        ? 0
+        : Number(defaults.duration) * 60000;
     return {
       start,
       end: event ? stamp(event.ends_at) : (shifted(start, duration) ?? stamp()),
@@ -226,7 +233,13 @@ function Editor({
               notes: get("notes") || null,
               target_team_size: Number(get("size")),
             });
-            if (id) navigate("/runs/" + id, { replace: true });
+            if (id) {
+              const failed = !base && !storeDefaults(account, defaults, id);
+              navigate("/runs/" + id, {
+                replace: true,
+                state: { preferencesFailed: failed },
+              });
+            }
           } catch (err) {
             setError(
               err instanceof Error ? err.message : "Check dates and times.",
@@ -357,10 +370,18 @@ function Editor({
               min="1"
               required
               defaultValue={
-                base?.target_team_size ?? copy?.target_team_size ?? 4
+                base?.target_team_size ??
+                copy?.target_team_size ??
+                Number(defaults.size)
               }
             />
           </label>
+          {!base && (
+            <>
+              <h3>On this device</h3>
+              <CourtChoices booking value={defaults} change={changeDefaults} />
+            </>
+          )}
           <label>
             Status
             <select name="status" defaultValue={base?.status ?? "scheduled"}>

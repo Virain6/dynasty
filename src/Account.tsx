@@ -1,3 +1,8 @@
+import { useContext } from "react";
+import { AccountIdentity } from "./preferences";
+import { Basketball } from "./Basketball";
+import { Volleyball, LockKeyhole } from "lucide-react";
+import "./preferences.css";
 import { useLayoutEffect, useRef } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 import {
@@ -16,7 +21,9 @@ export function Account({ logout }: { logout?: () => void }) {
   const location = useLocation();
   const navigate = useNavigate();
   const ref = useRef<HTMLDialogElement>(null);
-  const visible = page === "account" || page === "appearance";
+  const visible =
+    !!page &&
+    ["account", "appearance", "basketball", "identity"].includes(page);
   function show(next: string) {
     const query = new URLSearchParams(params);
     query.set("settings", next);
@@ -39,7 +46,31 @@ export function Account({ logout }: { logout?: () => void }) {
   useLayoutEffect(() => {
     if (visible) ref.current?.querySelector("button")?.focus();
   }, [visible, page]);
-  const appearance = page === "appearance" || !logout;
+  const { id, name, email } = useContext(AccountIdentity);
+  const title =
+    !logout || page === "appearance"
+      ? "Appearance"
+      : page === "basketball" && id
+        ? "Basketball"
+        : page === "identity"
+          ? "My account"
+          : "Settings";
+  const sub = logout && title !== "Settings";
+  const avatar = (
+    <span className="personal-avatar">
+      {name.trim() ? (
+        name
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((w) => w[0])
+          .join("")
+          .toUpperCase()
+      ) : (
+        <CircleUserRound aria-hidden />
+      )}
+    </span>
+  );
   return (
     <>
       <IconButton
@@ -58,44 +89,74 @@ export function Account({ logout }: { logout?: () => void }) {
           back();
         }}
       >
-        <div className="row">
-          <h2 id="settings-title">
-            {appearance ? "Appearance" : "Account settings"}
-          </h2>
-          <IconButton
-            label={appearance && logout ? "Back to settings" : "Close settings"}
-            onClick={back}
-          >
-            {appearance && logout ? (
+        <button
+          className="preferences-back"
+          aria-label={sub ? "Back to settings" : "Close settings"}
+          onClick={back}
+        >
+          {sub ? (
+            <>
               <ChevronLeft aria-hidden />
-            ) : (
+              Settings
+            </>
+          ) : (
+            <>
               <X aria-hidden />
-            )}
-          </IconButton>
-        </div>
-        {appearance ? (
+              Close
+            </>
+          )}
+        </button>
+        <h2 id="settings-title">{title}</h2>
+        {title === "Appearance" ? (
           <Appearance />
-        ) : (
+        ) : title === "Basketball" ? (
+          <Basketball />
+        ) : title === "Settings" ? (
           <>
-            <div className="account-id">
-              <CircleUserRound aria-hidden />
-              <div>
-                <strong>My account</strong>
-                <p>Signed in with Google</p>
-              </div>
-            </div>
+            <button className="account-id" onClick={() => show("identity")}>
+              {avatar}
+              <span>
+                {name || "My account"}
+                <small>View account ›</small>
+              </span>
+            </button>
+            <h3 className="eyebrow">Preferences</h3>
+            {id && (
+              <button className="setting" onClick={() => show("basketball")}>
+                <Volleyball aria-hidden />
+                Basketball preferences
+                <ChevronRight aria-hidden />
+              </button>
+            )}
             <button className="setting" onClick={() => show("appearance")}>
               <SunMoon aria-hidden />
               Appearance
               <ChevronRight aria-hidden />
             </button>
+            <h3 className="eyebrow">Group</h3>
+            <button className="setting admin-placeholder" disabled>
+              <LockKeyhole aria-hidden />
+              <span>
+                Group Administration<small>Coming soon</small>
+              </span>
+            </button>
+            <div className="settings-wordmark">Dynasty</div>
+          </>
+        ) : (
+          <>
+            <div className="account-portrait">{avatar}</div>
+            <h3 className="eyebrow">Account</h3>
+            <div className="account-name">{name || "Google account"}</div>
+            <p>{email || "Signed in with Google"}</p>
+            <h3 className="eyebrow">Player profile</h3>
+            <p>No linked player</p>
             <button
               className="setting"
               onClick={() => {
                 const q = new URLSearchParams(params);
                 q.delete("settings");
                 setParams(q, { replace: true });
-                logout();
+                logout?.();
               }}
             >
               <LogOut aria-hidden />

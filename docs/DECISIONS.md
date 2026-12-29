@@ -161,3 +161,9 @@ The owner confirmed 10 individual and 5 shared games by default, including 5 for
 Compare uses a full-screen dialog with a separate history entry. Preserve the originating filters and let comparisons inspect another season independently. Keep secondary Stats filters in a modal sheet with an editable draft. Reset restores the draft defaults, Apply commits and Cancel or Escape discards.
 
 D9 approved with full-screen comparison, contextual Back and no global dock, plus the Stats filter sheet and active count. Championship criteria remain deferred.
+
+## D10 · Approved preferences
+
+Preserve the existing device appearance key and OS reduced-motion precedence. Keep basketball choices separate per signed-in account on this browser. Shared booking fields remain editable and are submitted only when the member saves the run. Creation snapshots the personal controls locally by account and event ID. Existing runs have no dependency on future preferences. No synchronization, claims, photographs, invitations, admin mutations or championship rules.
+
+The reference defaults are 4v4, random, winner stays, +1/+2 and two hours. Approved alternatives include manual setup, longest waiting first (ties by team order), +2/+3 and optional end time. These choices affect suggestions or controls, never participant credit or score validity. Edits keep saved times and size. Duplicates carry the source duration and size. A regular booking suggestion supplies start time and venue while a fresh booking uses personal duration.

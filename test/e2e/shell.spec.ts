@@ -48,6 +48,7 @@ test("Google callback, approval, mobile routes and sign out", async ({
   await expect(page.getByText("No runs yet")).toBeVisible();
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320);
   await page.getByRole("button", { name: "Account settings" }).click();
+  await page.getByText("View account ›").click();
   await page.getByText("Sign out").click();
   await expect(page.getByText("Continue with Google")).toBeVisible();
 });

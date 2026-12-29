@@ -3,7 +3,7 @@ import { test, expect, type Page } from "@playwright/test";
 
 // Only Google is simulated. Forward the browser's actual REST calls to the
 // test server on its private Unix socket, never a configured project.
-async function connect(page: Page, index: number) {
+async function connect(page: Page, index: number, demo = false) {
   const [id, access_token] = JSON.parse(process.env.TEST_USERS!)[index];
   let lose = false;
   await page.route("https://example.test/**", async (route) => {
@@ -19,7 +19,13 @@ async function connect(page: Page, index: number) {
     if (url.pathname.endsWith("/token"))
       return route.fulfill({
         json: {
-          user: { id },
+          user: demo
+            ? {
+                id,
+                email: "avery@example.test",
+                user_metadata: { full_name: "Avery Lane" },
+              }
+            : { id },
           access_token,
           token_type: "bearer",
           refresh_token: "mock",
@@ -1242,5 +1248,111 @@ for (const theme of ["dark", "light"])
       await expect(ari.locator("td").first()).toHaveText("12");
       await page.setViewportSize({ width: 320, height: 640 });
       expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320);
+    },
+  );
+
+for (const theme of ["dark", "light"])
+  test(
+    "D10 " + theme + " personal preferences, saved run and reset",
+    async ({ page }) => {
+      test.skip(!process.env.TEST_SOCKET, "Use test:integration");
+      page.setDefaultTimeout(4500);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await connect(page, 0, true);
+      await page.addInitScript(
+        (theme) =>
+          localStorage.setItem(
+            "dynasty.appearance.v1",
+            JSON.stringify({ theme, reduced: true }),
+          ),
+        theme,
+      );
+      const tap = (name: string) =>
+        page.getByRole("button", { name, exact: true }).click();
+      const snap = async (name: string) => {
+        await page.mouse.move(0, 0);
+        await page.evaluate(async () => {
+          await document.fonts.ready;
+        });
+        expect(
+          await page.evaluate(() => {
+            const el = document.querySelector("dialog[open]") ?? document.body;
+            return el.scrollWidth <= el.clientWidth;
+          }),
+        ).toBeTruthy();
+        if (process.env.D10_SCREENSHOTS)
+          await page.screenshot({
+            path:
+              process.env.D10_SCREENSHOTS +
+              "/d10-" +
+              name +
+              "-" +
+              theme +
+              ".png",
+          });
+      };
+      const field = (name: string) =>
+        page.getByRole("dialog").getByLabel(name, { exact: true });
+      await page.goto("./#/runs");
+      await page.getByText("Continue with Google").click();
+      await expect(page.getByRole("navigation")).toBeVisible();
+      await tap("Account settings");
+      await expect(
+        page.getByRole("button", { name: /Group Administration/ }),
+      ).toBeDisabled();
+      await expect(page.getByText("Avery Lane")).toBeVisible();
+      await snap("settings");
+      await page.getByText("View account ›").click();
+      await expect(page.getByText("No linked player")).toBeVisible();
+      await expect(page.getByText("avery@example.test")).toBeVisible();
+      await snap("account");
+      await tap("Back to settings");
+      await tap("Appearance");
+      await expect(field("Reduce motion")).toBeChecked();
+      await snap("appearance");
+      await tap("Back to settings");
+      await tap("Basketball preferences");
+      await snap("basketball");
+      await field("Team size").selectOption("3");
+      await field("Run duration").selectOption("90");
+      await field("Team generation").selectOption("manual");
+      await field("Scoring").selectOption("twos");
+      await field("Rotation").selectOption("waiting");
+      await snap("custom");
+      await page.setViewportSize({ width: 320, height: 640 });
+      await snap("narrow");
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(
+        "./#/runs/new?day=" + (theme === "dark" ? "2040-01-01" : "2040-01-02"),
+      );
+      await page.reload();
+      await page.getByText("Choose time").click();
+      await page.getByLabel("Start time").fill("18:00");
+      await expect(page.getByLabel("End time")).toHaveValue("19:30");
+      await tap("Done");
+      await tap("More options");
+      await expect(page.getByLabel("Target team size")).toHaveValue("3");
+      await expect(
+        page.getByLabel("Team generation", { exact: true }),
+      ).toHaveValue("manual");
+      await expect(page.getByLabel("Scoring", { exact: true })).toHaveValue(
+        "twos",
+      );
+      await tap("Create run");
+      await expect(page.getByLabel("Edit run")).toBeVisible();
+      await tap("Account settings");
+      await tap("Basketball preferences");
+      await tap("Reset defaults");
+      await expect(field("Team size")).toHaveValue("4");
+      await tap("Back to settings");
+      await tap("Close settings");
+      await page.reload();
+      await page.getByLabel("Edit run").click();
+      await expect(page.getByLabel("Target team size")).toHaveValue("3");
+      await page.getByLabel("Close booking").click();
+      await tapSection(page, "Teams");
+      await expect(
+        page.getByRole("button", { name: /^Manual$/, pressed: true }),
+      ).toBeVisible();
     },
   );

@@ -1,3 +1,5 @@
+import { useContext } from "react";
+import { AccountIdentity, readDefaults } from "./preferences";
 import { useLayoutEffect, useState } from "react";
 import { Link } from "react-router";
 import { ArrowLeftRight, ChevronLeft, Undo2, RefreshCw } from "lucide-react";
@@ -40,9 +42,14 @@ export function RunMode({
   roster: { name, pool },
   blocked,
 }: Props) {
+  const { id: account } = useContext(AccountIdentity);
+  const [defaults] = useState(() => readDefaults(account, event.id));
+  const suggested = rotation(play, pool, defaults.rotation === "winner");
   const key = courtKey(data.group_id, event.id);
   const root = "/runs/" + event.id;
-  const [d, set] = useState<Court>(() => recall(key) ?? setup(play, pool));
+  const [d, set] = useState<Court>(
+    () => recall(key) ?? setup(play, pool, suggested),
+  );
   const [storage, stored] = useState(true);
   const [pick, choose] = useState<Picker>();
   const [term, find] = useState("");
@@ -59,9 +66,10 @@ export function RunMode({
     review = d.phase === "result",
     score = d.phase === "score" || d.phase === "watch";
   const both = participants(d);
-  const suggested = rotation(play, pool);
+
   const latestGame = play.games.find((g) => g.sequence === sequence(play));
   const stays =
+    defaults.rotation === "winner" &&
     latestGame &&
     !latestGame.archived_at &&
     latestGame.source_soft_revision === play.revision &&
@@ -291,7 +299,7 @@ export function RunMode({
     </>
   );
   if (recorded) {
-    const next = setup(play, pool);
+    const next = setup(play, pool, suggested);
     const again = d.revision === play.revision && d.slots.every((i) => i >= 0);
     const keep = d.sides.every(
       (t) => t.length && t.every((p) => pool.includes(p)),
@@ -473,7 +481,7 @@ export function RunMode({
               </strong>
               {d.phase === "score" && (
                 <div className="points">
-                  {[1, 2].map((n) => (
+                  {(defaults.scoring === "twos" ? [2, 3] : [1, 2]).map((n) => (
                     <button
                       key={n}
                       aria-label={label(i) + " plus " + n}
@@ -704,7 +712,7 @@ export function RunMode({
       <button
         onClick={() => {
           if (confirm("Discard this unsaved game and reload shared teams?"))
-            reset(setup(play, pool));
+            reset(setup(play, pool, suggested));
         }}
       >
         Reset game

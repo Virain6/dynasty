@@ -1,3 +1,4 @@
+import { useLocation } from "react-router";
 import { Recap } from "./RunRecap";
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
@@ -35,6 +36,7 @@ export function RunDetails(
       : query.has("attendance")
         ? "Attendance"
         : (tabs.find((t) => t === query.get("tab")) ?? "Overview");
+  const prefsFailed = useLocation().state?.preferencesFailed;
   const root = "/runs/" + e.id;
   const to = (t: string) => root + (t === "Overview" ? "" : "?tab=" + t);
   const groups = groupPlayers(data, e.id);
@@ -82,6 +84,12 @@ export function RunDetails(
           <Pencil size={20} />
         </Link>
       </div>
+      {prefsFailed && (
+        <p role="alert">
+          Run saved. Device storage unavailable for personal team, rotation and
+          scoring choices. Standard controls will apply.
+        </p>
+      )}
       {message && <p role="status">{message}</p>}
       {!(finished && tab === "Overview") && (
         <>

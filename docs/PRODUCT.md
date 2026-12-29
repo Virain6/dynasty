@@ -133,3 +133,7 @@ Overview shows the selected record, last results, latest run and game history. P
 ## D9 Compare and Stats
 
 Stats opens on current Toronto season standings. Offer other seasons and existing periods, location, credited format and adjustable qualification across Standings, Chemistry, Rivalries, Records and Trends. Keep provisional players visible by default. Independent profiles open on All Time. Support Individual, Together and Against from selected players, with shared and opposing histories linked to saved games. Show common teammate samples for each player separately. See [calculation rules](ANALYTICS.md).
+
+## D10 personal preferences
+
+Open Settings from the account icon. My account shows available Google account details and sign-out, with an unlinked player status. Basketball sets personal defaults for new bookings on this device. More options can override generation, rotation suggestions and scoring buttons during creation. Reset restores future defaults only. Appearance remains device-wide. Group Administration is a disabled Coming soon row. No account details imply player ownership.

@@ -1,3 +1,5 @@
+import { useContext } from "react";
+import { AccountIdentity, readDefaults } from "./preferences";
 import "./teams.css";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router";
@@ -94,7 +96,10 @@ export function TeamBuilder({
   const [target, size] = useState(String(event.target_team_size));
   const [count, number] = useState("");
   const [even, balance] = useState(false);
-  const [manual, mode] = useState(false);
+  const { id } = useContext(AccountIdentity);
+  const [manual, mode] = useState(
+    () => readDefaults(id, event.id).generation === "manual",
+  );
   const [settings, configure] = useState(false);
   const [stack, history] = useState<Draft[]>([]);
   const draft = stack.at(-1);

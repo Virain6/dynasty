@@ -123,3 +123,9 @@ PhotoControl is retained outside the production interface for future work. When 
 ### D9 filtered views
 
 The existing authorized snapshot supplies game results and the run list provides location by event ID. season.ts filters and reuses the analytics engine before deriving comparisons. SeasonViews and PairSummary render the results. No new service, persisted summaries or permissions are needed. For groups of three to five, a request exceeding 200,000 subset contributions returns a narrow-filter prompt instead of partial rankings.
+
+### D10 device storage
+
+The existing auth listener supplies a React context with the signed-in account ID and available display name and email for rendering. Do not infer roster ownership. Basketball preferences use a versioned account key in localStorage and a separate write-once entry per newly saved run ID. Only option values are copied into the new storage payloads. These keys separate UI preferences and grant no access. The existing appearance key and court draft keys remain unchanged.
+
+A booking draft reads defaults once. Save still submits the existing event command. Only after successful creation do we store local run controls. A local write failure is reported separately from booking success. Missing, unsupported or unreadable values fall back to standard controls. Clearing site data removes local choices. There is no offline queue, sync or hosted settings table.

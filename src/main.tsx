@@ -1,3 +1,4 @@
+import { AccountIdentity } from "./preferences";
 import { courtAccount, clearCourt } from "./courtStorage";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -143,6 +144,7 @@ const messages = {
   error: "Could not verify access. Check your connection and try again.",
 };
 function App() {
+  const [identity, identify] = useState({ id: "", name: "", email: "" });
   const [state, set] = useState<keyof typeof messages | "approved">("loading");
   useEffect(() => {
     let version = 0;
@@ -164,6 +166,12 @@ function App() {
         return;
       current = session?.user.id;
       courtAccount(current ?? "");
+      const name = session?.user.user_metadata?.full_name;
+      identify({
+        id: current ?? "",
+        name: typeof name === "string" ? name : "",
+        email: session?.user.email ?? "",
+      });
       set("loading");
       setTimeout(refresh, 0);
     });
@@ -192,49 +200,54 @@ function App() {
     }
   }
   return (
-    <HashRouter>
-      <main className="mx-auto max-w-2xl px-5 pb-32">
-        {state === "approved" ? (
-          <Shell logout={() => act(false)} />
-        ) : (
-          <>
-            <Header
-              logout={
-                ["pending", "error"].includes(state)
-                  ? () => act(false)
-                  : undefined
-              }
-            />
-            <section className="mt-16">
-              <img
-                width="76"
-                height="76"
-                className="rounded-2xl"
-                src={import.meta.env.BASE_URL + "ball-192.png"}
-                alt=""
+    <AccountIdentity.Provider value={identity}>
+      <HashRouter>
+        <main className="mx-auto max-w-2xl px-5 pb-32">
+          {state === "approved" ? (
+            <Shell logout={() => act(false)} />
+          ) : (
+            <>
+              <Header
+                logout={
+                  ["pending", "error"].includes(state)
+                    ? () => act(false)
+                    : undefined
+                }
               />
-              <h1>
-                {state === "pending"
-                  ? "Approval required"
-                  : "Private basketball runs"}
-              </h1>
-              <p role="status">{messages[state]}</p>
-              {state === "login" ? (
-                <button className="action" onClick={() => act(true)}>
-                  Continue with Google
-                </button>
-              ) : (
-                state !== "loading" && (
-                  <button className="action" onClick={() => location.reload()}>
-                    Try again
+              <section className="mt-16">
+                <img
+                  width="76"
+                  height="76"
+                  className="rounded-2xl"
+                  src={import.meta.env.BASE_URL + "ball-192.png"}
+                  alt=""
+                />
+                <h1>
+                  {state === "pending"
+                    ? "Approval required"
+                    : "Private basketball runs"}
+                </h1>
+                <p role="status">{messages[state]}</p>
+                {state === "login" ? (
+                  <button className="action" onClick={() => act(true)}>
+                    Continue with Google
                   </button>
-                )
-              )}
-            </section>
-          </>
-        )}
-      </main>
-    </HashRouter>
+                ) : (
+                  state !== "loading" && (
+                    <button
+                      className="action"
+                      onClick={() => location.reload()}
+                    >
+                      Try again
+                    </button>
+                  )
+                )}
+              </section>
+            </>
+          )}
+        </main>
+      </HashRouter>
+    </AccountIdentity.Provider>
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);
