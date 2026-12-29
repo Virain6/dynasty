@@ -5,7 +5,7 @@ import { useStats } from "./stats/useStats";
 import { pct } from "./stats/Display";
 import { provisionalGames, defaultMeetings, rank } from "./stats/analytics";
 import { Profile } from "./stats/Profile";
-import { PairSummary } from "./stats/PairSummary";
+import { Comparison, useCompare } from "./stats/PairSummary";
 import "./stats/stats.css";
 import "./directory.css";
 import { Link, useParams, useNavigate, useLocation } from "react-router";
@@ -48,8 +48,11 @@ export function Roster(props: Screen & { blocked: boolean }) {
   const [kind, filter] = useTabValue("directory.kind", "All");
   const [sort, order] = useTabValue("directory.order", "Name A–Z");
   const [editing, edit] = useState("");
-  const [picks, pick] = useState<string[]>();
-  const [review, show] = useState(false);
+  const [picks, pick] = useTabValue<string[] | undefined>(
+    "directory.picks",
+    undefined,
+  );
+  const compare = useCompare();
   const [menu, toggle] = useState("");
   const lines = new Map(league?.lines.map((l) => [l.id, l]));
   const all = search(data.players, term, archived);
@@ -99,7 +102,6 @@ export function Roster(props: Screen & { blocked: boolean }) {
             <button
               onClick={() => {
                 pick(undefined);
-                show(false);
               }}
             >
               Cancel
@@ -123,11 +125,6 @@ export function Roster(props: Screen & { blocked: boolean }) {
         )}
         {editing === "new" ? (
           <PlayerForm {...props} initial={term} close={done} />
-        ) : review && a && b ? (
-          <>
-            <PairSummary a={a} b={b} minimum={pair} />
-            <button onClick={() => show(false)}>Change players</button>
-          </>
         ) : (
           <>
             {picks && (
@@ -315,8 +312,7 @@ export function Roster(props: Screen & { blocked: boolean }) {
                   className="action compare-go"
                   disabled={!a || !b}
                   onClick={() => {
-                    show(true);
-                    window.scrollTo(0, 0);
+                    if (a && b) compare([a.id, b.id], "Players");
                   }}
                 >
                   Compare players →
@@ -348,6 +344,15 @@ export function Roster(props: Screen & { blocked: boolean }) {
         ) : (
           <button onClick={close}>Close</button>
         ))}
+      {league && !props.blocked && (
+        <Comparison
+          data={data}
+          league={league}
+          minimum={pair}
+          individual={minimum}
+          range="All Time"
+        />
+      )}
     </>
   );
 }

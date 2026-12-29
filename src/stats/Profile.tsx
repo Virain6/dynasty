@@ -1,6 +1,6 @@
 import { Splits, Trend } from "./Performance";
 import { milestones, recentRuns } from "./playerFacts";
-import { PairSummary } from "./PairSummary";
+import { useCompare } from "./PairSummary";
 import { useLayoutEffect, useRef, useState, type TouchEvent } from "react";
 import { Link } from "react-router";
 import { PlayerForm } from "../PlayerForm";
@@ -44,8 +44,7 @@ export function Profile({
   const [tab, view] = useState("Overview");
   const [mode, split] = useState("Individual");
   const [comparing, compare] = useState(false);
-  const [other, select] = useState("");
-  const target = league.lines.find((l) => l.id === other && l.id !== id);
+  const open = useCompare();
   const earned = line && range === "All Time" ? milestones(line) : [];
   const runs = line ? recentRuns(line) : [];
   const runLink = ([key, r]: (typeof runs)[number]) => (
@@ -71,7 +70,7 @@ export function Profile({
     touch.current = null;
     moreGames(25);
     compare(false);
-    select("");
+
     edit(false);
   }, [id]);
   function move(step: number) {
@@ -143,7 +142,6 @@ export function Profile({
             <button
               onClick={() => {
                 compare(!comparing);
-                select("");
               }}
             >
               {comparing ? "Done" : "Compare ⇄"}
@@ -163,7 +161,12 @@ export function Profile({
         <>
           <label>
             Compare with
-            <select value={other} onChange={(e) => select(e.target.value)}>
+            <select
+              value=""
+              onChange={(e) => {
+                if (e.target.value) open([id, e.target.value], "Profile");
+              }}
+            >
               <option value="">Select player</option>
               {league.lines
                 .filter((l) => l.id !== id)
@@ -175,7 +178,6 @@ export function Profile({
                 ))}
             </select>
           </label>
-          {target && <PairSummary a={line} b={target} minimum={pair} />}
         </>
       ) : (
         <>

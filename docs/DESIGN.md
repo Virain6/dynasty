@@ -134,4 +134,8 @@ Collect observations for the dedicated M4 redesign in [UI feedback](UI-FEEDBACK.
 
 ## Local M3 behavior
 
-Stats defaults to All Time and All players. Keep the compact table scrollable with sticky names. Open a name to compare adjacent players in the current list. Swipe outside scrollable tables or use Previous, Next or arrow keys. Close, Escape and Back return to the list. Large histories reveal 25 more games at a time. Show text alternatives to charts, sample sizes, provisional status and team margin labels. Preserve [design observations](UI-FEEDBACK.md) for M4.
+D9 defaults to This Year and All players. Independent profiles open on All Time. Keep the compact table scrollable with sticky names. Open a name to compare adjacent players in the current list. Swipe outside scrollable tables or use Previous, Next or arrow keys. Close, Escape and Back return to the list. Large histories reveal 25 more games at a time. Show text alternatives to charts, sample sizes, provisional status and team margin labels. Preserve [design observations](UI-FEEDBACK.md) for M4.
+
+### D9 refinements
+
+Keep the season visible alongside Filters and show the count of non-default secondary settings. Location, recorded size including substitutes, qualification and the column guide share a bottom sheet with Reset, Apply and Cancel. Use a dedicated full-screen comparison with contextual Back, local season choice, green and blue names over the Summit photograph and a compact Change players action. Keep all three modes accessible without a permanent selector row. Preserve the source view and scroll position.

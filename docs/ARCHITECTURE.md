@@ -119,3 +119,7 @@ RunDetails passes the authorized event snapshot to RunRecap. recap.ts verifies s
 Players shares one authorized All Time stats_snapshot per load with the open profile, keyed by permanent player ID. Stats passes its current league and range. No second directory profile query, analytics counters or new database objects. playerFacts.ts derives leaders, recent runs, milestones and comparison history. PlayerForm remains the versioned group edit flow.
 
 PhotoControl is retained outside the production interface for future work. When mounted it decodes a selected JPEG, PNG or WebP (up to 8 MB) to a 192px square preview in group-scoped React memory. No upload, browser storage, API caching or public URL. Reload, sign-out or group teardown discards previews. Durable sharing would need authenticated private object access, per-group membership and edit checks, metadata validation, cleanup, recovery and authorization tests. Do not infer ownership from display names or Google account details.
+
+### D9 filtered views
+
+The existing authorized snapshot supplies game results and the run list provides location by event ID. season.ts filters and reuses the analytics engine before deriving comparisons. SeasonViews and PairSummary render the results. No new service, persisted summaries or permissions are needed. For groups of three to five, a request exceeding 200,000 subset contributions returns a narrow-filter prompt instead of partial rankings.

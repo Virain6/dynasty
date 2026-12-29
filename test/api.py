@@ -226,6 +226,31 @@ def play_checks():
         game=dict(op="game",version=0,event_id=profile,reviewed=0,winner_side=side,
                   a=[alex,blair if i<9 else casey],b=[casey if i<9 else blair])
         request(member,"rpc/save_play_change",200,"POST",dict(g=group,request_id=str(uuid.uuid4()),command=game))
+    # Toronto year boundary, two venues and known combinations of actual players.
+    for index,when in enumerate(["2034-01-01T04:59Z","2034-01-01T05:00Z","2034-02-07T23:00Z","2034-03-14T23:00Z"]):
+        rid=run(op="event",version=0,title="Winter League",location="West Court" if index==3 else "East Court",
+                starts_at=when,status="completed",target_team_size=5)
+        if index==0:
+            ids=[run(op="player",version=0,display_name=name,roster_type="regular",event_id=rid)
+                 for name in "Ari Bo Clem Drew Ellis Finn Gray Hayden Ira Jules".split()]
+        else:
+            for p in ids:
+                run(op="rsvp",version=0,id=p,event_id=rid,status="yes")
+        for j in range(4 if index else 1):
+            i=(index-1)*4+j
+            left=ids[:5]
+            right=ids[5:]
+            if i>=7:
+                left[1],right[0]=right[0],left[1]
+            if i>=9:
+                right.pop()
+            if j%2:
+                left[3],right[2]=right[2],left[3]
+            win=i in (0,1,3,4,6,7,9,11)
+            values=dict(op="game",event_id=rid,version=0,reviewed=0,a=left,b=right,winner_side="A" if win else "B")
+            if j==0:
+                values.update(score_a=11 if win else 8,score_b=8 if win else 11)
+            request(member,"rpc/save_play_change",200,"POST",dict(g=group,request_id=str(uuid.uuid4()),command=values))
     os.environ["STATS_EVENT"] = stats_event
     return fixture
 

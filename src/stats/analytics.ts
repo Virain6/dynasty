@@ -85,7 +85,7 @@ const score = (n: number) => Number.isInteger(n) && n >= 0 && n <= 2147483647;
 function record(gp: number, w: number) {
   return { gp, w, l: gp - w, rate: gp ? w / gp : null };
 }
-function summarize(person: Person, name: string, history: Appearance[]) {
+export function summarize(person: Person, name: string, history: Appearance[]) {
   let w = 0,
     streak = 0,
     best = 0,
@@ -253,6 +253,8 @@ export function analyze(source: Source, group: string) {
   );
   return {
     lines,
+    group:source.group_id,
+    players:source.players,
     label,
     games,
     events,

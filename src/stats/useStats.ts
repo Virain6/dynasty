@@ -7,6 +7,7 @@ export function useStats(
   period: Period,
   start: string,
   end: string,
+  enabled = true,
 ) {
   const [attempt, retry] = useState(0);
   const key = useMemo(
@@ -19,6 +20,7 @@ export function useStats(
     error?: string;
   }>();
   useEffect(() => {
+    if (!enabled) return;
     let current = true;
     async function fetchStats() {
       let range;
@@ -55,7 +57,7 @@ export function useStats(
     return () => {
       current = false;
     };
-  }, [key, data, period, start, end]);
+  }, [key, data, period, start, end, enabled]);
   return {
     league: result?.key === key ? result.league : undefined,
     error: result?.key === key ? result.error : undefined,

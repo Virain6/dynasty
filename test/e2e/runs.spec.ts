@@ -394,6 +394,7 @@ test("statistics range, navigation, refresh and corrections", async ({
   await page.goto("./#/stats");
   await page.getByText("Continue with Google").click();
   const board = page.getByRole("region", { name: "Player statistics" });
+  await page.getByLabel("Date range").selectOption("All Time");
   await expect(board).toBeVisible();
   await page.getByLabel("Date range").selectOption("Custom Range");
   await page.getByLabel("Through").fill("2029-01-31");
@@ -415,10 +416,10 @@ test("statistics range, navigation, refresh and corrections", async ({
   await button("Qualified (10+)").click();
   await expect(board).toBeHidden();
   await button("All players").click();
-  await page.getByText("Minimums and column guide").click();
+  await button("Filters").click();
   await page.getByLabel("Individual games").fill("3");
   await page.getByLabel("Shared games").fill("2");
-  await page.getByText("Minimums and column guide").click();
+  await button("Apply").click();
   await button("Qualified (3+)").click();
   await expect(board.locator("tbody tr")).toHaveCount(3);
   await expect(board).not.toContainText("Provisional");
@@ -640,7 +641,7 @@ test("large mobile history opens in batches", async ({ page }) => {
   );
   const range = page.getByLabel("Date range");
   const pending = page.waitForRequest("**/rpc/stats_snapshot");
-  await range.selectOption("This Year");
+  await range.selectOption("This Month");
   const old = await pending;
   await range.selectOption("All Time");
   await expect(open).toBeVisible();
@@ -1051,9 +1052,11 @@ for (const theme of ["dark", "light"])
       await page.getByRole("button", { name: /^Blair Hill/ }).click();
       await snap("select");
       await tap("Compare players →");
-      await expect(page.locator(".pair-summary")).toContainText("5–4");
+      await tap("Together");
+      await expect(page.locator(".pair-summary")).toContainText("5 W");
       await expect(page.locator(".pair-summary")).toContainText("4–1");
       await snap("pair");
+      await tap("‹ Players");
       await tap("Cancel");
       await page.getByRole("link", { name: /Casey West/ }).click();
       await expect(dialog).toContainText("Guest");
@@ -1062,12 +1065,182 @@ for (const theme of ["dark", "light"])
       await dialog
         .getByLabel("Compare with")
         .selectOption({ label: "Alex Vale" });
-      await expect(dialog.locator(".pair-summary")).toContainText("4–5");
-      await snap("profile-pair");
+      await tap("Against");
+      await expect(page.locator(".duel")).toContainText("9 meetings");
+      await tap("‹ Profile");
       await tap("Close");
       await page.getByLabel("Search players").fill("Court 14");
       await page.getByRole("link", { name: /Court 14/ }).click();
       await expect(dialog).toContainText("No results");
       await snap("empty");
+    },
+  );
+
+for (const theme of ["dark", "light"])
+  test(
+    "D9 " + theme + " Toronto seasons, comparisons, matrix and shared samples",
+    async ({ page }) => {
+      test.skip(!process.env.TEST_SOCKET, "Use test:integration");
+      page.setDefaultTimeout(4500);
+      await connect(page, 0);
+      await page.addInitScript(
+        (theme) =>
+          localStorage.setItem(
+            "dynasty.appearance.v1",
+            JSON.stringify({ theme, reduced: true }),
+          ),
+        theme,
+      );
+      await page.setViewportSize({ width: 390, height: 844 });
+      const snap = async (name: string) => {
+        await page.mouse.move(0, 0);
+        await page.evaluate(async () => {
+          await document.fonts.ready;
+          const modal = document.querySelector("dialog[open]");
+          if (modal) modal.scrollTop = 0;
+          else window.scrollTo(0, 0);
+        });
+        expect(await page.evaluate(() => document.body.scrollWidth)).toBe(390);
+        if (process.env.D9_SCREENSHOTS)
+          await page.screenshot({
+            path:
+              process.env.D9_SCREENSHOTS + "/d9-" + name + "-" + theme + ".png",
+          });
+      };
+      const tap = (name: string) =>
+        page
+          .getByRole("button", { name, exact: true })
+          .click({ timeout: 4000 });
+      await page.goto("./#/stats");
+      await page.getByText("Continue with Google").click();
+      const date = page.getByLabel("Date range");
+      await expect(date).toHaveValue("This Year");
+      await date.selectOption({ label: "2034 Season" });
+      const board = page.getByRole("region", { name: "Player statistics" });
+      const ari = board.locator("tbody tr").filter({ hasText: "Ari" });
+      await expect(ari).toContainText("66.7%");
+      await expect(ari.locator("td").first()).toHaveText("12");
+      await expect(board).toContainText("Provisional");
+      await snap("standings");
+      await tap("Qualified (10+)");
+      await expect(board).not.toContainText("Jules");
+      await snap("qualified");
+      await tap("All players");
+      const filters = page.locator(".filter-open");
+      await filters.click();
+      await page.getByLabel("Individual games").fill("13");
+      await tap("Cancel");
+      await filters.click();
+      await expect(page.getByLabel("Individual games")).toHaveValue("10");
+      await page.getByLabel("Individual games").fill("13");
+      await tap("Apply");
+      await expect(ari).toContainText("Provisional");
+      await filters.click();
+      await page
+        .getByLabel("Location", { exact: true })
+        .selectOption("West Court");
+      await page.getByLabel("Recorded lineup size").selectOption("4 v 5");
+      await snap("filters");
+      await tap("Apply");
+      await expect(ari.locator("td").first()).toHaveText("3");
+      await expect(filters).toContainText("3");
+      await snap("active");
+      await filters.click();
+      await tap("Reset");
+      await tap("Apply");
+      await expect(ari.locator("td").first()).toHaveText("12");
+      await tap("Chemistry");
+      await snap("chemistry");
+      await tap("Trios");
+      await snap("trios");
+      await tap("4s");
+      await tap("5s");
+      await snap("fives");
+      await tap("Duos");
+      await tap("View matrix →");
+      await snap("matrix");
+      const scroll = await page.evaluate(() => {
+        window.scrollTo(0, 110);
+        return window.scrollY;
+      });
+      expect(scroll).toBeGreaterThan(0);
+      await page.getByRole("button", { name: /Ari with Bo / }).click();
+      const comparison = page.locator(".pair-summary");
+      await expect(page.locator(".duel")).toBeVisible();
+      await expect(comparison).toContainText("7 games · 71.4%");
+      await expect(comparison).toContainText("+11.4 pp");
+      await snap("together");
+      await page.getByText("Shared games (7)").click();
+      await expect(comparison).toContainText("No score");
+      await page.locator(".meeting-log").scrollIntoViewIfNeeded();
+      if (process.env.D9_SCREENSHOTS)
+        await page.screenshot({
+          path: process.env.D9_SCREENSHOTS + "/d9-history-" + theme + ".png",
+        });
+      const clem = comparison.locator(".mate-row").filter({ hasText: "Clem" });
+      await expect(clem.locator("b")).toHaveText(["12", "7"]);
+      await clem.scrollIntoViewIfNeeded();
+      if (process.env.D9_SCREENSHOTS)
+        await page.screenshot({
+          path: process.env.D9_SCREENSHOTS + "/d9-common-" + theme + ".png",
+        });
+      await tap("Individual");
+      await snap("individual");
+      await tap("Against");
+      await expect(comparison).toContainText("5 meetings");
+      await snap("against");
+      await tap("Change players ⇄");
+      await snap("change");
+      await page.getByLabel("Player 2").selectOption({ label: "Clem" });
+      await tap("Compare");
+      await expect(comparison.locator("h2")).toContainText("Clem");
+      await page
+        .getByLabel("Comparison period")
+        .selectOption({ label: "2033 Season" });
+      await expect(comparison).toContainText("No opposing games");
+      await tap("‹ Chemistry");
+      await expect(
+        page.getByRole("region", { name: "Duo matrix" }),
+      ).toBeVisible();
+      await expect(date).toHaveValue("2034");
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scroll);
+      await page.goForward();
+      await expect(comparison.locator("h2")).toContainText("Clem");
+      await expect(page.getByLabel("Comparison period")).toHaveValue(
+        "2033 Season",
+      );
+      await expect(comparison).toContainText("No opposing games");
+      await page.goBack();
+      await page.getByRole("button", { name: /Ari with Bo / }).click();
+      await page.getByText("Shared games (7)").click();
+      const link = comparison.locator(".meeting-log a").last();
+      await link.scrollIntoViewIfNeeded();
+      const offset = await page.locator(".duel").evaluate((el) => el.scrollTop);
+      expect(offset).toBeGreaterThan(0);
+      await link.click();
+      await expect(page).toHaveURL(/runs\/.*games\//);
+      await page.goBack();
+      await expect(link).toBeVisible();
+      await expect
+        .poll(() => page.locator(".duel").evaluate((el) => el.scrollTop))
+        .toBe(offset);
+      await page.goBack();
+      await expect(page.locator(".duel")).toHaveCount(0);
+      await expect(
+        page.getByRole("region", { name: "Duo matrix" }),
+      ).toBeVisible();
+      await tap("Rivalries");
+      await snap("rivalries");
+      await tap("Records");
+      await snap("records");
+      await tap("Trends");
+      await snap("trends");
+      await tap("Standings");
+      await date.selectOption({ label: "2033 Season" });
+      await expect(ari.locator("td").first()).toHaveText("1");
+      await date.selectOption({ label: "2034 Season" });
+      await expect(ari.locator("td").first()).toHaveText("12");
+      await page.setViewportSize({ width: 320, height: 640 });
+      expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320);
     },
   );

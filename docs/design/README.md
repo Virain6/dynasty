@@ -6,7 +6,7 @@ Start here. These files describe the target experience. They do not change the r
 
 - Dynasty is the public name. Preserve deployment paths, redirects, manifest identity, storage and existing links.
 - D1 includes appearance and device motion preferences. D2 moves appearance and sign-out into Account settings and introduces Home, Runs, Players and Stats. Keep legacy Events links working as Runs.
-- Current M3 statistics retain All Time. Future standings open on the current calendar year and independent profiles on All Time. Preserve explicit selections and adjustable minimums of ten individual games and five shared games.
+- M3 statistics retain All Time. D9 standings open on the current calendar year and independent profiles on All Time. Preserve explicit selections and adjustable minimums of ten individual games and five shared games.
 - The owner approved public GitHub visibility of the supplied illustrative names and statistics in references/. Keep these images in docs/design/references/ only. Never include them in the deployed PWA, seed records from them or publish production data, private account details, credentials, backups or exports. Written specifications override incidental mockup details.
 - Review artwork remains unapproved for deployment. Use the existing production icons until device verification.
 

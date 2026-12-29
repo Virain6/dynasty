@@ -1,0 +1,344 @@
+.season h2,
+.season h3,
+.compare-view h3,
+.season .action {
+  font: 700 var(--section-size)/1.1 var(--font-display);
+  text-transform: uppercase;
+  margin: var(--gutter) 0 var(--sm);
+}
+.season h2 {
+  font-size: 1.9rem;
+}
+.season section {
+  background: none;
+  box-shadow: none;
+  padding: 0;
+}
+.season-picker select,
+.compare-banner select {
+  font-weight: 650;
+  background: none;
+  padding-left: 0;
+  border: none;
+  width: auto;
+}
+.season-tabs {
+  display: flex;
+  gap: var(--md);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.season-tabs button {
+  padding-inline: 0;
+  color: var(--ink);
+  white-space: nowrap;
+  flex: 1 0 auto;
+  font-size: 0.92rem;
+}
+.season-tabs button[aria-pressed="true"] {
+  color: var(--action);
+  outline: none;
+  box-shadow: inset 0 -3px var(--action);
+}
+.season-tabs button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -3px;
+}
+.season-filters summary {
+  color: var(--muted);
+  font-size: var(--meta-size);
+}
+.season-filters {
+  margin-block: var(--xs);
+}
+.season .time {
+  margin-block: var(--sm);
+}
+.season .time select {
+  min-width: 0;
+  width: 100%;
+}
+.season .stat-scroll :is(td, th) {
+  border: 0;
+  background: var(--bg);
+}
+.season .stat-scroll th:first-child {
+  min-width: 7rem;
+}
+.season .stat-scroll th button {
+  font-size: var(--copy-size);
+}
+.season .stat-scroll td {
+  font-size: var(--copy-size);
+}
+.standings td:nth-child(5) {
+  color: var(--stat);
+  font: 500 1.25rem var(--font-number);
+}
+.standings tbody small {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.season .stat-scroll tbody th {
+  padding: 0;
+}
+.season-number {
+  display: block;
+  font: 600 clamp(2.5rem, 11vw, 4rem)/1.35 var(--font-number);
+  color: var(--stat);
+}
+.season-feature {
+  display: block;
+  color: var(--ink);
+  text-align: left;
+  padding: var(--xs) 0;
+  width: 100%;
+}
+.season-feature strong {
+  font-size: 1.25rem;
+}
+.comparison-record,
+.meeting-log a {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  gap: var(--gap);
+  min-height: var(--target);
+  color: var(--ink);
+  padding: var(--sm) 0;
+}
+.comparison-record strong {
+  font-size: 1rem;
+}
+.comparison-record small,
+.meeting-log small,
+.compare-note {
+  display: block;
+  color: var(--muted);
+  font-size: var(--meta-size);
+  font-weight: 400;
+}
+.comparison-record b,
+.meeting-log b {
+  color: var(--stat);
+  white-space: nowrap;
+}
+.compare-view {
+  text-align: center;
+}
+.compare-banner {
+  background:
+    linear-gradient(#051716b0, #0a19199e 60%, var(--bg)),
+    url("../summit.jpg") center/cover;
+  padding: var(--sm) var(--md) var(--xl);
+  margin-inline: calc(-1 * var(--md));
+  color: #fff;
+}
+.player-card .compare-banner {
+  background: none;
+  color: var(--ink);
+  padding-bottom: 0;
+}
+.compare-banner select {
+  margin-left: auto;
+  color: inherit;
+}
+.compare-banner option {
+  color: var(--ink);
+  background: var(--bg);
+}
+.pair-summary .compare-banner h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap);
+  font: 800 clamp(1.9rem, 8vw, 3.2rem)/1 var(--font-display);
+  color: #b6e3a1;
+}
+.compare-banner h2 small {
+  font-size: 1.2rem;
+  color: #fff;
+}
+.compare-banner h2 span:last-child {
+  color: #91c6e4;
+}
+.player-card .compare-banner h2 {
+  color: var(--action);
+}
+.player-card .compare-banner h2 span:last-child {
+  color: var(--stat);
+}
+.player-card .compare-banner h2 small {
+  color: var(--ink);
+}
+.compare-view .season-tabs {
+  margin-bottom: var(--gap);
+}
+.compare-view .pair-row:first-of-type b,
+.compare-view .season-tabs + .pair-row b {
+  font-size: clamp(1.6rem, 7vw, 2.45rem);
+}
+.compare-view .pair-row {
+  min-height: 3.6rem;
+}
+.compare-view .pair-row b {
+  font-size: 1.85rem;
+}
+.mate-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+  min-height: var(--target);
+}
+.mate-row b:first-child {
+  color: var(--action);
+  text-align: left;
+}
+.mate-row b:last-child {
+  color: var(--stat);
+  text-align: right;
+}
+.split-bar {
+  background: var(--stat);
+  height: 1rem;
+}
+.split-bar i {
+  display: block;
+  background: var(--action);
+  height: 100%;
+}
+.season .action {
+  width: 100%;
+}
+.season .stat-scroll .matrix-cell {
+  font-size: var(--meta-size);
+  color: var(--ink);
+  width: 100%;
+  justify-content: center;
+}
+
+.main-stats {
+  gap: var(--sm);
+}
+.main-stats button {
+  font-size: 0.85rem;
+}
+.season .time select {
+  width: 100%;
+}
+body:has(.duel[open], .filter-sheet[open]) {
+  overflow: hidden;
+}
+.duel,
+.filter-sheet {
+  box-sizing: border-box;
+  background: var(--bg);
+  color: var(--ink);
+  border: 0;
+  width: min(100%, 40rem);
+  max-width: 100%;
+  padding: 0 var(--gutter) calc(var(--lg) + env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+  overflow: auto;
+}
+.duel::backdrop,
+.filter-sheet::backdrop {
+  background: #0009;
+}
+.duel {
+  margin: auto;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+}
+.duel .compare-banner {
+  margin-inline: calc(-1 * var(--gutter));
+  padding: calc(var(--xs) + env(safe-area-inset-top)) var(--gutter) 0;
+  background:
+    linear-gradient(#031311ed, #0313118c 40%, #03131126 65%, var(--bg) 100%),
+    url("../summit.jpg") center 58% / cover;
+}
+.duel .compare-banner h2 {
+  font-size: clamp(2.25rem, 11vw, 4rem);
+  text-transform: uppercase;
+  margin: var(--xs) 0 3rem;
+  gap: var(--md);
+  text-shadow: 0 2px 8px #051716;
+}
+.duel h2 span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.duel .compare-banner .row button {
+  color: white;
+  padding-inline: 0;
+}
+.duel .compare-banner select {
+  max-width: 60%;
+  text-align: right;
+}
+.duel .change-pair {
+  background: #071a18c9;
+  color: #fff;
+  font-size: var(--meta-size);
+  padding-inline: var(--md);
+}
+.duel .edit-pair {
+  text-align: left;
+}
+.duel .edit-pair select,
+.filter-sheet select {
+  width: 100%;
+  min-width: 0;
+}
+.duel .season-tabs + .pair-row b {
+  font-size: clamp(1.8rem, 8vw, 2.7rem);
+}
+.filter-open {
+  display: flex;
+  gap: var(--sm);
+  align-items: center;
+}
+.filter-open b {
+  background: var(--action);
+  color: var(--bg);
+  padding: 2px 7px;
+  border-radius: 1rem;
+}
+.filter-sheet {
+  margin: auto auto 0;
+  max-height: 90dvh;
+  border-radius: var(--dialog-radius) var(--dialog-radius) 0 0;
+}
+.filter-sheet form {
+  display: grid;
+  gap: var(--sm);
+}
+.filter-sheet h2,
+.filter-sheet h3 {
+  margin: var(--sm) 0;
+}
+.filter-sheet label {
+  display: grid;
+  gap: var(--xs);
+  min-width: 0;
+}
+.filter-sheet small {
+  color: var(--muted);
+  line-height: 1.45;
+}
+.filter-sheet .sheet-buttons {
+  position: sticky;
+  bottom: 0;
+  background: var(--bg);
+  padding-block: var(--sm);
+}
+.filter-sheet .action {
+  width: 60%;
+  margin: 0;
+  font: inherit;
+  font-weight: 700;
+  text-transform: none;
+}

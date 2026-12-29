@@ -54,3 +54,11 @@ Once verified player linking exists, automatically mark the linked creator Going
 ## Dynasty Share v1 · final polish
 
 Use the approved local package at `docs/design/share-assets/README.md` unchanged as the master source. Integrate optimized cover crops of Summit (Session Recap, 1080×1350), Valley (Top Five, 1080×1350) and Ascent (Personal Performance, 1080×1920) in both themes. Keep reference posters outside the bundle. Preserve the hoop and foreground, dynamic text and statistics, tied ranks, and separate preview, save and share actions. Reserve C2 and gold for verified earned achievements. Check long names, ties, missing scores, corrections, multiple pages and native iPhone sharing.
+
+## D9 · final visual polish
+
+- Strengthen featured numbers in Chemistry and Rivalries while preserving every tied leader. Compress secondary rankings and improve the hierarchy of Records.
+- Add interactive trend charts with clearer axes and data points. Explore cumulative and rolling views with explicit samples.
+- Review matrix readability, sticky row and column labels, horizontal movement and touch targets on narrow screens.
+- Integrate dedicated photographic assets and final branding. Keep opposing names legible in both themes.
+- Refine Change players in the photographic header, especially in Snowfall Light. Explore larger opposing names with long-name handling. Review explanatory text size and readability on a physical iPhone.

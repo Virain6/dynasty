@@ -149,3 +149,15 @@ Prefer the most recently active recoverable game for the global shortcut, includ
 - Photo previews are hidden from the production interface. Shared photos require an approved owner or editor policy, private storage and lifecycle controls. Claims need unique, group-scoped, server-authorized links, review, revocation, audit and competing-claim tests before release. There is no claim operation in D8.
 
 D8 approval refinements hide the temporary photo control while preserving its implementation. Most wins with and Most wins against count victories. Best chemistry, Toughest matchup and Closest rivalry retain the existing shared-game minimum and exact rates. The information control retains the highest qualified opponent rate. Share v1 integration is reserved for final visual polish.
+
+## D9 · Local review
+
+Use the approved current-year standings default while preserving All Time for standalone profiles. Retain adjustable 10 individual and 5 shared game defaults. For review, apply the shared minimum to larger combinations as well and use credited side sizes for format. Do not infer simultaneous court size, champion eligibility, tiebreaks or account identity. See [definitions](ANALYTICS.md) and [verification](D9-VERIFICATION.md).
+
+### D9 approval refinements
+
+The owner confirmed 10 individual and 5 shared games by default, including 5 for groups of three to five. Rank on unrounded rates, share ranks and retain the 200,000 contribution safeguard. Viewing thresholds govern provisional markers and visible rankings only. Official championship eligibility and tiebreakers remain undecided. Do not award championships from these views.
+
+Compare uses a full-screen dialog with a separate history entry. Preserve the originating filters and let comparisons inspect another season independently. Keep secondary Stats filters in a modal sheet with an editable draft. Reset restores the draft defaults, Apply commits and Cancel or Escape discards.
+
+D9 approved with full-screen comparison, contextual Back and no global dock, plus the Stats filter sheet and active count. Championship criteria remain deferred.

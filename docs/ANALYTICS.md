@@ -129,3 +129,11 @@ Use valid participation in recorded sequence. Last 10 recomputes cumulative win 
 Count wins with or against another player from the selected player's perspective. Most wins requires at least one win and has no qualification cutoff. Highest and lowest rates and closest rivalry use the shared minimum (default five). Closest minimizes absolute distance from 50%. Show all tied leaders. Without a teammate includes opposing games. The difference is descriptive, in percentage points.
 
 Career milestones link to actual winning games 1, 50 and 100. Recompute after corrections and archival. No awards for unplayed games, filtered subsets or merely leading a season. Recorded order governs milestone dates, streaks and recent form until chronological insertion is supported.
+
+## D9 season and comparison definitions
+
+- Toronto calendar years use the run start, including for games entered later. Standings initially show This Year. A selected season, period, location and recorded format restrict the source games before aggregation. A rank requires the selected individual minimum. Tied unrounded rates share a rank. A rank confers no title.
+- A recorded 4 v 5 includes either side ordering and counts everyone credited, even when a substitution occurred. Each unique combination of two to five credited players on one side counts once per game, including subsets of larger sides. This measures shared results, without establishing simultaneous court time.
+- Best rates and closest rivalries use the selected shared minimum. Closest minimizes absolute win-loss difference divided by meetings. Reversed sides count toward the same matchup. Volume lists retain small samples.
+- Together compares the pair’s win percentage with each player's rate in all other games, including games against the partner. Subtract before rounding and report percentage points. Missing denominators have no rate or difference. These are descriptive comparisons. Common teammates have separate counts with each player and need never have played with both simultaneously.
+- Monthly points show cumulative filtered win percentage through each month played. A missing score contributes to results and streaks, never to scored margin. Corrections use the saved game sequence. Late entries still append until chronological insertion is supported.

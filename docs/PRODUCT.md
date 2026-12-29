@@ -82,7 +82,7 @@ Historical correction: authorized members can edit actual lineups, winner and sc
 
 ## 7. Stats
 
-The [approved M3 plan](M3-PLAN.md) covers the Stats workflow. League overview includes played events with valid games, scheduled bookings shown separately, games, unique participating players, games per played event; charts and league records. Player leaderboard: dense sortable table with search, date filter, minimum games filter, sticky name column, horizontal scroll. Default sort win percentage descending, with minimum sample default to be decided. Player card: full-screen mobile modal, vertical scroll, horizontal swipe across the current filtered/sorted list, previous/next buttons and close. Show performance trends, recent form, teammates, opponents, records and game history. All metrics derive from actual valid game data. See ANALYTICS.md for exact definitions.
+The [approved M3 plan](M3-PLAN.md) covers the Stats workflow. League overview includes played events with valid games, scheduled bookings shown separately, games, unique participating players, games per played event; charts and league records. Player leaderboard: dense sortable table with search, date filter, minimum games filter, sticky name column, horizontal scroll. Default sort win percentage descending, with an adjustable default of ten games. Player card: full-screen mobile modal, vertical scroll, horizontal swipe across the current filtered/sorted list, previous/next buttons and close. Show performance trends, recent form, teammates, opponents, records and game history. All metrics derive from actual valid game data. See ANALYTICS.md for exact definitions.
 
 ## 8. MVP acceptance scenarios
 
@@ -129,3 +129,7 @@ Support inserting missed games in their actual chronological position and reorde
 All approved members can use Players without a linked player. Search by name, include archived players, filter regulars and guests, sort by name, games, wins or win rate and choose two players for a summary. Manage a row to edit, archive or restore it. Existing IDs survive all these actions.
 
 Overview shows the selected record, last results, latest run and game history. Performance shows Individual, Teammates and Opponents. Legacy shows recorded personal bests and earned win milestones. From Stats the selected period is retained and career milestones are available only in All Time. Editing a name never claims a player. Profile photography is deferred and hidden.
+
+## D9 Compare and Stats
+
+Stats opens on current Toronto season standings. Offer other seasons and existing periods, location, credited format and adjustable qualification across Standings, Chemistry, Rivalries, Records and Trends. Keep provisional players visible by default. Independent profiles open on All Time. Support Individual, Together and Against from selected players, with shared and opposing histories linked to saved games. Show common teammate samples for each player separately. See [calculation rules](ANALYTICS.md).
