@@ -145,6 +145,7 @@ test("two members share a run, recover a guest save and resolve RSVP conflicts",
   ).toBeVisible();
   await page.getByRole("link", { name: "Players", exact: true }).click();
   await page.getByLabel("Search players").fill("P1");
+  await page.getByRole("button", { name: "Manage P1", exact: true }).click();
   await page.getByText("Edit", { exact: true }).click();
   await page.getByLabel("Player name").fill("P2");
   await page.getByText("Save player").click();
@@ -161,6 +162,7 @@ test("two members share a run, recover a guest save and resolve RSVP conflicts",
   ).toBeVisible();
   page.once("dialog", (d) => d.accept());
   await page.getByLabel("Search players").fill("P2");
+  await page.getByRole("button", { name: "Manage P2", exact: true }).click();
   await page.getByText("Archive", { exact: true }).click();
   await expect(page.getByText("No players found.")).toBeVisible();
   await page.getByLabel("Include archived").check();
@@ -443,9 +445,11 @@ test("statistics range, navigation, refresh and corrections", async ({
   await expect(card).toHaveAccessibleName(/Sample A/);
   await expect(card).toContainText("33.3%");
   await expect(card).not.toContainText("Provisional");
+  await expect(card).toContainText("Last 3");
+  await button("Performance").click();
+  await button("Teammates").click();
   await expect(card).toContainText("+50.0");
   await expect(card).toContainText("Without includes games against");
-  await expect(card).toContainText("Last 3");
   await expect(button("Previous")).toBeDisabled();
   expect(
     await card.evaluate((el) => el.scrollWidth <= el.clientWidth),
@@ -941,6 +945,129 @@ for (const theme of ["dark", "light"])
       await expect(
         page.getByRole("button", { name: "Share recap" }),
       ).toHaveCount(0);
+      await snap("empty");
+    },
+  );
+
+for (const theme of ["dark", "light"])
+  test(
+    "D8 " + theme + " directory, player performance and earned history",
+    async ({ page }) => {
+      test.skip(!process.env.TEST_SOCKET, "Use test:integration");
+      await connect(page, 0);
+      await page.addInitScript(
+        (theme) =>
+          localStorage.setItem(
+            "dynasty.appearance.v1",
+            JSON.stringify({ theme, reduced: true }),
+          ),
+        theme,
+      );
+      await page.setViewportSize({ width: 390, height: 844 });
+      const dialog = page.getByRole("dialog");
+      const snap = async (name: string) => {
+        await page.mouse.move(0, 0);
+        await page.evaluate(async () => {
+          await document.fonts.ready;
+          window.scrollTo(0, 0);
+          const el = document.querySelector("dialog[open]");
+          if (el) el.scrollTop = 0;
+        });
+        expect(
+          await page.evaluate(() => {
+            const el = document.querySelector("dialog[open]") ?? document.body;
+            return el.scrollWidth <= el.clientWidth;
+          }),
+        ).toBeTruthy();
+        if (process.env.D8_SCREENSHOTS)
+          await page.screenshot({
+            path:
+              process.env.D8_SCREENSHOTS + "/d8-" + name + "-" + theme + ".png",
+          });
+      };
+      const tap = (name: string) =>
+        page
+          .getByRole("button", { name, exact: true })
+          .click({ timeout: 4000 });
+      await page.goto("./#/players");
+      await page.getByText("Continue with Google").click();
+      await expect(
+        page.locator(".directory-grid").filter({ hasText: "Alex Vale" }),
+      ).toContainText("64.3%");
+      await snap("directory");
+      await page.getByRole("button", { name: /^Guests / }).click();
+      await expect(page.getByText("Casey West · Guest")).toBeVisible();
+      await snap("guests");
+      await page.getByRole("button", { name: /^All / }).click();
+      await page
+        .getByLabel("Sort players")
+        .selectOption({ label: "Games played" });
+      await page.getByLabel("Search players").fill("Alex");
+      await snap("search");
+      await tap("Manage Alex Vale");
+      await snap("manage");
+      await tap("Manage Alex Vale");
+      await page.getByRole("link", { name: /Alex Vale/ }).click();
+      await expect(dialog).toContainText("9 W");
+      await snap("overview");
+      await tap("Performance");
+      await snap("individual");
+      await dialog.getByLabel("Trend window").selectOption("recent");
+      await expect(dialog.locator(".career")).toHaveText("70.0%");
+      await snap("recent");
+      await tap("Teammates");
+      await expect(
+        dialog.getByText("Most wins with").locator(".."),
+      ).toContainText("Blair Hill");
+      await expect(
+        dialog.getByText("Best chemistry", { exact: true }).locator(".."),
+      ).toContainText("Casey West");
+      await snap("teammates");
+      await tap("Opponents");
+      await expect(
+        dialog.getByText("Most wins against").locator(".."),
+      ).toContainText("Casey West");
+      await expect(
+        dialog.getByText("Highest win rate against").locator(".."),
+      ).toContainText("Blair Hill");
+      await snap("opponents");
+      await dialog.getByText("About these highlights").click();
+      await expect(dialog.getByText("Highest win rate against")).toBeVisible();
+      await snap("info");
+      await tap("Legacy");
+      await expect(
+        dialog.getByRole("link", { name: /First win/ }),
+      ).toHaveAttribute("href", /games\//);
+      await snap("legacy");
+      await tap("Overview");
+      await tap("Edit player");
+      await expect(dialog.locator("input[type=file]")).toHaveCount(0);
+      await snap("editor");
+      await tap("Close editor");
+      await tap("Close");
+      await page.getByLabel("Search players").fill("");
+      await tap("Compare ⇄");
+      await page.getByRole("button", { name: /^Alex Vale/ }).click();
+      await page.getByRole("button", { name: /^Blair Hill/ }).click();
+      await snap("select");
+      await tap("Compare players →");
+      await expect(page.locator(".pair-summary")).toContainText("5–4");
+      await expect(page.locator(".pair-summary")).toContainText("4–1");
+      await snap("pair");
+      await tap("Cancel");
+      await page.getByRole("link", { name: /Casey West/ }).click();
+      await expect(dialog).toContainText("Guest");
+      await snap("guest");
+      await dialog.getByRole("button", { name: "Compare ⇄" }).click();
+      await dialog
+        .getByLabel("Compare with")
+        .selectOption({ label: "Alex Vale" });
+      await expect(dialog.locator(".pair-summary")).toContainText("4–5");
+      await snap("profile-pair");
+      await tap("Close");
+      await page.getByLabel("Search players").fill("Court 14");
+      await page.getByRole("link", { name: /Court 14/ }).click();
+      await expect(dialog).toContainText("No results");
       await snap("empty");
     },
   );

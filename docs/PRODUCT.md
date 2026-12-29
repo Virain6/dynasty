@@ -123,3 +123,9 @@ Open a completed run from Home or Runs. Review actual participant and game total
 ### Future functional requirement · chronological corrections
 
 Support inserting missed games in their actual chronological position and reordering games within a run. Preserve permanent game IDs, actual lineups and reversible history. Require authorized, atomic, conflict-checked and audited changes. Recalculate affected histories and stats. Today missed games append, so streaks, recent form, cumulative trends and other sequence-dependent results can differ from actual play order. No database changes during this design phase.
+
+## D8 directory and player profiles
+
+All approved members can use Players without a linked player. Search by name, include archived players, filter regulars and guests, sort by name, games, wins or win rate and choose two players for a summary. Manage a row to edit, archive or restore it. Existing IDs survive all these actions.
+
+Overview shows the selected record, last results, latest run and game history. Performance shows Individual, Teammates and Opponents. Legacy shows recorded personal bests and earned win milestones. From Stats the selected period is retained and career milestones are available only in All Time. Editing a name never claims a player. Profile photography is deferred and hidden.

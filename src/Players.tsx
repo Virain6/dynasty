@@ -1,6 +1,16 @@
-import { Link, useParams } from "react-router";
+import { emptyLine } from "./stats/analytics";
+import { PlayerForm } from "./PlayerForm";
+export { PlayerForm };
+import { useStats } from "./stats/useStats";
+import { pct } from "./stats/Display";
+import { provisionalGames, defaultMeetings, rank } from "./stats/analytics";
+import { Profile } from "./stats/Profile";
+import { PairSummary } from "./stats/PairSummary";
+import "./stats/stats.css";
+import "./directory.css";
+import { Link, useParams, useNavigate, useLocation } from "react-router";
 import { useTabValue } from "./Navigation";
-import { lazy, Suspense, useState } from "react";
+import { useState } from "react";
 import { search, type Player } from "./domain";
 import type { Screen } from "./useRuns";
 
@@ -25,134 +35,164 @@ export function Identity({
     </span>
   );
 }
-export function PlayerForm({
-  data,
-  save,
-  player,
-  event,
-  initial = "",
-  close,
-}: Screen & {
-  player?: Player;
-  event?: string;
-  initial?: string;
-  close: () => void;
-}) {
-  const [base, setBase] = useState(player);
-  const [name, setName] = useState(initial || player?.display_name || "");
-  const [guest, setGuest] = useState(
-    player ? player.roster_type === "guest" : !!event,
-  );
-  const duplicate = data.players.some(
-    (p) =>
-      p.id !== player?.id &&
-      p.display_name.toLowerCase() === name.trim().toLowerCase(),
-  );
-  if (base && player && base.version !== player.version)
-    return (
-      <div role="alert">
-        Latest name: {player.display_name}.{" "}
-        {player.archived_at ? "Archived" : "Active"}.
-        <button onClick={() => setBase(player)}>Review my changes</button>
-        <button onClick={close}>Discard</button>
-      </div>
-    );
-  return (
-    <form
-      onSubmit={async (e) => {
-        e.preventDefault();
-        if (
-          !name.trim() ||
-          (duplicate &&
-            !confirm("A player already has this name. Save anyway?"))
-        )
-          return;
-        if (
-          await save({
-            op: "player",
-            id: base?.id,
-            version: base?.version ?? 0,
-            display_name: name.trim(),
-            roster_type: guest ? "guest" : "regular",
-            archived: !!base?.archived_at,
-            event_id: event,
-          })
-        )
-          close();
-      }}
-    >
-      <label>
-        Player name
-        <input
-          required
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-      </label>
-      {duplicate && <p role="status">This name is already on the roster.</p>}
-      <label className="row">
-        <input
-          type="checkbox"
-          checked={guest}
-          onChange={(e) => setGuest(e.target.checked)}
-        />{" "}
-        Guest
-      </label>
-      <div className="row">
-        <button className="action" disabled={!name.trim()}>
-          {event ? "Create and confirm" : "Save player"}
-        </button>
-        <button type="button" onClick={close}>
-          Cancel
-        </button>
-      </div>
-    </form>
-  );
-}
-const DirectoryProfile = lazy(() =>
-  import("./stats/Stats").then((module) => ({
-    default: module.DirectoryProfile,
-  })),
-);
 export function Roster(props: Screen & { blocked: boolean }) {
-  const { player } = useParams();
+  const { player } = useParams(),
+    nav = useNavigate(),
+    location = useLocation();
   const { data, save } = props;
+  const { league, error, retry } = useStats(data, "All Time", "", "");
+  const [minimum] = useTabValue("stats.minimum", provisionalGames);
+  const [pair] = useTabValue("stats.pair", defaultMeetings);
   const [term, setTerm] = useTabValue("directory.search", "");
   const [archived, include] = useTabValue("directory.archived", false);
+  const [kind, filter] = useTabValue("directory.kind", "All");
+  const [sort, order] = useTabValue("directory.order", "Name A–Z");
   const [editing, edit] = useState("");
+  const [picks, pick] = useState<string[]>();
+  const [review, show] = useState(false);
+  const [menu, toggle] = useState("");
+  const lines = new Map(league?.lines.map((l) => [l.id, l]));
+  const all = search(data.players, term, archived);
   const players = editing
     ? data.players.filter((p) => p.id === editing)
-    : search(data.players, term, archived);
+    : all.filter((p) => kind === "All" || kind === p.roster_type);
+  function value(id: string) {
+    const l = lines.get(id);
+    return !l
+      ? -1
+      : sort === "Games played"
+        ? l.gp
+        : sort === "Wins"
+          ? l.w
+          : l.rate!;
+  }
+  if (sort !== "Name A–Z") players.sort((a, b) => value(b.id) - value(a.id));
+  const current =
+    league && player
+      ? rank(league.lines, "rate", true, minimum).find(
+          (e) => e.line.id === player,
+        )
+      : undefined;
+  function close() {
+    if (location.state?.fromDirectory) nav(-1);
+    else nav("/players", { replace: true });
+  }
+  function done() {
+    edit("");
+    setTerm("");
+    filter("All");
+    toggle("");
+  }
+  function selected(id?: string) {
+    const person = data.players.find((p) => p.id === id);
+    if (person && league)
+      return lines.get(person.id) ?? emptyLine(person, person.display_name);
+  }
+  const a = selected(picks?.[0]),
+    b = selected(picks?.[1]);
   return (
     <>
       <section className="directory">
         <div className="row">
-          <h1>Players</h1>
-          <button disabled={!!editing} onClick={() => edit("new")}>
-            Add player
-          </button>
+          <h1>{picks ? "Compare" : "Players"}</h1>
+          {picks ? (
+            <button
+              onClick={() => {
+                pick(undefined);
+                show(false);
+              }}
+            >
+              Cancel
+            </button>
+          ) : (
+            <button disabled={!!editing} onClick={() => edit("new")}>
+              Add player
+            </button>
+          )}
         </div>
+        {error && (
+          <p role="alert">
+            {error}
+            <button onClick={retry}>Retry</button>
+          </p>
+        )}
+        {!league && !error && (
+          <p role="status" className="sr-only">
+            Loading records…
+          </p>
+        )}
         {editing === "new" ? (
-          <PlayerForm
-            {...props}
-            initial={term}
-            close={() => {
-              edit("");
-              setTerm("");
-            }}
-          />
+          <PlayerForm {...props} initial={term} close={done} />
+        ) : review && a && b ? (
+          <>
+            <PairSummary a={a} b={b} minimum={pair} />
+            <button onClick={() => show(false)}>Change players</button>
+          </>
         ) : (
           <>
-            <label>
-              Search players
-              <input
-                type="search"
-                disabled={!!editing}
-                value={term}
-                onChange={(e) => setTerm(e.target.value)}
-              />
-            </label>
-            <label className="row">
+            {picks && (
+              <div className="picks">
+                {picks.length} of 2 selected{" "}
+                {picks.map((id) => (
+                  <button
+                    key={id}
+                    onClick={() => pick(picks.filter((p) => p !== id))}
+                  >
+                    {selected(id)?.name} ×
+                  </button>
+                ))}
+              </div>
+            )}
+            <input
+              type="search"
+              aria-label="Search players"
+              placeholder="Search players"
+              disabled={!!editing}
+              value={term}
+              onChange={(e) => setTerm(e.target.value)}
+            />
+            <div className="roster-tabs">
+              {[
+                ["All", "All"],
+                ["regular", "Regulars"],
+                ["guest", "Guests"],
+              ].map(([v, label]) => (
+                <button
+                  key={v}
+                  disabled={!!editing}
+                  aria-pressed={kind === v}
+                  onClick={() => filter(v)}
+                >
+                  {label}{" "}
+                  {v === "All"
+                    ? all.length
+                    : all.filter((p) => p.roster_type === v).length}
+                </button>
+              ))}
+            </div>
+            <div className="row">
+              <select
+                aria-label="Sort players"
+                value={sort}
+                onChange={(e) => order(e.target.value)}
+              >
+                {["Name A–Z", "Games played", "Wins", "Win rate"].map((v) => (
+                  <option key={v}>{v}</option>
+                ))}
+              </select>
+              {!picks && (
+                <button
+                  disabled={!!editing}
+                  onClick={() => {
+                    pick([]);
+                    toggle("");
+                  }}
+                >
+                  Compare ⇄
+                </button>
+              )}
+            </div>
+            <label className="archive-filter">
               <input
                 type="checkbox"
                 checked={archived}
@@ -160,68 +200,154 @@ export function Roster(props: Screen & { blocked: boolean }) {
               />{" "}
               Include archived
             </label>
-            {!players.length && <p>No players found.</p>}
-            {players.map((p) => (
-              <div className="item" key={p.id}>
-                {editing === p.id ? (
-                  <PlayerForm
-                    {...props}
-                    player={p}
-                    close={() => {
-                      edit("");
-                      setTerm("");
-                    }}
-                  />
-                ) : (
-                  <div className="person-row">
-                    <Link
-                      to={"/players/" + p.id}
-                      state={{ fromDirectory: true }}
-                    >
-                      <span className="initials" aria-hidden>
-                        {Array.from(p.display_name)[0]?.toUpperCase()}
-                      </span>
-                      <Identity player={p} players={data.players} />
-                    </Link>
-                    <div className="row">
-                      <button onClick={() => edit(p.id)}>Edit</button>
-                      <button
-                        onClick={() => {
-                          if (
-                            p.archived_at ||
-                            confirm(
-                              "Archive this player? Existing attendance will stay intact.",
-                            )
-                          )
-                            void save({
-                              op: "player",
-                              id: p.id,
-                              display_name: p.display_name,
-                              version: p.version,
-                              roster_type: p.roster_type,
-                              archived: !p.archived_at,
-                            });
-                        }}
-                      >
-                        {p.archived_at ? "Restore" : "Archive"}
-                      </button>
-                    </div>
-                  </div>
-                )}
+            {!players.length ? (
+              <p>No players found.</p>
+            ) : (
+              <div className="directory-grid captions">
+                <span>Player</span>
+                <span>W–L</span>
+                <span>Win %</span>
               </div>
-            ))}
+            )}
+            {players.map((p) => {
+              const line = lines.get(p.id);
+              const label = (
+                <>
+                  <span className="initials" aria-hidden>
+                    {Array.from(p.display_name)[0]?.toUpperCase()}
+                  </span>
+                  <Identity player={p} players={data.players} />
+                </>
+              );
+              return (
+                <div key={p.id}>
+                  {editing === p.id ? (
+                    <PlayerForm {...props} player={p} close={done} />
+                  ) : (
+                    <>
+                      <div className="directory-grid">
+                        {picks ? (
+                          <button
+                            className="pick-player"
+                            aria-pressed={picks.includes(p.id)}
+                            disabled={
+                              !league ||
+                              (picks.length === 2 && !picks.includes(p.id))
+                            }
+                            onClick={() =>
+                              pick(
+                                picks.includes(p.id)
+                                  ? picks.filter((id) => id !== p.id)
+                                  : [...picks, p.id],
+                              )
+                            }
+                          >
+                            {label}
+                          </button>
+                        ) : (
+                          <Link
+                            to={"/players/" + p.id}
+                            state={{ fromDirectory: true }}
+                          >
+                            {label}
+                          </Link>
+                        )}
+                        <span>{line ? line.w + "–" + line.l : "—"}</span>
+                        <b>
+                          {!league && !error ? "…" : pct(line?.rate ?? null)}
+                          {line && line.gp < minimum && (
+                            <sup aria-label="Provisional">*</sup>
+                          )}
+                        </b>
+                        {picks ? (
+                          <span>{picks.includes(p.id) ? "✓" : ""}</span>
+                        ) : (
+                          <button
+                            aria-label={"Manage " + p.display_name}
+                            aria-expanded={menu === p.id}
+                            onClick={() => toggle(menu === p.id ? "" : p.id)}
+                          >
+                            •••
+                          </button>
+                        )}
+                      </div>
+                      {!picks && menu === p.id && (
+                        <div className="row">
+                          <button onClick={() => edit(p.id)}>Edit</button>
+                          <button
+                            onClick={async () => {
+                              if (
+                                p.archived_at ||
+                                confirm(
+                                  "Archive this player? Existing attendance will stay intact.",
+                                )
+                              ) {
+                                await save({
+                                  op: "player",
+                                  id: p.id,
+                                  display_name: p.display_name,
+                                  version: p.version,
+                                  roster_type: p.roster_type,
+                                  archived: !p.archived_at,
+                                });
+                              }
+                            }}
+                          >
+                            {p.archived_at ? "Restore" : "Archive"}
+                          </button>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+              );
+            })}
+            {!editing && !!players.length && (
+              <p className="roster-note">
+                All time · * Provisional under {minimum} games. A dash means no
+                recorded results.
+              </p>
+            )}
+            {picks && (
+              <>
+                <small>Select any two players.</small>
+                <button
+                  className="action compare-go"
+                  disabled={!a || !b}
+                  onClick={() => {
+                    show(true);
+                    window.scrollTo(0, 0);
+                  }}
+                >
+                  Compare players →
+                </button>
+              </>
+            )}
           </>
         )}
       </section>
-      {player && !props.blocked && (
-        <Suspense fallback={<p role="status">Loading profile…</p>}>
-          <DirectoryProfile
+      {player &&
+        !props.blocked &&
+        (league ? (
+          <Profile
             {...props}
             id={player}
-            ids={players.map((p) => p.id)}
+            league={league}
+            range="All Time"
+            pair={pair}
+            line={current?.line}
+            place={current?.place}
+            qualified={current?.qualified}
+            metric="WIN%"
+            order={players.map((p) => p.id)}
+            close={close}
+            change={(next) =>
+              nav("/players/" + next, { replace: true, state: location.state })
+            }
           />
-        </Suspense>
-      )}
+        ) : (
+          <button onClick={close}>Close</button>
+        ))}
     </>
   );
 }

@@ -63,7 +63,7 @@ Exit: derived outputs match independently calculated fixture data, table usable 
 
 ## Milestone 4 — Dedicated UI/UX Redesign and Branding
 
-Use [D1–D11](design/delivery.md) as design slices inside the product roadmap. D1 was approved and checkpointed locally at e7a51b0. [D2 navigation](D2-VERIFICATION.md) was approved at c0d8d6a. [D3 Home and Runs](D3-VERIFICATION.md) was approved at 99a4533. [D4 booking and attendance](D4-VERIFICATION.md) was approved at fad5a64. [D5 team generator](D5-VERIFICATION.md) was approved at cf4cabb. [D6 Run Mode](D6-VERIFICATION.md) was approved at 1d50df5. [D7 History and Recap](D7-VERIFICATION.md) is approved locally. Review each slice before advancing.
+Use [D1–D11](design/delivery.md) as design slices inside the product roadmap. D1 was approved and checkpointed locally at e7a51b0. [D2 navigation](D2-VERIFICATION.md) was approved at c0d8d6a. [D3 Home and Runs](D3-VERIFICATION.md) was approved at 99a4533. [D4 booking and attendance](D4-VERIFICATION.md) was approved at fad5a64. [D5 team generator](D5-VERIFICATION.md) was approved at cf4cabb. [D6 Run Mode](D6-VERIFICATION.md) was approved at 1d50df5. [D7 History and Recap](D7-VERIFICATION.md) was approved at fcf8d5e. [D8 Player Directory and Profiles](D8-VERIFICATION.md) is approved locally. Review each slice before advancing.
 
 - M4A covers D1 foundations, device preferences from D10 and subsequently the D2 shell.
 - M4B covers the existing workflows in D3–D7, including calendar, unified attendance, generation, winner-first recording and history.

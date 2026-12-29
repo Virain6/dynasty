@@ -218,6 +218,14 @@ def play_checks():
         os.environ["RECAP_"+theme]=recap
     os.environ["EMPTY_RECAP"]=run(op="event",version=0,title="Open gym",starts_at="2032-01-09T00:00Z",
         status="completed",target_team_size=4)
+    profile=run(op="event",version=0,title="Friday pickup",starts_at="2033-02-05T00:00Z",
+                status="completed",target_team_size=2)
+    alex,blair,casey=[run(op="player",version=0,display_name=name,roster_type=kind,event_id=profile)
+        for name,kind in [("Alex Vale","regular"),("Blair Hill","regular"),("Casey West","guest")]]
+    for i,side in enumerate("ABABAABAB"+"AABAA"):
+        game=dict(op="game",version=0,event_id=profile,reviewed=0,winner_side=side,
+                  a=[alex,blair if i<9 else casey],b=[casey if i<9 else blair])
+        request(member,"rpc/save_play_change",200,"POST",dict(g=group,request_id=str(uuid.uuid4()),command=game))
     os.environ["STATS_EVENT"] = stats_event
     return fixture
 

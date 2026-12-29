@@ -123,6 +123,10 @@ function summarize(person: Person, name: string, history: Appearance[]) {
   };
 }
 export type Line = ReturnType<typeof summarize>;
+// Only for explicit comparisons. Players without results never enter standings.
+export function emptyLine(p: Person, name: string) {
+  return summarize(p, name, []);
+}
 type Pair = { ids: [string, string]; gp: number; w: number };
 export function analyze(source: Source, group: string) {
   check(source?.group_id === group);

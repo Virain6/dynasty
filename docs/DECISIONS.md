@@ -139,3 +139,13 @@ Prefer the most recently active recoverable game for the global shortcut, includ
 - Approved run standings use wins, include guests, equal win totals share rank, paginate cutoff ties, and separate team records by draw revision. No change to league qualification.
 - Render the approved Summit photograph and licensed typography locally. Both themes use identical photographic export art. Preview, save and native sharing are separate user actions. No public uploads.
 - Existing versioned commands append missed games, correct results in place and archive or restore them. Moving games within history and exposing the private journal require separate API decisions.
+
+## D8 local review
+
+- D7 checkpoint fcf8d5e includes the approved run decisions, deferred chronological insertion and final poster requirements. Run recaps use wins, shared ranks, cutoff pagination, actual guests, draw-specific team records, independent custom sides, explicit player choice and run-specific winning streaks.
+- Directory defaults to All so regulars and guests remain discoverable. Independent profiles use all time. Stats opens the same profile within the selected range. Both honor configured qualification thresholds.
+- The Players screen offers a compact comparison of two explicit selections. Dedicated Compare and Stats work remains D9.
+- Legacy derives only the first, 50th and 100th recorded wins shown in the handoff. Link to the qualifying games. Broader awards and season champions are deferred. No draft achievement artwork.
+- Photo previews are hidden from the production interface. Shared photos require an approved owner or editor policy, private storage and lifecycle controls. Claims need unique, group-scoped, server-authorized links, review, revocation, audit and competing-claim tests before release. There is no claim operation in D8.
+
+D8 approval refinements hide the temporary photo control while preserving its implementation. Most wins with and Most wins against count victories. Best chemistry, Toughest matchup and Closest rivalry retain the existing shared-game minimum and exact rates. The information control retains the highest qualified opponent rate. Share v1 integration is reserved for final visual polish.

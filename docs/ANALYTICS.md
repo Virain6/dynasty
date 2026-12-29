@@ -121,3 +121,11 @@ Count each permanent player once per game they played. An outgoing participant a
 Use the same validated game and appearance histories as Stats, scoped to one completed run. Include all actual participants, including guests and players subsequently archived. Display their record, rate, current streak and longest winning streak for this run only. The table orders by wins with shared competition ranks and alphabetical display within a tie. No season qualification or awards apply. The Top Five export includes every player ranked fifth or better, five rows per image. Equal leaders share Most wins. The closest scored game minimizes absolute margin among complete scores, with the earliest sequence breaking ties. Never infer a margin for winner-only results.
 
 For team records, count each named source slot once per game under its saved draw revision. A modified lineup retains its source label. Custom sides have no enduring team identity. Compute participant credit solely from actual sides regardless of team labels. A missed game appended at the end affects streaks in recorded order.
+
+## D8 player facts
+
+Use valid participation in recorded sequence. Last 10 recomputes cumulative win rate from the first of the last ten available games. Full range starts at the first game in the selection. No-score wins count. No games means no win percentage. Win-rate ranks use the selected minimum and unrounded rates.
+
+Count wins with or against another player from the selected player's perspective. Most wins requires at least one win and has no qualification cutoff. Highest and lowest rates and closest rivalry use the shared minimum (default five). Closest minimizes absolute distance from 50%. Show all tied leaders. Without a teammate includes opposing games. The difference is descriptive, in percentage points.
+
+Career milestones link to actual winning games 1, 50 and 100. Recompute after corrections and archival. No awards for unplayed games, filtered subsets or merely leading a season. Recorded order governs milestone dates, streaks and recent form until chronological insertion is supported.

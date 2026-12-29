@@ -113,3 +113,9 @@ Check for a saved UUID, new sequence and changed team revision before submission
 ## D7 recaps
 
 RunDetails passes the authorized event snapshot to RunRecap. recap.ts verifies scope, reuses analyze and groups named teams by draw. No persisted aggregates. usePlay reloads after an acknowledged write. The share dialog calls poster.ts only on demand, waits for bundled fonts and the Summit image, and creates an in-memory PNG. The preview and download share the same blob. Replace it when inputs change and revoke its object URL when disposed. Use file sharing only when supported. No service-worker cache entries for private outputs.
+
+## D8 directory and profiles
+
+Players shares one authorized All Time stats_snapshot per load with the open profile, keyed by permanent player ID. Stats passes its current league and range. No second directory profile query, analytics counters or new database objects. playerFacts.ts derives leaders, recent runs, milestones and comparison history. PlayerForm remains the versioned group edit flow.
+
+PhotoControl is retained outside the production interface for future work. When mounted it decodes a selected JPEG, PNG or WebP (up to 8 MB) to a 192px square preview in group-scoped React memory. No upload, browser storage, API caching or public URL. Reload, sign-out or group teardown discards previews. Durable sharing would need authenticated private object access, per-group membership and edit checks, metadata validation, cleanup, recovery and authorization tests. Do not infer ownership from display names or Google account details.

@@ -1,195 +1,14 @@
+import { Splits, Trend } from "./Performance";
+import { milestones, recentRuns } from "./playerFacts";
+import { PairSummary } from "./PairSummary";
 import { useLayoutEffect, useRef, useState, type TouchEvent } from "react";
 import { Link } from "react-router";
-import { PlayerForm } from "../Players";
+import { PlayerForm } from "../PlayerForm";
 import type { Screen } from "../useRuns";
 import { local } from "../domain";
-import { leaders, relationships, type League, type Line } from "./analytics";
-import { BoardHeader, Metrics, pct, sample, signed, useOrder } from "./Display";
+import { leaders, type League, type Line } from "./analytics";
+import { Metrics, pct } from "./Display";
 
-const pairFields = { gp: "GP", w: "W", l: "L", rate: "WIN%" };
-function Splits({
-  line,
-  league,
-  pair,
-  opponents = false,
-}: {
-  line: Line;
-  league: League;
-  pair: number;
-  opponents?: boolean;
-}) {
-  const rows = relationships(line, opponents);
-  const order = useOrder<keyof typeof pairFields>("gp");
-  const title = opponents ? "Opponents" : "Teammates";
-  const records = (
-    label: string,
-    metric: (p: (typeof rows)[number]) => number | null,
-  ) => {
-    const list = leaders(rows, metric);
-    return (
-      <div className="item">
-        <h3>{label}</h3>
-        {!list.length
-          ? "No qualifying pair yet."
-          : list.map((p) => (
-              <p key={p.id}>
-                {league.label(p.id)} · {sample(p)}
-                {p.gp < pair ? " · Small sample" : ""}
-              </p>
-            ))}
-      </div>
-    );
-  };
-  return (
-    <section>
-      <h2>{title}</h2>
-      {!rows.length ? (
-        <p>No {title.toLowerCase()} in this range.</p>
-      ) : (
-        <>
-          <p>
-            From {line.name}’s side · minimum {pair} meetings for rate leaders.
-          </p>
-          {opponents ? (
-            <>
-              {records("Most wins against this player", (p) => p.l || null)}
-              {records("Toughest · lowest win rate", (p) =>
-                p.gp >= pair ? -p.rate! : null,
-              )}
-              {records("Most favorable · highest win rate", (p) =>
-                p.gp >= pair ? p.rate : null,
-              )}
-            </>
-          ) : (
-            <>
-              {records("Most wins together", (p) => p.w || null)}
-              {records("Highest win rate together", (p) =>
-                p.gp >= pair ? p.rate : null,
-              )}
-              <p className="item">
-                Without includes games against this teammate. Δ is the
-                difference in percentage points (pp). These records describe
-                past lineups. Opponents, other teammates and small samples can
-                change the result. They do not establish skill or cause.
-              </p>
-            </>
-          )}
-          <div
-            className="stat-scroll"
-            role="region"
-            aria-label={title}
-            tabIndex={0}
-          >
-            <table>
-              <BoardHeader
-                names={pairFields}
-                {...order}
-                extra={opponents ? [] : ["Without · W–L, WIN% (GP)", "Δ pp"]}
-              />
-              <tbody>
-                {rows
-                  .sort(
-                    (a, b) =>
-                      (a[order.sort]! - b[order.sort]!) *
-                        (order.desc ? -1 : 1) ||
-                      b.gp - a.gp ||
-                      a.id.localeCompare(b.id),
-                  )
-                  .map((p) => (
-                    <tr key={p.id}>
-                      <th scope="row">
-                        {league.label(p.id)}
-                        {(p.gp < pair ||
-                          (!opponents && p.without.gp < pair)) && (
-                          <small>Small sample</small>
-                        )}
-                      </th>
-                      <td>{p.gp}</td>
-                      <td>{p.w}</td>
-                      <td>{p.l}</td>
-                      <td>{pct(p.rate)}</td>
-                      {!opponents && (
-                        <>
-                          <td>{sample(p.without)}</td>
-                          <td>{signed(p.delta)}</td>
-                        </>
-                      )}
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
-          </div>
-        </>
-      )}
-    </section>
-  );
-}
-function Trend({ line }: { line: Line }) {
-  const [limit, more] = useState(30);
-  const points = line.trend.map((v, i) => [
-    line.gp === 1 ? 150 : 5 + (290 * i) / (line.gp - 1),
-    95 - 90 * v,
-  ]);
-  return (
-    <section>
-      <h2>Recent form</h2>
-      <p>Last {line.recent.gp} · oldest first</p>
-      <p className="form-strip">
-        {line.history.slice(-10).map((h) => (
-          <b key={h.game.id}>{h.win ? "W" : "L"}</b>
-        ))}
-      </p>
-      <h3>Cumulative win rate · {pct(line.rate)}</h3>
-      <svg
-        viewBox="0 0 300 100"
-        role="img"
-        aria-label={
-          "Win rate from " +
-          pct(line.trend[0]) +
-          " to " +
-          pct(line.rate) +
-          " across " +
-          line.gp +
-          " games"
-        }
-      >
-        {[5, 50, 95].map((y) => (
-          <line key={y} x1="5" x2="295" y1={y} y2={y} stroke="var(--line)" />
-        ))}
-        <polyline
-          points={points.map((p) => p.join(",")).join(" ")}
-          fill="none"
-          stroke="var(--accent)"
-          strokeWidth="3"
-        />
-        <circle
-          cx={points.at(-1)![0]}
-          cy={points.at(-1)![1]}
-          r="4"
-          fill="var(--accent)"
-        />
-      </svg>
-      <p>Game 1 → {line.gp} · scale 0–100%</p>
-      <details>
-        <summary>Trend values</summary>
-        {line.trend.slice(0, limit).map((rate, i) => {
-          const w = Math.round(rate * (i + 1));
-          return (
-            <p key={i}>
-              {local(line.history[i].event.starts_at).slice(0, 10)} · {i + 1} GP
-              · {w}–{i + 1 - w} · {pct(rate)}
-            </p>
-          );
-        })}
-        {limit < line.gp && (
-          <button onClick={() => more((n) => n + 100)}>
-            More trend values
-          </button>
-        )}
-      </details>
-    </section>
-  );
-}
 type Props = Screen & {
   line?: Line;
   id: string;
@@ -222,6 +41,21 @@ export function Profile({
   const touch = useRef<[number, number] | null>(null);
   const [historyLimit, moreGames] = useState(25);
   const [editing, edit] = useState(false);
+  const [tab, view] = useState("Overview");
+  const [mode, split] = useState("Individual");
+  const [comparing, compare] = useState(false);
+  const [other, select] = useState("");
+  const target = league.lines.find((l) => l.id === other && l.id !== id);
+  const earned = line && range === "All Time" ? milestones(line) : [];
+  const runs = line ? recentRuns(line) : [];
+  const runLink = ([key, r]: (typeof runs)[number]) => (
+    <Link key={key} className="run-link" to={"/runs/" + key}>
+      {local(r.date).slice(0, 10)} · {r.title}
+      <b>
+        {r.w}–{r.l} ↗
+      </b>
+    </Link>
+  );
   const at = order.indexOf(id);
   const player = data.players.find((p) => p.id === id);
   const biggest = line
@@ -236,6 +70,8 @@ export function Profile({
     ref.current!.scrollTop = 0;
     touch.current = null;
     moreGames(25);
+    compare(false);
+    select("");
     edit(false);
   }, [id]);
   function move(step: number) {
@@ -248,7 +84,7 @@ export function Profile({
       p.clientX > 24 &&
       p.clientX < window.innerWidth - 24 &&
       !(e.target as Element).closest(
-        "button,a,svg,summary,input,.stat-scroll,form",
+        "button,a,svg,summary,input,select,.stat-scroll,form",
       )
         ? [p.clientX, p.clientY]
         : null;
@@ -286,117 +122,265 @@ export function Profile({
     >
       <div className="profile-head">
         <div className="row">
-          <button disabled={editing || at <= 0} onClick={() => move(-1)}>
-            Previous
+          <button onClick={close} aria-label="Close">
+            ‹ Back
           </button>
           <button
+            aria-label="Previous"
+            disabled={editing || at <= 0}
+            onClick={() => move(-1)}
+          >
+            ←
+          </button>
+          <button
+            aria-label="Next"
             disabled={editing || at < 0 || at === order.length - 1}
             onClick={() => move(1)}
           >
-            Next
+            →
           </button>
-          <button onClick={close}>Close</button>
+          {line && (
+            <button
+              onClick={() => {
+                compare(!comparing);
+                select("");
+              }}
+            >
+              {comparing ? "Done" : "Compare ⇄"}
+            </button>
+          )}
         </div>
         <h2 id="profile-title" aria-live="polite">
-          {line?.name ?? player?.display_name ?? "Player"}{" "}
-          {at >= 0 && (
-            <small>
-              · {at + 1} of {order.length}
-            </small>
-          )}
+          {line?.name ?? player?.display_name ?? "Player"}
         </h2>
+        <small>
+          {range}
+          {at >= 0 && " · " + (at + 1) + " of " + order.length}
+          {player?.roster_type === "guest" && " · Guest"}
+        </small>
       </div>
-      {!line ? (
-        <p>
-          No results for this player in the current range. The data may have
-          changed.
-        </p>
+      {comparing && line ? (
+        <>
+          <label>
+            Compare with
+            <select value={other} onChange={(e) => select(e.target.value)}>
+              <option value="">Select player</option>
+              {league.lines
+                .filter((l) => l.id !== id)
+                .sort((a, b) => a.name.localeCompare(b.name))
+                .map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.name}
+                  </option>
+                ))}
+            </select>
+          </label>
+          {target && <PairSummary a={line} b={target} minimum={pair} />}
+        </>
       ) : (
         <>
-          <p>
-            {range} · {place ? metric + " rank " + place : "Unranked"}
-            {!qualified ? " · Provisional" : ""}
-            {line.person.roster_type === "guest" ? " · Guest" : ""}
-          </p>
-          {player &&
-            (editing ? (
-              <PlayerForm
-                player={player}
-                data={data}
-                save={save}
-                close={() => edit(false)}
-              />
-            ) : (
-              <button onClick={() => edit(true)}>Edit player</button>
-            ))}
-          <Metrics line={line} />
-          <small>
-            Team differential uses {line.scored} scored games. It measures team
-            margins, not personal scoring.
-          </small>
-          <Trend key={id} line={line} />
-          <section>
-            <h2>Personal records</h2>
-            <p>Longest win streak · {line.best}</p>
-            <p>
-              Unique teammates ·{" "}
-              {new Set(line.history.flatMap((h) => h.mates)).size}
-            </p>
-            {leaders([...line.events], (entry) => entry[1]).map(
-              ([eventId, w]) => (
-                <Link
-                  key={eventId}
-                  className="text-link"
-                  to={"/runs/" + eventId}
-                >
-                  Most wins in one event · {w} ·{" "}
-                  {league.events.get(eventId)?.title}
-                </Link>
-              ),
-            )}
-            <h3>Largest scored win</h3>
-            {!biggest.length
-              ? "—"
-              : biggest.map((h) => (
-                  <Link
-                    key={h.game.id}
-                    className="text-link"
-                    to={"/runs/" + h.event.id + "/games/" + h.game.id}
-                  >
-                    {h.event.title} · Game {h.game.sequence} (+{h.margin})
-                  </Link>
-                ))}
-          </section>
-          <Splits line={line} league={league} pair={pair} />
-          <Splits line={line} league={league} pair={pair} opponents />
-          <section>
-            <h2>Game history</h2>
-            {line.history
-              .slice(-historyLimit)
-              .reverse()
-              .map((h) => (
-                <article key={h.game.id} className="item">
-                  <Link
-                    className="text-link"
-                    to={"/runs/" + h.event.id + "/games/" + h.game.id}
-                  >
-                    {local(h.event.starts_at).slice(0, 10)} · {h.event.title} ·
-                    Game {h.game.sequence}
-                  </Link>
-                  <h3>
-                    {h.win ? "Win" : "Loss"} · Side {h.side} · A{" "}
-                    {h.game.score_a ?? "—"} – {h.game.score_b ?? "—"} B
-                  </h3>
-                  <p>With · {h.mates.map(league.label).join(", ") || "—"}</p>
-                  <p>Against · {h.against.map(league.label).join(", ")}</p>
-                </article>
-              ))}
-            {line.gp > historyLimit && (
-              <button onClick={() => moreGames((n) => n + 25)}>
-                Older games
+          <div className="profile-tabs">
+            {["Overview", "Performance", "Legacy"].map((t) => (
+              <button
+                key={t}
+                aria-pressed={tab === t}
+                onClick={() => {
+                  view(t);
+                  edit(false);
+                  ref.current!.scrollTop = 0;
+                }}
+              >
+                {t}
               </button>
-            )}
-          </section>
+            ))}
+          </div>
+          {!line ? (
+            <p>No results for this player in the current range.</p>
+          ) : (
+            <>
+              {tab === "Overview" && (
+                <>
+                  <h3>
+                    {range === "All Time" ? "Career record" : "Selected record"}
+                  </h3>
+                  <div className="career">
+                    {line.w} W <span>{line.l} L</span>
+                  </div>
+                  <p>
+                    {line.gp} games · {pct(line.rate)} win rate
+                  </p>
+                  <small>
+                    {place ? metric + " rank " + place : "Unranked"}
+                    {!qualified && " · Provisional"}
+                  </small>
+                  <h3>Last {line.recent.gp}</h3>
+                  <p>
+                    {line.recent.w} wins · {line.recent.l} losses
+                  </p>
+                  <div className="form-strip">
+                    {line.history.slice(-10).map((h) => (
+                      <b key={h.game.id} data-win={h.win}>
+                        {h.win ? "W" : "L"}
+                      </b>
+                    ))}
+                  </div>
+                  <h3>Last run</h3>
+                  {runs.slice(0, 1).map(runLink)}
+                  {earned.length > 0 && (
+                    <button className="earned" onClick={() => view("Legacy")}>
+                      {earned[0].n === 1
+                        ? "First win"
+                        : earned[0].n + " career wins"}{" "}
+                      ↗
+                    </button>
+                  )}
+                </>
+              )}
+              {tab === "Performance" && (
+                <>
+                  <div className="profile-tabs sub">
+                    {["Individual", "Teammates", "Opponents"].map((t) => (
+                      <button
+                        key={t}
+                        aria-pressed={mode === t}
+                        onClick={() => split(t)}
+                      >
+                        {t}
+                      </button>
+                    ))}
+                  </div>
+                  {mode === "Individual" ? (
+                    <>
+                      <Trend key={id} line={line} />
+                      <h3>Recent runs</h3>
+                      {runs.map(runLink)}
+                      <Metrics line={line} />
+                      <small>
+                        Team differential uses {line.scored} scored games. It
+                        measures team margins, not personal scoring.
+                      </small>
+                    </>
+                  ) : (
+                    <Splits
+                      key={mode}
+                      line={line}
+                      league={league}
+                      pair={pair}
+                      opponents={mode === "Opponents"}
+                    />
+                  )}
+                </>
+              )}
+              {tab === "Legacy" && (
+                <>
+                  {earned.length > 0 ? (
+                    <div className="badge-number">
+                      {earned[0].n}
+                      <span>
+                        {earned[0].n === 1 ? "First win" : "Career wins"}
+                      </span>
+                    </div>
+                  ) : (
+                    <p>
+                      {range === "All Time"
+                        ? "No career win milestones yet."
+                        : "Open Players for all-time milestones."}
+                    </p>
+                  )}
+                  <h3>Personal bests · {range}</h3>
+                  <p>Longest win streak · {line.best}</p>
+                  <p>
+                    Unique teammates ·{" "}
+                    {new Set(line.history.flatMap((h) => h.mates)).size}
+                  </p>
+                  {leaders([...line.events], (entry) => entry[1] || null).map(
+                    ([eventId, w]) => (
+                      <Link
+                        key={eventId}
+                        className="text-link"
+                        to={"/runs/" + eventId}
+                      >
+                        Most wins in one run · {w} ·{" "}
+                        {league.events.get(eventId)?.title}
+                      </Link>
+                    ),
+                  )}
+                  <h3>Largest scored win</h3>
+                  {!biggest.length
+                    ? "—"
+                    : biggest.map((h) => (
+                        <Link
+                          key={h.game.id}
+                          className="text-link"
+                          to={"/runs/" + h.event.id + "/games/" + h.game.id}
+                        >
+                          {h.event.title} · Game {h.game.sequence} (+{h.margin})
+                        </Link>
+                      ))}
+                  {!!earned.length && <h3>Milestones</h3>}
+                  {earned.map(({ n, at: h }) => (
+                    <Link
+                      key={n}
+                      className="run-link"
+                      to={"/runs/" + h.event.id + "/games/" + h.game.id}
+                    >
+                      {n === 1 ? "First win" : n + "th win"}
+                      <span>{local(h.event.starts_at).slice(0, 10)} ↗</span>
+                    </Link>
+                  ))}
+                </>
+              )}
+            </>
+          )}
+          {tab === "Overview" && player && (
+            <>
+              <button onClick={() => edit(!editing)}>
+                {editing ? "Close editor" : "Edit player"}
+              </button>
+              {editing && (
+                <>
+                  <PlayerForm
+                    player={player}
+                    data={data}
+                    save={save}
+                    close={() => edit(false)}
+                  />
+                </>
+              )}
+            </>
+          )}
+          {line && tab === "Overview" && (
+            <section>
+              <h2>Game history</h2>
+              {line.history
+                .slice(-historyLimit)
+                .reverse()
+                .map((h) => (
+                  <article key={h.game.id} className="item">
+                    <Link
+                      className="text-link"
+                      to={"/runs/" + h.event.id + "/games/" + h.game.id}
+                    >
+                      {local(h.event.starts_at).slice(0, 10)} · {h.event.title}{" "}
+                      · Game {h.game.sequence}
+                    </Link>
+                    <h3>
+                      {h.win ? "Win" : "Loss"} · Side {h.side} ·{" "}
+                      {h.game.score_a === null
+                        ? "No score"
+                        : "A " + h.game.score_a + " – " + h.game.score_b + " B"}
+                    </h3>
+                    <p>With · {h.mates.map(league.label).join(", ") || "—"}</p>
+                    <p>Against · {h.against.map(league.label).join(", ")}</p>
+                  </article>
+                ))}
+              {line.gp > historyLimit && (
+                <button onClick={() => moreGames((n) => n + 25)}>
+                  Older games
+                </button>
+              )}
+            </section>
+          )}
         </>
       )}
     </dialog>

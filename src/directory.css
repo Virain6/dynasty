@@ -1,0 +1,261 @@
+.directory-grid {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 3.6rem 5rem 2.75rem;
+  text-align: right;
+  min-height: var(--target);
+  font-size: var(--meta-size);
+}
+.directory-grid > a,
+.directory-grid .pick-player {
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  gap: var(--sm);
+  font: 600 0.94rem var(--font-body);
+  text-align: left;
+  min-height: var(--target);
+  padding: 0;
+  color: var(--ink);
+}
+.directory-grid b {
+  font: 500 1.23rem var(--font-number);
+  color: var(--stat);
+}
+.directory-grid.captions {
+  font: 700 1rem var(--font-display);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.directory-grid.captions span:first-child {
+  text-align: left;
+}
+.directory select {
+  background: var(--bg);
+  width: auto;
+  border: none;
+  padding-left: 0;
+}
+.directory .archive-filter {
+  display: flex;
+  align-items: center;
+  gap: var(--xs);
+  color: var(--muted);
+  min-height: var(--target);
+  font-size: var(--meta-size);
+}
+.roster-tabs,
+.profile-tabs {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--xs);
+  flex-wrap: wrap;
+}
+.roster-tabs button,
+.profile-tabs button {
+  flex: 1 0 auto;
+  padding: var(--xs);
+  font-size: 0.94rem;
+  color: var(--ink);
+}
+.roster-tabs button[aria-pressed="true"],
+.profile-tabs button[aria-pressed="true"] {
+  outline: 0;
+  box-shadow: inset 0 -3px var(--action);
+  color: var(--action);
+  border-radius: 0;
+}
+.profile-tabs.sub button {
+  font-size: var(--meta-size);
+}
+.picks button {
+  color: var(--stat);
+}
+.compare-go {
+  width: 100%;
+  position: sticky;
+  bottom: calc(5rem + env(safe-area-inset-bottom));
+}
+.player-card .profile-head {
+  position: relative;
+  margin: 0 calc(-1 * var(--md));
+  padding: calc(var(--sm) + env(safe-area-inset-top)) var(--md) 2.1rem;
+  background:
+    linear-gradient(transparent 80%, var(--bg)),
+    linear-gradient(100deg, #071617f7, #0c191890 64%, #0c191822),
+    url("./summit.jpg") right center/cover;
+  color: #f5f7f3;
+  border: 0;
+}
+.profile-head button {
+  color: #d4f5c1;
+  text-shadow: 0 1px 4px #071617;
+  background: #061a1822;
+}
+.profile-head h2 {
+  font: 800 clamp(2.5rem, 12vw, 3.5rem)/0.96 var(--font-display);
+  text-transform: uppercase;
+  margin: var(--md) 0 var(--sm);
+  text-shadow: 0 1px 5px #071617;
+  max-width: 85%;
+}
+.profile-head img {
+  float: left;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  margin-right: var(--sm);
+}
+.profile-tabs:not(.sub) {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--bg);
+  margin-bottom: var(--gap);
+}
+.player-card section {
+  background: none;
+  padding: 0;
+  box-shadow: none;
+  border: 0;
+}
+.player-card h3,
+.player-card section h2,
+.pair-summary h3 {
+  font: 700 1.35rem var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin: var(--gutter) 0 var(--xs);
+}
+.player-card .career {
+  font: 600 clamp(2.7rem, 12vw, 4rem)/1.3 var(--font-number);
+  color: var(--stat);
+}
+.career span {
+  margin-left: var(--md);
+}
+.player-card .item {
+  padding: var(--xs) 0;
+  margin: 0;
+  border: 0;
+}
+.player-card .item h3 {
+  margin-top: var(--sm);
+}
+.player-card .item p {
+  font-size: var(--meta-size);
+}
+.player-card .run-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+  min-height: var(--target);
+}
+.run-link :is(b, span) {
+  white-space: nowrap;
+  color: var(--stat);
+}
+.player-card .earned,
+.badge-number {
+  color: var(--award);
+}
+.badge-number {
+  font: 600 5rem/1.15 var(--font-number);
+  text-align: center;
+  margin-block: var(--lg);
+}
+.badge-number span {
+  display: block;
+  font: 700 1.6rem var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.form-strip b {
+  color: var(--muted);
+}
+.form-strip b[data-win="true"] {
+  color: var(--action);
+}
+.player-card .stat-scroll {
+  --panel: var(--bg);
+  --rule: var(--divider);
+}
+.player-card .stat-scroll th:first-child {
+  max-width: 7rem;
+}
+.player-card .stat-scroll td {
+  padding-inline: 0.35rem;
+}
+.player-card .stat-scroll tr {
+  height: var(--target);
+}
+.player-card .photo-control {
+  margin-bottom: var(--md);
+}
+.photo-control input {
+  max-width: 100%;
+}
+.pair-summary h2 {
+  font: 800 2rem var(--font-display);
+  text-transform: uppercase;
+  margin-block: var(--md);
+}
+.pair-row {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  text-align: center;
+  align-items: center;
+  min-height: var(--target);
+}
+.pair-row b {
+  font: 600 1.55rem var(--font-number);
+  color: var(--action);
+  text-align: left;
+}
+.pair-row b:last-child {
+  color: var(--stat);
+  text-align: right;
+}
+.pair-summary details {
+  margin-top: var(--gap);
+}
+.pair-summary .text-link {
+  display: flex;
+  justify-content: start;
+}
+.roster-note {
+  padding-block: var(--gap);
+  font-size: var(--meta-size);
+  color: var(--muted);
+}
+.directory-grid sup {
+  font: 600 0.7rem var(--font-body);
+}
+.player-card .leader-row b {
+  font: 700 1.5rem var(--font-display);
+  color: var(--stat);
+}
+.player-card .leader-row h3 {
+  font-size: 1.03rem;
+  letter-spacing: 0.06em;
+}
+.player-card section > small,
+.player-card section > p {
+  color: var(--muted);
+  font-size: var(--meta-size);
+}
+.player-card section select {
+  width: auto;
+  background: var(--bg);
+  border: none;
+}
+.player-card section .row h2 {
+  margin: 0;
+}
+.player-card section .career {
+  font-size: 2.5rem;
+}
+.player-card .form-strip {
+  margin-top: var(--sm);
+}

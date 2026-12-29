@@ -43,3 +43,14 @@ Once verified player linking exists, automatically mark the linked creator Going
 - Use the dedicated 4:5 and 9:16 photographs when supplied. Match the original approved poster compositions more closely and integrate the final production wordmark and artwork.
 - Preserve dynamic names, text and statistics. Feature only earned achievements once the achievement system exists.
 - Improve spacing and hierarchy in the historical game list.
+
+## D8 · final polish
+
+- Restore the filter and sort bottom sheet with archived players. Keep All, Regulars and Guests.
+- Strengthen profile header typography and photographic composition. Give career numbers more prominence and distinguish recent wins and losses more clearly.
+- Refine charts and relationship tables. Review horizontal overflow, touch targets and readability at narrow widths.
+- Integrate approved C2 artwork in Legacy only for verified earned milestones. Linking, persistent photos and additional achievements require separate approval.
+
+## Dynasty Share v1 · final polish
+
+Use the approved local package at `docs/design/share-assets/README.md` unchanged as the master source. Integrate optimized cover crops of Summit (Session Recap, 1080×1350), Valley (Top Five, 1080×1350) and Ascent (Personal Performance, 1080×1920) in both themes. Keep reference posters outside the bundle. Preserve the hoop and foreground, dynamic text and statistics, tied ranks, and separate preview, save and share actions. Reserve C2 and gold for verified earned achievements. Check long names, ties, missing scores, corrections, multiple pages and native iPhone sharing.
