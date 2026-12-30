@@ -1,3 +1,4 @@
+import { Warning } from "./Precision";
 import { useState } from "react";
 import type { Player } from "./domain";
 import type { Screen } from "./useRuns";
@@ -65,7 +66,7 @@ export function PlayerForm({
           onChange={(e) => setName(e.target.value)}
         />
       </label>
-      {duplicate && <p role="status">This name is already on the roster.</p>}
+      {duplicate && <Warning>This name is already on the roster.</Warning>}
       <label className="row">
         <input
           type="checkbox"

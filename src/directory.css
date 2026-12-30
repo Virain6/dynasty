@@ -12,7 +12,7 @@
   align-items: center;
   justify-content: start;
   gap: var(--sm);
-  font: 600 0.94rem var(--font-body);
+  font: 600 var(--body) var(--font-body);
   text-align: left;
   min-height: var(--target);
   padding: 0;
@@ -58,13 +58,7 @@
   font-size: 0.94rem;
   color: var(--ink);
 }
-.roster-tabs button[aria-pressed="true"],
-.profile-tabs button[aria-pressed="true"] {
-  outline: 0;
-  box-shadow: inset 0 -3px var(--action);
-  color: var(--action);
-  border-radius: 0;
-}
+
 .profile-tabs.sub button {
   font-size: var(--meta-size);
 }
@@ -81,22 +75,22 @@
   margin: 0 calc(-1 * var(--md));
   padding: calc(var(--sm) + env(safe-area-inset-top)) var(--md) 2.1rem;
   background:
-    linear-gradient(transparent 80%, var(--bg)),
-    linear-gradient(100deg, #071617f7, #0c191890 64%, #0c191822),
+    linear-gradient(transparent calc(100% - 2rem), var(--bg)),
+    linear-gradient(100deg, #071617f7, #0c1918d0 64%, #0c1918c9),
     url("./summit.jpg") right center/cover;
   color: #f5f7f3;
   border: 0;
 }
 .profile-head button {
   color: #d4f5c1;
-  text-shadow: 0 1px 4px #071617;
+
   background: #061a1822;
 }
 .profile-head h2 {
-  font: 800 clamp(2.5rem, 12vw, 3.5rem)/0.96 var(--font-display);
+  font: 800 var(--profile-size)/0.96 var(--font-display);
   text-transform: uppercase;
   margin: var(--md) 0 var(--sm);
-  text-shadow: 0 1px 5px #071617;
+
   max-width: 85%;
 }
 .profile-head img {
@@ -122,13 +116,13 @@
 .player-card h3,
 .player-card section h2,
 .pair-summary h3 {
-  font: 700 1.35rem var(--font-display);
+  font: 700 var(--section-size) var(--font-display);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   margin: var(--gutter) 0 var(--xs);
 }
 .player-card .career {
-  font: 600 clamp(2.7rem, 12vw, 4rem)/1.3 var(--font-number);
+  font: 600 var(--career-size)/1.3 var(--font-number);
   color: var(--stat);
 }
 .career span {

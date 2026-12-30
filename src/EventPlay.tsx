@@ -280,7 +280,14 @@ export function EventPlay({
                 <button
                   disabled={!!draft}
                   onClick={() => {
-                    if (archived || confirm("Archive Game " + g.sequence + "?"))
+                    if (
+                      archived ||
+                      confirm(
+                        "Archive Game " +
+                          g.sequence +
+                          "? Its result will leave the standings until restored.",
+                      )
+                    )
                       submit(
                         {
                           op: "archive",

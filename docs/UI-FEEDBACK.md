@@ -74,3 +74,9 @@ Use the approved local package at `docs/design/share-assets/README.md` unchanged
 
 - P2 · Use amber for non-blocking recovery warnings in both themes. Pair sufficient contrast with clear warning text so colour alone never conveys urgency. Reserve red primarily for errors and destructive actions.
 - P6 · Improve continuation-page composition using approved photography and branding. Check both sparse final pages and dense ties while preserving every name, shared rank and export dimension.
+
+## P2 approval follow-up
+
+- P3 · Improve photographic immersion and Home hierarchy. Make upcoming, active and completed runs easy to distinguish. Hold implementation until the finalized screen-specific specifications arrive.
+- P8 · Refine achievement composition and empty statistical sections, including Largest Scored Win. Preserve the distinction between missing scores and zero.
+- P12 · Review favicon clarity at small sizes, physical iPhone readability, accessibility and touch ergonomics. Retain the existing installation icons until M5-C passes both small-size and installed-device verification.

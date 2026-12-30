@@ -1,4 +1,5 @@
-import { useContext, useState } from "react";
+import { Feedback } from "./Precision";
+import { useContext, useState, useEffect } from "react";
 import {
   AccountIdentity,
   options,
@@ -50,12 +51,23 @@ export function Basketball() {
   const { id } = useContext(AccountIdentity);
   const [value, set] = useState(() => readDefaults(id));
   const [message, report] = useState("");
-  function change(next: Defaults) {
+  const [previous, remember] = useState<Defaults>();
+  const [saved, mark] = useState(0);
+  useEffect(() => {
+    if (!saved) return;
+    const timer = setTimeout(() => report(""), 3000);
+    return () => clearTimeout(timer);
+  }, [saved]);
+  function change(next: Defaults, undo = false) {
     if (storeDefaults(id, next)) {
+      remember(undo ? undefined : value);
+      mark((n) => n + 1);
       set(next);
       report("Saved on this device.");
-    } else
+    } else {
+      mark(0);
       report("Couldn’t save preferences. Check device storage and try again.");
+    }
   }
   return (
     <>
@@ -69,7 +81,8 @@ export function Basketball() {
       <button className="reset-defaults" onClick={() => change(standard)}>
         Reset defaults
       </button>
-      <p role="status">{message}</p>
+      {previous && <button onClick={() => change(previous, true)}>Undo</button>}
+      <Feedback message={message} success={!!saved} />
     </>
   );
 }

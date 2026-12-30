@@ -1,3 +1,4 @@
+import { SectionTabs } from "../Precision";
 import { useTabValue } from "../Navigation";
 import { useMemo, useState } from "react";
 
@@ -136,7 +137,7 @@ function Chemistry({
   const best = leaders(groups ?? [], (g) => (g.gp >= minimum ? g.rate : null));
   return (
     <>
-      <div className="season-tabs">
+      <SectionTabs className="season-tabs">
         {["Duos", "Trios", "4s", "5s"].map((name, i) => (
           <button
             key={name}
@@ -150,7 +151,7 @@ function Chemistry({
             {name}
           </button>
         ))}
-      </div>
+      </SectionTabs>
       {size === 2 && (
         <button className="matrix-toggle" onClick={() => toggle(!matrix)}>
           {matrix ? "Back to duos" : "View matrix →"}

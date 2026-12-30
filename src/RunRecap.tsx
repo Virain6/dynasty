@@ -1,3 +1,4 @@
+import { Sheet } from "./Precision";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { Link } from "react-router";
 import type { Booking } from "./domain";
@@ -295,7 +296,7 @@ export function Recap({
             </>
           )}
           {sharing && (
-            <dialog
+            <Sheet
               className="recap-share"
               ref={dialog}
               aria-label="Share recap"
@@ -353,7 +354,7 @@ export function Recap({
                   page={page}
                 />
               )}
-            </dialog>
+            </Sheet>
           )}
         </>
       ) : (

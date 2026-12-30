@@ -18,14 +18,14 @@
 }
 .home .feature h2 {
   margin: 0 0 var(--sm);
-  font: 800 clamp(3rem, 14vw, 4.5rem)/0.96 var(--font-display);
+  font: 800 var(--hero-size)/0.96 var(--font-display);
   text-transform: uppercase;
   text-wrap: balance;
 }
 .home .eyebrow,
 .timeline .eyebrow,
 .sticky-month {
-  font: 700 1rem/1.25 var(--font-display);
+  font: 700 var(--label-size)/1.25 var(--font-body);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--action);
@@ -43,8 +43,6 @@
   width: 100%;
   margin-top: var(--md);
   gap: var(--md);
-  font: 700 1.375rem/1 var(--font-display);
-  text-transform: uppercase;
 }
 .home .text-link {
   padding-left: 0;
@@ -61,10 +59,7 @@
   font-size: var(--small);
   padding-inline: 0;
 }
-.periods [aria-pressed="true"] {
-  color: var(--ink);
-  box-shadow: inset 0 -2px var(--action);
-}
+
 .numbers {
   font-size: var(--small);
   margin-top: var(--gap);
@@ -72,7 +67,7 @@
 .numbers b,
 .booking b {
   display: block;
-  font: 600 2.5rem/1.25 var(--font-number);
+  font: 600 var(--stat-size)/1.25 var(--font-number);
   color: var(--stat);
 }
 .leader {

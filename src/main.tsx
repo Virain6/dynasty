@@ -1,3 +1,5 @@
+import { Wordmark, Monogram } from "./Brand";
+import { Feedback } from "./Precision";
 import { AccountIdentity } from "./preferences";
 import { courtAccount, clearCourt } from "./courtStorage";
 import { lazy, Suspense, useEffect, useState } from "react";
@@ -37,7 +39,7 @@ function Header({
 }) {
   return (
     <header className="app-bar">
-      <strong>Dynasty</strong>
+      {logout && <Wordmark />}
       {children}
       <Account logout={logout} />
     </header>
@@ -70,9 +72,16 @@ function Shell({ logout }: { logout: () => void }) {
           <RefreshCw aria-hidden />
         </IconButton>
       </Header>
-      <div className="notice" role="status">
-        {warning || (busy ? "Saving…" : (message ?? ""))}
-      </div>
+      <Feedback
+        message={warning || (busy ? "Saving…" : message)}
+        busy={
+          busy ||
+          offline ||
+          issue === "Checking access…" ||
+          (!warning && !message)
+        }
+        success={!warning && !busy && message === "Saved."}
+      />
       {data ? (
         <TabMemory key={data.group_id}>
           <fieldset
@@ -214,14 +223,9 @@ function App() {
                     : undefined
                 }
               />
-              <section className="mt-16">
-                <img
-                  width="76"
-                  height="76"
-                  className="rounded-2xl"
-                  src={import.meta.env.BASE_URL + "ball-192.png"}
-                  alt=""
-                />
+              <section className="entry">
+                <Monogram />
+                <Wordmark />
                 <h1>
                   {state === "pending"
                     ? "Approval required"

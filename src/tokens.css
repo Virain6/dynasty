@@ -35,18 +35,40 @@
   --on-action: light-dark(#fff, #0c1918);
   --stat: light-dark(#236586, #91c6e4);
   --award: light-dark(#896525, #d9c297);
-  --error: light-dark(#982c30, #ffa6a4);
+  --error: light-dark(#ad302a, #f28c86);
+  --warning: light-dark(#925510, #f2b96b);
+  --success: var(--action);
+  --info: var(--stat);
   --focus: var(--stat);
   --divider: light-dark(#d5ded8, #29413c);
   --control-border: light-dark(#697c74, #78958c);
   --font-display: "Barlow Condensed", sans-serif;
   --font-number: Oswald, sans-serif;
   --font-body: Inter, system-ui, sans-serif;
-  --hero-size: 3rem;
-  --page-size: 2.25rem;
+  --hero-size: 3.5rem;
+  --profile-size: 2.75rem;
+  --career-size: 3rem;
+  --stat-size: 2rem;
+  --live-size: clamp(5.5rem, 28vw, 7rem);
+  --primary-size: 1.25rem;
+  --table-size: 0.9375rem;
+  --label-size: 0.75rem;
+  --editorial: 2.5rem;
+  --primary-height: max(52px, 3.25rem);
+  --secondary-height: max(48px, 3rem);
+  --compact-height: 2.5rem;
+  --score-height: max(72px, 4.5rem);
+  --compact-radius: 0.25rem;
+  --score-radius: 0.5rem;
+  --crown-list: 1rem;
+  --crown-profile: 1.75rem;
+  --crown-compare: 1.25rem;
+  --crown-milestone: clamp(4rem, 19vw, 5.5rem);
+  --tab: 160ms;
+  --page-size: 2.5rem;
   --section-size: 1.5rem;
-  --copy-size: 0.9375rem;
-  --meta-size: 0.8125rem;
+  --copy-size: 1rem;
+  --meta-size: 0.875rem;
   --xs: 0.25rem;
   --sm: 0.5rem;
   --gap: 0.75rem;
@@ -58,7 +80,7 @@
   --field-radius: 0.375rem;
   --dialog-radius: 0.75rem;
   --sheet-radius: 1rem;
-  --shadow: 0 1px 3px #0001;
+  --shadow: none;
   --target: max(44px, 2.75rem);
   --press: 90ms;
   --sheet: 260ms;
@@ -71,7 +93,7 @@
   --font: var(--font-body);
   --small: 0.875rem;
   --body: 1rem;
-  --heading: 1.2rem;
+  --heading: var(--section-size);
   --title: 1.5rem;
   --radius: var(--dialog-radius);
 }
@@ -83,11 +105,13 @@
 }
 :root[data-motion="reduced"] {
   --press: 0ms;
+  --tab: 0ms;
   --sheet: 0ms;
 }
 @media (prefers-reduced-motion: reduce) {
   :root {
     --press: 0ms;
+    --tab: 0ms;
     --sheet: 0ms;
   }
 }

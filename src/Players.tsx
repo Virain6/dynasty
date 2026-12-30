@@ -1,3 +1,4 @@
+import { SectionTabs } from "./Precision";
 import { emptyLine } from "./stats/analytics";
 import { PlayerForm } from "./PlayerForm";
 export { PlayerForm };
@@ -148,7 +149,7 @@ export function Roster(props: Screen & { blocked: boolean }) {
               value={term}
               onChange={(e) => setTerm(e.target.value)}
             />
-            <div className="roster-tabs">
+            <SectionTabs className="roster-tabs">
               {[
                 ["All", "All"],
                 ["regular", "Regulars"],
@@ -166,7 +167,7 @@ export function Roster(props: Screen & { blocked: boolean }) {
                     : all.filter((p) => p.roster_type === v).length}
                 </button>
               ))}
-            </div>
+            </SectionTabs>
             <div className="row">
               <select
                 aria-label="Sort players"

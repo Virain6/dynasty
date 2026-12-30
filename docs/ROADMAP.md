@@ -63,7 +63,7 @@ Exit: derived outputs match independently calculated fixture data, table usable 
 
 ## Milestone 4 — Dedicated UI/UX Redesign and Branding
 
-Use [D1–D11](design/delivery.md) as design slices inside the product roadmap. D1 was approved and checkpointed locally at e7a51b0. [D2 navigation](D2-VERIFICATION.md) was approved at c0d8d6a. [D3 Home and Runs](D3-VERIFICATION.md) was approved at 99a4533. [D4 booking and attendance](D4-VERIFICATION.md) was approved at fad5a64. [D5 team generator](D5-VERIFICATION.md) was approved at cf4cabb. [D6 Run Mode](D6-VERIFICATION.md) was approved at 1d50df5. [D7 History and Recap](D7-VERIFICATION.md) was approved at fcf8d5e. [D8 Player Directory and Profiles](D8-VERIFICATION.md) was approved at caab686. [D9 Compare and Stats](D9-VERIFICATION.md) was approved at 6f82f31. [D10 Preferences](D10-VERIFICATION.md) was approved at 57e185d. [P1 safeguards](P1-VERIFICATION.md) were approved locally. P2–P12 precede D11. Review each slice before advancing.
+Use [D1–D11](design/delivery.md) as design slices inside the product roadmap. D1 was approved and checkpointed locally at e7a51b0. [D2 navigation](D2-VERIFICATION.md) was approved at c0d8d6a. [D3 Home and Runs](D3-VERIFICATION.md) was approved at 99a4533. [D4 booking and attendance](D4-VERIFICATION.md) was approved at fad5a64. [D5 team generator](D5-VERIFICATION.md) was approved at cf4cabb. [D6 Run Mode](D6-VERIFICATION.md) was approved at 1d50df5. [D7 History and Recap](D7-VERIFICATION.md) was approved at fcf8d5e. [D8 Player Directory and Profiles](D8-VERIFICATION.md) was approved at caab686. [D9 Compare and Stats](D9-VERIFICATION.md) was approved at 6f82f31. [D10 Preferences](D10-VERIFICATION.md) was approved at 57e185d. [P1 safeguards](P1-VERIFICATION.md) were approved at 659ddf8. [P2 design system](P2-VERIFICATION.md) is approved locally. P3–P12 precede D11. Review each slice before advancing.
 
 - M4A covers D1 foundations, device preferences from D10 and subsequently the D2 shell.
 - M4B covers the existing workflows in D3–D7, including calendar, unified attendance, generation, winner-first recording and history.
@@ -71,7 +71,7 @@ Use [D1–D11](design/delivery.md) as design slices inside the product roadmap. 
 
 ### Final polish programme
 
-The phase numbers below are separate from the earlier design audit priority labels and P01–P24 decision IDs. Follow the [feedback backlog](UI-FEEDBACK.md) and [asset inventory](DESIGN-ASSETS.md). P1 is complete. Hold P2 until the global specifications are finalized and implementation is authorized.
+The phase numbers below are separate from the earlier design audit priority labels and P01–P24 decision IDs. Follow the [feedback backlog](UI-FEEDBACK.md) and [asset inventory](DESIGN-ASSETS.md). P1 is complete. The [approved P2 specification](design/P2-GLOBAL-DESIGN.md) governs the shared design system. P2.1–P2.7 are approved. Hold P3 until the finalized screen-specific design specifications arrive.
 
 | Phase | Scope and review gate |
 | --- | --- |

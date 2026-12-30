@@ -1,3 +1,4 @@
+import { SectionTabs } from "../Precision";
 import { useState, useLayoutEffect, useRef, useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { local } from "../domain";
@@ -260,13 +261,13 @@ function ComparisonDialog({
         {(venue || size) && (
           <small>{[venue, size].filter(Boolean).join(" · ")}</small>
         )}
-        <div className="season-tabs">
+        <SectionTabs className="season-tabs">
           {["Individual", "Together", "Against"].map((t) => (
             <button key={t} aria-pressed={mode === t} onClick={() => select(t)}>
               {t}
             </button>
           ))}
-        </div>
+        </SectionTabs>
         {league ? (
           a && b ? (
             <Results

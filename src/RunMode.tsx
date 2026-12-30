@@ -2,6 +2,7 @@ import { useContext } from "react";
 import { AccountIdentity, readDefaults } from "./preferences";
 import { useLayoutEffect, useState } from "react";
 import { Link } from "react-router";
+import { Warning } from "./Precision";
 import { ArrowLeftRight, ChevronLeft, Undo2, RefreshCw } from "lucide-react";
 import type { Booking, Snapshot } from "./domain";
 import type { usePlay } from "./usePlay";
@@ -265,7 +266,7 @@ export function RunMode({
   const warnings = (
     <>
       {!storage && (
-        <p role="alert">Tab recovery unavailable. Keep this page open.</p>
+        <Warning>Tab recovery unavailable. Keep this page open.</Warning>
       )}
       {!recorded && (changed || newer) && (
         <div role="alert">
@@ -467,9 +468,9 @@ export function RunMode({
           </button>
         </div>
         {!storage && (
-          <p role="alert" className="court-recovery">
+          <Warning>
             Recovery unavailable. Keep this tab open until you save.
-          </p>
+          </Warning>
         )}
         <div className="score-grid">
           {(d.reverse ? [1, 0] : indices).map((i) => (
@@ -715,6 +716,7 @@ export function RunMode({
         </Link>
       )}
       <button
+        className="danger"
         onClick={() => {
           if (confirm("Discard this unsaved game and reload shared teams?"))
             reset(setup(play, pool, suggested));

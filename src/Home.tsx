@@ -1,3 +1,4 @@
+import { SectionTabs } from "./Precision";
 import { resumeRuns } from "./courtStorage";
 import { ArrowRight, Plus } from "lucide-react";
 import { Link } from "react-router";
@@ -137,7 +138,7 @@ export function Home({
           {live ? "Current run" : "Group performance"}
         </h2>
         {!live && (
-          <div className="periods">
+          <SectionTabs className="periods">
             {periods.map((p) => (
               <button
                 key={p}
@@ -147,7 +148,7 @@ export function Home({
                 {p}
               </button>
             ))}
-          </div>
+          </SectionTabs>
         )}
         {error ? (
           <p role="alert">

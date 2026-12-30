@@ -8,13 +8,14 @@ dialog.account.appearance {
   border: 0;
   border-radius: 0;
   background: var(--bg);
-  padding: calc(env(safe-area-inset-top) + var(--sm)) var(--lg)
+  padding: calc(env(safe-area-inset-top) + var(--sm)) var(--gutter)
     calc(var(--xl) + env(safe-area-inset-bottom));
   overflow-wrap: anywhere;
   overscroll-behavior: contain;
 }
 .account.appearance h2 {
-  font-size: clamp(2.5rem, 12vw, 3.6rem);
+  font-size: var(--page-size);
+  font-weight: 800;
   line-height: 1;
   margin: var(--gap) 0 var(--lg);
 }
@@ -78,7 +79,7 @@ dialog.account.appearance {
 }
 .account.appearance small {
   display: block;
-  font-size: var(--copy-size);
+  font-size: var(--meta-size);
   font-weight: 500;
   margin-top: var(--xs);
 }
@@ -91,7 +92,7 @@ dialog.account.appearance {
   font-weight: 700;
 }
 .account.appearance p {
-  font-size: var(--copy-size);
+  font-size: var(--meta-size);
   line-height: 1.55;
 }
 .account.appearance .setting:last-child {

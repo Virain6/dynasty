@@ -1,3 +1,4 @@
+import { SectionTabs } from "./Precision";
 import { useContext } from "react";
 import { AccountIdentity, readDefaults } from "./preferences";
 import "./teams.css";
@@ -258,7 +259,7 @@ export function TeamBuilder({
           <p className="pool-total">
             <b>{eligible.length}</b> eligible players
           </p>
-          <div className="draw-modes">
+          <SectionTabs className="draw-modes">
             {["Random", "Manual"].map((v, i) => (
               <button
                 key={v}
@@ -268,7 +269,7 @@ export function TeamBuilder({
                 {v} {manual === !!i && <Check size={18} />}
               </button>
             ))}
-          </div>
+          </SectionTabs>
           <Step label="Players per team" min={1} value={target} set={size} />
           <Step
             label="Team count"

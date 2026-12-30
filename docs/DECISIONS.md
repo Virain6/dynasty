@@ -177,3 +177,10 @@ D10 remains approved at 57e185d. The [programme](ROADMAP.md#final-polish-program
 - A storage warning leaves scoring and submission available. Recovery is not guaranteed if a tab is closed, reloaded or interrupted during a failed write.
 - Recap continuation pages preserve four record rows and three named leaders per image. Top Five uses five rows per page and includes all cutoff ties. A changed snapshot constrains the current page to the valid range before rendering. Save and Share act on the displayed page only.
 - P1 approved. Preserve the five original design packages in a separate checkpoint under the [approved public artwork scope](DESIGN-ASSETS.md). Keep masters and mockups out of production. [Warning colours and continuation-page composition](UI-FEEDBACK.md#p1-approval-follow-up) remain scheduled for P2 and P6 respectively.
+
+## P2 · specifications and implementation approved locally
+
+- Use the [final global specification](design/P2-GLOBAL-DESIGN.md) for colour, typography, spacing, controls, navigation, feedback and the production marks. Preserve the existing theme and reduced-motion preference keys.
+- Use native modal sheets for transient actions. Escape, grip swipe and backdrop dismiss without applying a filter draft. Reopening the same mounted filter with unchanged applied values restores the draft. Explicit Cancel discards it. Full-screen account, comparison and player dialogs retain their route semantics.
+- P1 recovery warnings use amber and an icon. Scoring and submission stay available. Success feedback follows a confirmed write. Preference Undo affects only the last local default change while the settings view is open.
+- Retain existing installation icons until M5-C passes installed-device and small-size verification. Only the Summit 03, M5-C and C2 paths are used as runtime derivatives. Existing earned milestones can display a standalone C2. Permanent title counts remain outside production until P7 approval.

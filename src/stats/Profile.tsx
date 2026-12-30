@@ -1,3 +1,5 @@
+import { Emblem } from "../Brand";
+import { SectionTabs } from "../Precision";
 import { Splits, Trend } from "./Performance";
 import { milestones, recentRuns } from "./playerFacts";
 import { useCompare } from "./PairSummary";
@@ -181,7 +183,7 @@ export function Profile({
         </>
       ) : (
         <>
-          <div className="profile-tabs">
+          <SectionTabs className="profile-tabs">
             {["Overview", "Performance", "Legacy"].map((t) => (
               <button
                 key={t}
@@ -195,7 +197,7 @@ export function Profile({
                 {t}
               </button>
             ))}
-          </div>
+          </SectionTabs>
           {!line ? (
             <p>No results for this player in the current range.</p>
           ) : (
@@ -240,7 +242,7 @@ export function Profile({
               )}
               {tab === "Performance" && (
                 <>
-                  <div className="profile-tabs sub">
+                  <SectionTabs className="profile-tabs sub">
                     {["Individual", "Teammates", "Opponents"].map((t) => (
                       <button
                         key={t}
@@ -250,7 +252,7 @@ export function Profile({
                         {t}
                       </button>
                     ))}
-                  </div>
+                  </SectionTabs>
                   {mode === "Individual" ? (
                     <>
                       <Trend key={id} line={line} />
@@ -277,6 +279,7 @@ export function Profile({
                 <>
                   {earned.length > 0 ? (
                     <div className="badge-number">
+                      <Emblem />
                       {earned[0].n}
                       <span>
                         {earned[0].n === 1 ? "First win" : "Career wins"}

@@ -1,3 +1,4 @@
+import { Sheet } from "./Precision";
 import { Temporal } from "@js-temporal/polyfill";
 import { useMemo, useState, useRef, useEffect } from "react";
 import { Link, useSearchParams } from "react-router";
@@ -284,7 +285,7 @@ function Timeline({ data, save, now }: Screen & { now: number }) {
           {events.map(row)}
         </div>
       ))}
-      <dialog
+      <Sheet
         className="quick"
         ref={sheet}
         onClose={() => open(undefined)}
@@ -381,7 +382,7 @@ function Timeline({ data, save, now }: Screen & { now: number }) {
             )}
           </>
         )}
-      </dialog>
+      </Sheet>
     </div>
   );
 }

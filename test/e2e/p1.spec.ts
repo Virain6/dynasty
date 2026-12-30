@@ -98,7 +98,24 @@ async function fixture(page: Page, theme: string, path: string) {
     }
   });
   await page.goto("./#/" + path);
-  await page.getByText("Continue with Google").click();
+  const login = page.getByText("Continue with Google");
+  await login.waitFor();
+  if (path === "runs/0") {
+    await expect(page.locator(".entry .wordmark")).toHaveCSS("width", "240px");
+    await expect(page.locator(".monogram")).toHaveCSS("width", "88px");
+    await snap("login");
+    const pos = await login.boundingBox();
+    await page.mouse.move(pos!.x + 20, pos!.y + 20);
+    await page.mouse.down();
+    await page.waitForTimeout(120);
+    if (process.env.P1_SCREENSHOTS)
+      await page.screenshot({
+        path: process.env.P1_SCREENSHOTS + "/p1-pressed-" + theme + ".png",
+      });
+    await page.mouse.move(0, 0);
+    await page.mouse.up();
+  }
+  await login.click();
   const tap = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
   async function snap(name: string) {
@@ -117,6 +134,78 @@ async function fixture(page: Page, theme: string, path: string) {
   return { games, events, tap, submissions, snap };
 }
 for (const theme of ["dark", "light"]) {
+  test("P2 " + theme + " system", async ({ page }) => {
+    const { snap, tap } = await fixture(page, theme, "runs/0");
+    await page.locator(".run-tabs").waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator(".app-bar > .wordmark")).toHaveCSS(
+      "width",
+      "112px",
+    );
+    const current = page.locator("nav [aria-current=page] span");
+    await expect(current).toHaveCSS("text-decoration-line", "none");
+    await expect(current).toHaveCSS("font-size", "12px");
+    expect(
+      await page
+        .locator(".section-tabs")
+        .evaluate((el) => getComputedStyle(el, "::after").transitionDuration),
+    ).toMatch(/^0s/);
+    await expect(page.locator(".overview .action")).toHaveCSS(
+      "min-height",
+      "52px",
+    );
+    await snap("tabs");
+    await page.setViewportSize({ width: 320, height: 640 });
+    await snap("tabs320");
+    const strip = page.locator(".run-tabs");
+    expect(await strip.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+      true,
+    );
+    await page.getByRole("link", { name: "Games", exact: true }).click();
+    await expect(strip.locator("[aria-current]")).toHaveText("Games");
+    const style = await page.addStyleTag({ content: "html{font-size:150%}" });
+    await expect(strip.locator("[aria-current]")).toBeInViewport({
+      ratio: 0.98,
+    });
+    await style.evaluate((el) => (el as HTMLStyleElement).remove());
+    await page.goBack();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await tap("Account settings");
+    await page.getByText("Group Administration").waitFor();
+    await expect(page.locator(".settings-wordmark .wordmark")).toHaveCSS(
+      "width",
+      "96px",
+    );
+    await snap("settings");
+    await tap("Appearance");
+    await page.keyboard.press("Tab");
+    await snap("focus");
+    await page.setViewportSize({ width: 320, height: 640 });
+    await snap("narrow");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await tap("Back to settings");
+    await tap("Basketball preferences");
+    const size = page.getByLabel("Team size", { exact: true });
+    await size.selectOption("5");
+    await expect(page.locator(".account .toast")).toContainText("Saved");
+    await snap("success");
+    await tap("Undo");
+    await expect(size).toHaveValue("4");
+    await page.evaluate(() => {
+      const original = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) {
+        if (k.startsWith("dynasty.basketball."))
+          throw new DOMException("Quota exceeded");
+        original.call(this, k, v);
+      };
+    });
+    await size.selectOption("6");
+    await expect(size).toHaveValue("4");
+    await expect(page.locator(".account [role=alert]")).toContainText(
+      "Couldn’t save",
+    );
+    await snap("error");
+  });
   test("P1 " + theme + " recovery while scoring", async ({ page }) => {
     const { tap, snap, submissions } = await fixture(
       page,
@@ -136,7 +225,15 @@ for (const theme of ["dark", "light"]) {
     await tap("Pine plus 2");
     const warning = page.locator(".scoreboard").getByRole("alert");
     await expect(warning).toBeInViewport();
+    await expect(warning).toHaveCSS(
+      "color",
+      theme === "dark" ? "rgb(242, 185, 107)" : "rgb(146, 85, 16)",
+    );
     await tap("Lake plus 1");
+    await expect(page.getByRole("button", { name: "Lake plus 1" })).toHaveCSS(
+      "min-height",
+      "72px",
+    );
     await snap("score");
     await page.setViewportSize({ width: 844, height: 390 });
     await expect(warning).toBeInViewport();
@@ -168,6 +265,22 @@ for (const theme of ["dark", "light"]) {
     const sheet = page.getByRole("dialog", { name: "Resume run" });
     await expect(sheet.getByRole("link")).toHaveCount(2);
     await snap("choose");
+    await page.setViewportSize({ width: 320, height: 640 });
+    await snap("choose320");
+    await page.setViewportSize({ width: 390, height: 844 });
+    const handle = await sheet.locator(".grip").boundingBox();
+    await page.mouse.move(100, handle!.y + 8);
+    await page.mouse.down();
+    await page.mouse.move(100, handle!.y + 86);
+    await page.mouse.up();
+    await expect(sheet).not.toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /Resume run/ }),
+    ).toBeFocused();
+    await tap("Resume run");
+    await page.mouse.click(60, 100);
+    await expect(sheet).not.toBeVisible();
+    await tap("Resume run");
     await page.keyboard.press("Escape");
     await tap("Resume run");
     await sheet.getByRole("link", { name: /Lunch run/ }).click();

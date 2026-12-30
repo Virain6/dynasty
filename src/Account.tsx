@@ -1,3 +1,4 @@
+import { Wordmark } from "./Brand";
 import { useContext } from "react";
 import { AccountIdentity } from "./preferences";
 import { Basketball } from "./Basketball";
@@ -140,7 +141,9 @@ export function Account({ logout }: { logout?: () => void }) {
                 Group Administration<small>Coming soon</small>
               </span>
             </button>
-            <div className="settings-wordmark">Dynasty</div>
+            <div className="settings-wordmark">
+              <Wordmark />
+            </div>
           </>
         ) : (
           <>

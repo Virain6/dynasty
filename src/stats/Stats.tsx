@@ -1,3 +1,4 @@
+import { Sheet, SectionTabs } from "../Precision";
 import { Comparison } from "./PairSummary";
 import { SlidersHorizontal } from "lucide-react";
 import { SeasonView } from "./SeasonViews";
@@ -253,7 +254,10 @@ export default function Stats(props: Screen & { blocked: boolean }) {
             </label>
           </div>
         )}
-        <div className="season-tabs main-stats" aria-label="Statistics views">
+        <SectionTabs
+          className="season-tabs main-stats"
+          aria-label="Statistics views"
+        >
           {["Standings", "Chemistry", "Rivalries", "Records", "Trends"].map(
             (t) => (
               <button key={t} aria-pressed={tab === t} onClick={() => view(t)}>
@@ -261,7 +265,7 @@ export default function Stats(props: Screen & { blocked: boolean }) {
               </button>
             ),
           )}
-        </div>
+        </SectionTabs>
         {error ? (
           <p role="alert">
             {error} <button onClick={retry}>Retry</button>
@@ -425,6 +429,8 @@ function Filters({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [draft, set] = useState(values);
+  const source = useRef("");
+  const applied = JSON.stringify(values);
   const defaults = {
     venue: "",
     size: "",
@@ -440,7 +446,8 @@ function Filters({
         className="filter-open"
         aria-haspopup="dialog"
         onClick={() => {
-          set(values);
+          if (source.current !== applied) set(values);
+          source.current = applied;
           ref.current!.showModal();
           ref.current!.scrollTop = 0;
         }}
@@ -448,7 +455,7 @@ function Filters({
         <SlidersHorizontal size={18} />
         Filters{count > 0 && <b>{count}</b>}
       </button>
-      <dialog className="filter-sheet" ref={ref} aria-labelledby="sheet-title">
+      <Sheet className="filter-sheet" ref={ref} aria-labelledby="sheet-title">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -458,7 +465,13 @@ function Filters({
         >
           <div className="row">
             <h2 id="sheet-title">Stats filters</h2>
-            <button type="button" onClick={() => ref.current!.close()}>
+            <button
+              type="button"
+              onClick={() => {
+                set(values);
+                ref.current!.close();
+              }}
+            >
               Cancel
             </button>
           </div>
@@ -541,7 +554,7 @@ function Filters({
             </button>
           </div>
         </form>
-      </dialog>
+      </Sheet>
     </>
   );
 }

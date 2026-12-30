@@ -1,3 +1,4 @@
+import { Warning } from "./Precision";
 import { useContext } from "react";
 import { AccountIdentity, readDefaults, storeDefaults } from "./preferences";
 import { CourtChoices } from "./Basketball";
@@ -342,7 +343,7 @@ function Editor({
           </button>
         </div>
         {warning && (
-          <p role="status">{warning} · Check the schedule before saving.</p>
+          <Warning>{warning} · Check the schedule before saving.</Warning>
         )}
         <button
           className="options"

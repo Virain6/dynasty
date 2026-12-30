@@ -1,3 +1,4 @@
+import { SectionTabs, Warning } from "./Precision";
 import { resumeRuns } from "./courtStorage";
 import { useLocation } from "react-router";
 import { Recap } from "./RunRecap";
@@ -86,10 +87,10 @@ export function RunDetails(
         </Link>
       </div>
       {prefsFailed && (
-        <p role="alert">
+        <Warning>
           Run saved. Device storage unavailable for personal team, rotation and
           scoring choices. Standard controls will apply.
-        </p>
+        </Warning>
       )}
       {message && <p role="status">{message}</p>}
       {!(finished && tab === "Overview") && (
@@ -110,7 +111,7 @@ export function RunDetails(
           </p>
         </>
       )}
-      <div className="run-tabs" role="group" aria-label="Run sections">
+      <SectionTabs className="run-tabs" role="group" aria-label="Run sections">
         {tabs.map((t) => (
           <Link
             key={t}
@@ -124,7 +125,7 @@ export function RunDetails(
             )}
           </Link>
         ))}
-      </div>
+      </SectionTabs>
       {finished &&
         tab === "Overview" &&
         session.play &&

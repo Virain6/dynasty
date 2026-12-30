@@ -1135,6 +1135,10 @@ for (const theme of ["dark", "light"])
       const filters = page.locator(".filter-open");
       await filters.click();
       await page.getByLabel("Individual games").fill("13");
+      await page.keyboard.press("Escape");
+      await expect(filters).toBeFocused();
+      await filters.click();
+      await expect(page.getByLabel("Individual games")).toHaveValue("13");
       await tap("Cancel");
       await filters.click();
       await expect(page.getByLabel("Individual games")).toHaveValue("10");

@@ -1,3 +1,4 @@
+import { Warning } from "./Precision";
 import { useState, type ComponentProps } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
 
@@ -69,9 +70,7 @@ export function Appearance() {
       </label>
       <p>Your device’s reduced motion setting always takes priority.</p>
       {failed && (
-        <p role="alert">
-          Storage unavailable. Changes apply only to this page.
-        </p>
+        <Warning>Storage unavailable. Changes apply only to this page.</Warning>
       )}
     </>
   );

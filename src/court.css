@@ -38,7 +38,6 @@ main:has(.court) .tab-dock,
 .court h1,
 .court h2,
 .court h3,
-.court .action,
 .court .kicker,
 .court-title p,
 .court .winners button {
@@ -108,7 +107,7 @@ main:has(.court) .tab-dock,
 .court .outline,
 .court .points button,
 .court .winners button {
-  min-height: 3.25rem;
+  min-height: var(--primary-height);
   border-radius: var(--field-radius);
 }
 .court .action {
@@ -162,7 +161,8 @@ main:has(.court) .tab-dock,
 }
 .score-grid strong {
   display: block;
-  font: 600 min(calc(62vw / var(--digits)), 19dvh)/1.2 var(--font-number);
+  font: 700 min(calc(62vw / var(--digits)), 19dvh, var(--live-size))/1.2
+    var(--font-number);
   color: var(--tone);
 }
 .court.watch strong {
@@ -174,8 +174,9 @@ main:has(.court) .tab-dock,
   margin-block: var(--md);
 }
 .court .points button {
-  font: 600 2.5rem/1 var(--font-number);
-  min-height: 4.5rem;
+  font: 700 2.5rem/1 var(--font-number);
+  border-radius: var(--score-radius);
+  min-height: var(--score-height);
 }
 @media (orientation: landscape) and (max-height: 36rem) {
   .court.scoreboard {
@@ -190,7 +191,7 @@ main:has(.court) .tab-dock,
     margin: 0.35rem 0;
   }
   .court.scoreboard .points button {
-    min-height: 3.25rem;
+    min-height: var(--score-height);
     font-size: 2rem;
   }
   .score-grid strong {
@@ -201,20 +202,19 @@ main:has(.court) .tab-dock,
   }
   .court.scoreboard .action {
     flex-basis: 9rem;
-    font-size: 1.125rem;
   }
 }
-.court .court-recovery {
+.court .warning {
   font-size: var(--small);
   font-weight: 600;
-  color: var(--error);
+  color: var(--warning);
   margin: 0;
 }
 @media (orientation: landscape) and (max-height: 36rem) {
-  .court.scoreboard:has(.court-recovery) .score-grid strong {
+  .court.scoreboard:has(.warning) .score-grid strong {
     font-size: min(calc(58vw / var(--digits)), 21dvh);
   }
-  .court.watch:has(.court-recovery) .score-grid strong {
+  .court.watch:has(.warning) .score-grid strong {
     font-size: min(calc(66vw / var(--digits)), 43dvh);
   }
 }

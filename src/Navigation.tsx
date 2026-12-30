@@ -1,3 +1,4 @@
+import { Sheet } from "./Precision";
 import { resumeRuns } from "./courtStorage";
 import {
   createContext,
@@ -134,7 +135,7 @@ export function Navigation({
           >
             Resume run <span>{runs.length} active ›</span>
           </button>
-          <dialog
+          <Sheet
             ref={sheet}
             className="resume-sheet"
             aria-labelledby="resume-title"
@@ -176,7 +177,7 @@ export function Navigation({
                 </span>
               </Link>
             ))}
-          </dialog>
+          </Sheet>
         </>
       ) : (
         first &&

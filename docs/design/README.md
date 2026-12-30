@@ -21,3 +21,7 @@ Start here. These files describe the target experience. They do not change the r
 ## Approved directions after D10
 
 The [asset inventory](../DESIGN-ASSETS.md) covers the five local packages, including Signature login, permanent photography pairings, Share v1, Concept D and the expanded catalogue. These directions supersede earlier draft planning. Preserve source files separately from runtime derivatives. P7 requires its own functional checkpoint. Official championships alone contribute to the full gold C2 title indicator.
+
+## P2 global foundation
+
+[P2 Global Design](P2-GLOBAL-DESIGN.md) supersedes earlier visual alternatives in system.md, tokens.css and the handoff. Runtime tokens live in src/tokens.css. See the [review record](../P2-VERIFICATION.md) for the three approved vector derivatives and the installed-icon gate. Keep all design originals and boards outside the deployed application.
