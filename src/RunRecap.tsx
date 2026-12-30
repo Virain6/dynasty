@@ -3,7 +3,8 @@ import { Link } from "react-router";
 import type { Booking } from "./domain";
 import type { Play } from "./play";
 import { summarizeRun, percent, recordText, type Summary } from "./recap";
-import { poster, stamp, type Format } from "./poster";
+import { poster, stamp } from "./poster";
+import { sharePages, type Format } from "./recap";
 import "./recap.css";
 
 function Preview({
@@ -96,7 +97,12 @@ export function Recap({
   }, [play, event, group]);
   const [player, select] = useState("");
   const [format, choose] = useState<Format>("Run summary");
-  const [page, turn] = useState(0);
+  const [requested, turn] = useState(0);
+  const pages = summary ? sharePages(summary, format) : 0;
+  const page = Math.max(0, Math.min(requested, pages - 1));
+  useEffect(() => {
+    if (requested !== page) turn(page);
+  }, [requested, page]);
   const [sharing, open] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const p = summary?.board.find((p) => p.id === player);
@@ -110,18 +116,9 @@ export function Recap({
     return (
       <p role="alert">Recap unavailable. Refresh to check the game records.</p>
     );
-  const {
-    count,
-    board,
-    records,
-    custom,
-    leaders,
-    closest,
-    longest,
-    streaks,
-    top,
-  } = summary;
-  const pages = Math.ceil(top.length / 5);
+  const { count, board, records, custom, leaders, closest, longest, streaks } =
+    summary;
+
   return (
     <div className="recap">
       <div className="recap-hero">
@@ -320,12 +317,14 @@ export function Recap({
                 <option>Top five</option>
                 {p && <option>Player performance</option>}
               </select>
-              {format === "Top five" && pages > 1 && (
+              {pages > 1 && (
                 <div className="row">
                   <button disabled={!page} onClick={() => turn(page - 1)}>
                     Previous
                   </button>{" "}
-                  {page + 1} / {pages}
+                  <span aria-live="polite">
+                    {page + 1} / {pages}
+                  </span>
                   <button
                     disabled={page + 1 >= pages}
                     onClick={() => turn(page + 1)}
@@ -344,8 +343,8 @@ export function Recap({
                     format,
                     player,
                     page,
-                    play.games.map((g) => [g.id, g.version]),
-                    board.map((l) => l.name),
+                    play.games.map((g) => [g.id, g.version, g.archived_at]),
+                    board.map((l) => [l.id, l.name, l.w, l.l]),
                   ])}
                   event={event}
                   summary={summary}

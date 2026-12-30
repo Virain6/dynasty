@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { summarizeRun } from "../../src/recap";
+import { summarizeRun, shareRows, sharePages } from "../../src/recap";
 import type { Booking, Player } from "../../src/domain";
 import type { Game, Play } from "../../src/play";
 const event = {
@@ -9,18 +9,16 @@ const event = {
   starts_at: "2026-01-07T00:00Z",
   status: "completed",
 } as Booking;
-const players = "abcdefgh"
-  .split("")
-  .map(
-    (id) =>
-      ({
-        id,
-        display_name: id,
-        group_id: "group",
-        roster_type: id === "b" ? "guest" : "regular",
-        archived_at: id === "a" ? "2026" : null,
-      }) as Player,
-  );
+const players = "abcdefgh".split("").map(
+  (id) =>
+    ({
+      id,
+      display_name: id,
+      group_id: "group",
+      roster_type: id === "b" ? "guest" : "regular",
+      archived_at: id === "a" ? "2026" : null,
+    }) as Player,
+);
 const base = {
   id: "one",
   group_id: "group",
@@ -117,4 +115,27 @@ test("custom sides produce no artificial team record and bad results fail closed
     { b: ["a"] },
   ])
     expect(() => recap([{ ...base, ...patch }])).toThrow();
+});
+
+test("continuations preserve all tied leaders, record rows and competition ranks", () => {
+  const s = recap([
+    {
+      ...base,
+      a: ["a", "b", "c", "d", "e", "f", "g"],
+      b: ["h"],
+      source_team_a: null,
+      source_team_b: null,
+    },
+  ]);
+  expect(sharePages(s, "Run summary")).toBe(3);
+  expect(sharePages(s, "Top five")).toBe(2);
+  expect(sharePages(s, "Player performance")).toBe(1);
+  const pages = [0, 1, 2].map((n) => shareRows(s, n));
+  expect(pages.flatMap((p) => p.records.map((r) => r.name))).toEqual(
+    s.board.map((l) => l.name),
+  );
+  expect(pages.flatMap((p) => p.leaders.map((l) => [l.id, l.rank]))).toEqual(
+    s.board.slice(0, 7).map((l) => [l.id, 1]),
+  );
+  expect(pages.flatMap((p) => p.top)).toEqual(s.leaders);
 });

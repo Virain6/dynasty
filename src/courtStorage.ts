@@ -1,3 +1,4 @@
+import type { Booking } from "./domain";
 import type { Court } from "./court";
 const prefix = "dynasty.court.v1.";
 let account = "";
@@ -51,34 +52,28 @@ export function recall(key: string): StoredCourt | undefined {
   }
 }
 
-export function activeCourt(
-  group: string,
-  events: import("./domain").Booking[],
-) {
-  if (!account) return;
-  const scope = courtKey(group, "");
-  let recent = -1;
-  let active: string | undefined;
-  try {
-    for (const key of Object.keys(sessionStorage)) {
-      if (!key.startsWith(scope)) continue;
-      const id = key.slice(scope.length);
-      const game = recall(key);
-      if (!game || game.phase === "setup" || (game.touched ?? 0) <= recent)
-        continue;
-      if (
-        !events.some(
-          (e) =>
-            e.id === id &&
-            (e.status === "scheduled" || e.status === "in_progress"),
-        )
-      )
-        continue;
-      active = id;
-      recent = game.touched ?? 0;
-    }
-  } catch {
-    return;
+// Only consider runs in the current authorized snapshot. A saved local
+// game and a server-side active status are one destination, not two.
+export function resumeRuns(group: string, events: Booking[]) {
+  const entries = [];
+  for (const event of events) {
+    if (event.status !== "scheduled" && event.status !== "in_progress")
+      continue;
+    const draft = account ? recall(courtKey(group, event.id)) : undefined;
+    const local = !!draft && draft.phase !== "setup";
+    if (!local && event.status !== "in_progress") continue;
+    entries.push({
+      event,
+      local,
+      touched: local ? (draft.touched ?? 0) : 0,
+      to: "/runs/" + event.id + (local ? "?court" : ""),
+    });
   }
-  return active;
+  return entries.sort(
+    (a, b) =>
+      Number(b.local) - Number(a.local) ||
+      b.touched - a.touched ||
+      Date.parse(a.event.starts_at) - Date.parse(b.event.starts_at) ||
+      a.event.id.localeCompare(b.event.id),
+  );
 }

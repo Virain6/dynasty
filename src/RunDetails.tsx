@@ -1,3 +1,4 @@
+import { resumeRuns } from "./courtStorage";
 import { useLocation } from "react-router";
 import { Recap } from "./RunRecap";
 import { useState } from "react";
@@ -210,7 +211,9 @@ export function RunDetails(
             }
           >
             {current
-              ? "Resume run"
+              ? resumeRuns(data.group_id, data.events).length > 1
+                ? "Open Run Mode"
+                : "Resume run"
               : finished
                 ? "Review games"
                 : e.status === "cancelled"

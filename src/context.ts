@@ -1,8 +1,10 @@
 import { local, schedule, type Booking } from "./domain";
-export function context(events: Booking[], now: number) {
+export function context(events: Booking[], now: number, preferred?: Booking) {
   const { next, previous } = schedule(events, now);
-  const upcoming = next.find((e) => e.status === "scheduled");
-  const live = next.find((e) => e.status === "in_progress");
+  const upcoming = next.find(
+    (e) => e.status === "scheduled" && e.id !== preferred?.id,
+  );
+  const live = preferred ?? next.find((e) => e.status === "in_progress");
   const end = (e: Booking) => Date.parse(e.ends_at ?? e.starts_at);
   const last = previous
     .filter((e) => e.status === "completed" && Date.parse(e.starts_at) <= now)

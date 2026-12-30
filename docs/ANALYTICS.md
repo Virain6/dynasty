@@ -137,3 +137,7 @@ Career milestones link to actual winning games 1, 50 and 100. Recompute after co
 - Best rates and closest rivalries use the selected shared minimum. Closest minimizes absolute win-loss difference divided by meetings. Reversed sides count toward the same matchup. Volume lists retain small samples.
 - Together compares the pair’s win percentage with each player's rate in all other games, including games against the partner. Subtract before rounding and report percentage points. Missing denominators have no rate or difference. These are descriptive comparisons. Common teammates have separate counts with each player and need never have played with both simultaneously.
 - Monthly points show cumulative filtered win percentage through each month played. A missing score contributes to results and streaks, never to scored margin. Corrections use the saved game sequence. Late entries still append until chronological insertion is supported.
+
+## P1 export integrity and P7 boundary
+
+Pagination is a display operation after competition ranking. Each summary page takes up to four records and three leaders, each Top Five page takes up to five eligible rows. Preserve all tied ranks and names across pages. Corrections, archival and restoration use the refreshed validated summary. Do not recompute ranks within a page. The [P7 plan](ROADMAP.md#final-polish-programme) supersedes earlier deferral of championship rules. No P1 leaderboard or viewer filter grants an official title.

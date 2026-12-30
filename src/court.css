@@ -204,3 +204,17 @@ main:has(.court) .tab-dock,
     font-size: 1.125rem;
   }
 }
+.court .court-recovery {
+  font-size: var(--small);
+  font-weight: 600;
+  color: var(--error);
+  margin: 0;
+}
+@media (orientation: landscape) and (max-height: 36rem) {
+  .court.scoreboard:has(.court-recovery) .score-grid strong {
+    font-size: min(calc(58vw / var(--digits)), 21dvh);
+  }
+  .court.watch:has(.court-recovery) .score-grid strong {
+    font-size: min(calc(66vw / var(--digits)), 43dvh);
+  }
+}

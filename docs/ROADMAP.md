@@ -63,19 +63,35 @@ Exit: derived outputs match independently calculated fixture data, table usable 
 
 ## Milestone 4 — Dedicated UI/UX Redesign and Branding
 
-Use [D1–D11](design/delivery.md) as design slices inside the product roadmap. D1 was approved and checkpointed locally at e7a51b0. [D2 navigation](D2-VERIFICATION.md) was approved at c0d8d6a. [D3 Home and Runs](D3-VERIFICATION.md) was approved at 99a4533. [D4 booking and attendance](D4-VERIFICATION.md) was approved at fad5a64. [D5 team generator](D5-VERIFICATION.md) was approved at cf4cabb. [D6 Run Mode](D6-VERIFICATION.md) was approved at 1d50df5. [D7 History and Recap](D7-VERIFICATION.md) was approved at fcf8d5e. [D8 Player Directory and Profiles](D8-VERIFICATION.md) was approved at caab686. [D9 Compare and Stats](D9-VERIFICATION.md) was approved at 6f82f31. [D10 Preferences](D10-VERIFICATION.md) is approved locally. Review each slice before advancing.
+Use [D1–D11](design/delivery.md) as design slices inside the product roadmap. D1 was approved and checkpointed locally at e7a51b0. [D2 navigation](D2-VERIFICATION.md) was approved at c0d8d6a. [D3 Home and Runs](D3-VERIFICATION.md) was approved at 99a4533. [D4 booking and attendance](D4-VERIFICATION.md) was approved at fad5a64. [D5 team generator](D5-VERIFICATION.md) was approved at cf4cabb. [D6 Run Mode](D6-VERIFICATION.md) was approved at 1d50df5. [D7 History and Recap](D7-VERIFICATION.md) was approved at fcf8d5e. [D8 Player Directory and Profiles](D8-VERIFICATION.md) was approved at caab686. [D9 Compare and Stats](D9-VERIFICATION.md) was approved at 6f82f31. [D10 Preferences](D10-VERIFICATION.md) was approved at 57e185d. [P1 safeguards](P1-VERIFICATION.md) were approved locally. P2–P12 precede D11. Review each slice before advancing.
 
 - M4A covers D1 foundations, device preferences from D10 and subsequently the D2 shell.
 - M4B covers the existing workflows in D3–D7, including calendar, unified attendance, generation, winner-first recording and history.
-- M4C covers D8 directory and profiles, D9 comparison and Stats, remaining D10 settings and D11 rehearsal. Directory extraction can accompany D2.
-- Optional M4D requires separate planning for claims, availability, rotation, advanced courtside features and live scoring. Keep predictive balancing in M5 and recurrence, achievements, official season rules, advanced combinations and sharing extensions in M6. Verify each release with D11 checks.
+- M4C covers D8 directory and profiles, D9 comparison and Stats and D10 settings. The final polish programme below follows these checkpoints. Claims, availability and shared live operations require separate planning.
 
-Review [UI feedback](UI-FEEDBACK.md) before redesigning the attendance flow.
+### Final polish programme
 
-- [ ] Review real event, recording and comparison workflows before choosing the visual identity.
-- [ ] Refine tokens, typography, iconography, responsive layout, motion and light/dark themes.
-- [ ] Polish fantasy-style tables, player cards, charts and navigation with original branding.
-- [ ] Verify accessibility, small-screen density and court-side speed against the functional baseline.
+The phase numbers below are separate from the earlier design audit priority labels and P01–P24 decision IDs. Follow the [feedback backlog](UI-FEEDBACK.md) and [asset inventory](DESIGN-ASSETS.md). P1 is complete. Hold P2 until the global specifications are finalized and implementation is authorized.
+
+| Phase | Scope and review gate |
+| --- | --- |
+| P1 — Functional safeguards | Recovery warning in all scoreboard orientations and modes, fresh share pagination, tied-leader continuation, consistent Home and Resume destinations. Keep approximate completion time. |
+| P2 — Global design system and branding | Validate M5-C geometry and icons, upright 03 wordmark, C2, tokens, typography, contrast, focus, touch sizes and production derivatives. Use accessible amber for non-blocking recovery warnings and reserve red primarily for errors and destructive actions. |
+| P3 — Login, Home and Runs | Signature login using existing Google flow, Summit Home crop, adaptive headline, useful group metric and timeline. |
+| P4 — Booking and Attendance | Clarify RSVP versus participation, duplicate warnings, dividers, controls and sheet affordances. |
+| P5 — Team Generator and Run Mode | Refine locks, uneven grid, player availability wording, recovery, reset safety and courtside reach. |
+| P6 — History, Recaps and Share graphics | Improve game hierarchy and integrate Summit, Valley and Ascent exports. Refine continuation-page composition with approved photography and branding. Preserve dynamic data, all pages and explicit sharing. No assumed awards. |
+| P7 — Championship and achievement functionality | Separate functional approval and checkpoint. Establish rules, source links, corrections, revision history and data requirements before title UI integration. |
+| P8 — Player Directory, Profiles and Legacy | Directory sheet, Ascent profile crop, readable records, recent form and earned achievements from approved P7 results. |
+| P9 — Compare and Stats | Arena crop, long opposing names, Change players, leader hierarchy, trends, matrix and official standings separated from viewer filters. |
+| P10 — Preferences and cross-screen consistency | Theme previews, motion controls, versioned footer and concise copy. Verify consistent official title indicators including gameplay. |
+| P11 — Motion and interaction feedback | Add purposeful feedback with OS and device reduction, no input delays, optional haptics only after review. |
+| P12 — Final visual review | Compare actual screens and PNGs with the boards in both themes, including long names, title counts, small phones, landscape and large text. |
+| D11 — Release rehearsal | Separate authorization. Isolated integrity and concurrency checks, installed PWA updates, native sharing, accessibility, old clients, security and recovery rehearsal. |
+
+**P7 planning boundary.** Inaugural season 2027, Toronto calendar, provisional January 1–7 and first official award January 8, 2028. Use regular players with 50+ credited games and participation in at least the ceiling of 40% of completed runs. Compare unrounded win rate, wins, then head-to-head with at least five opposing meetings. Share unresolved titles. Keep prior crowns during review, explain decisions and retain corrections. No personal filter influences official results. Resolve multi-way head-to-head, undefeated-run minimum, streak boundaries and non-title tiers before implementation. Review historical eligibility and storage needs separately. Reserve the full gold C2 and ×N for official champions only.
+
+Plan the full earned-only catalogue from branding-assets/achievements.md. Career wins 1/50/100/250/500/1,000, streaks 5/10/15, undefeated and ten-win runs, partnership wins 25/50/100/250, and season, consecutive, three-peat and five-time titles. Credit actual players once, include winner-only games, exclude archives and recompute on corrections. See the local championship package for Concept D, season and Legacy views, and the 1080×1920 export.
 
 Exit: a coherent Yahoo Fantasy-inspired experience preserves established flows, accessibility and data semantics.
 
@@ -89,8 +105,8 @@ Exit: predictions are offered only when supported by validated data.
 
 ## Milestone 6 — Engagement, Awards and Additional Features
 
-- [ ] Evaluate awards, recaps, observed chemistry, trio/lineup records and optional extras.
-- [ ] Prioritize duplication, recurrence, rematch and profile customization based on real use.
+- [ ] Evaluate engagement and extras beyond the approved P7 catalogue and existing analytics.
+- [ ] Prioritize recurrence, further sharing and profile customization based on real use.
 
 Exit: opt-in additions preserve fast recording, historical accuracy and transparent sample sizes.
 

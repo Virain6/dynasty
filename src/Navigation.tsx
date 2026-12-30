@@ -1,4 +1,4 @@
-import { activeCourt } from "./courtStorage";
+import { resumeRuns } from "./courtStorage";
 import {
   createContext,
   useContext,
@@ -9,7 +9,7 @@ import {
 } from "react";
 import { Link, useLocation, useNavigationType } from "react-router";
 import { House, UsersRound, ChartNoAxesColumn, ArrowRight } from "lucide-react";
-import { schedule, type Snapshot } from "./domain";
+import { zone, type Snapshot } from "./domain";
 
 function Hoop() {
   return (
@@ -118,19 +118,74 @@ export function Navigation({
     };
     // Query-only changes (profiles, appearance and calendar) manage their own focus.
   }, [scrollKey, blocked]);
-  const court = !blocked && activeCourt(data.group_id, data.events);
-  const live =
-    court ||
-    (!blocked &&
-      schedule(data.events).next.find((e) => e.status === "in_progress")?.id);
-  const onLive = live && pathname === "/runs/" + live;
+  const runs = blocked ? [] : resumeRuns(data.group_id, data.events);
+  const first = runs[0];
+  const sheet = useRef<HTMLDialogElement>(null);
+  const multiple = runs.length > 1;
   return (
     <div className="tab-dock">
-      {live && !onLive && (
-        <Link className="resume" to={"/runs/" + live + (court ? "?court" : "")}>
-          <span>Resume run</span>
-          <ArrowRight aria-hidden />
-        </Link>
+      {multiple ? (
+        <>
+          <button
+            className="resume"
+            aria-label="Resume run"
+            aria-haspopup="dialog"
+            onClick={() => sheet.current?.showModal()}
+          >
+            Resume run <span>{runs.length} active ›</span>
+          </button>
+          <dialog
+            ref={sheet}
+            className="resume-sheet"
+            aria-labelledby="resume-title"
+          >
+            <div className="row">
+              <h2 id="resume-title">Resume run</h2>
+              <button onClick={() => sheet.current?.close()}>Cancel</button>
+            </div>
+            {runs.map(({ event, local, to }, i) => (
+              <Link
+                key={event.id}
+                to={to}
+                onClick={() => sheet.current?.close()}
+              >
+                <span>
+                  {event.title}
+                  <small>
+                    {[
+                      event.location,
+                      new Date(event.starts_at).toLocaleString("en-CA", {
+                        timeZone: zone,
+                        month: "short",
+                        day: "numeric",
+                        hour: "numeric",
+                        minute: "2-digit",
+                      }),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </small>
+                </span>
+                <span>
+                  {local
+                    ? i === 0
+                      ? "Last played"
+                      : "On this device"
+                    : "Overview"}{" "}
+                  ›
+                </span>
+              </Link>
+            ))}
+          </dialog>
+        </>
+      ) : (
+        first &&
+        pathname !== "/runs/" + first.event.id && (
+          <Link className="resume" to={first.to}>
+            <span>Resume run</span>
+            <ArrowRight aria-hidden />
+          </Link>
+        )
       )}
       <nav aria-label="Main">
         {tabs.map(({ path, label, Icon }) => {

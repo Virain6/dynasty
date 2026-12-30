@@ -1,8 +1,14 @@
 import photo from "./summit.jpg";
 import { zone, type Booking } from "./domain";
-import { recordText, percent, type Summary } from "./recap";
+import {
+  recordText,
+  percent,
+  type Summary,
+  sharePages,
+  shareRows,
+  type Format,
+} from "./recap";
 
-export type Format = "Run summary" | "Top five" | "Player performance";
 export function stamp(event: Booking) {
   return [
     new Date(event.starts_at).toLocaleDateString("en-US", {
@@ -23,6 +29,10 @@ export async function poster(
   player: string,
   page: number,
 ) {
+  const pages = sharePages(s, format);
+  if (!Number.isInteger(page) || page < 0 || page >= pages)
+    throw Error("Invalid share page");
+  const rows = shareRows(s, page);
   const image = new Image();
   image.src = photo;
   const display = '"Barlow Condensed"',
@@ -106,11 +116,8 @@ export async function poster(
     text(date, 64, 406, 44, blue, 940, body);
     text(
       "RANKED BY WINS" +
-        (s.top.length > 5
-          ? "   /   TIES INCLUDED   ·   " +
-            (page + 1) +
-            " OF " +
-            Math.ceil(s.top.length / 5)
+        (pages > 1
+          ? "   /   TIES INCLUDED   ·   " + (page + 1) + " OF " + pages
           : ""),
       64,
       494,
@@ -119,7 +126,7 @@ export async function poster(
     );
     for (const [i, label] of ["#", "PLAYER", "W–L", "WIN %"].entries())
       text(label, [64, 160, 755, 1010][i], 620, 49, green, 210, display, i > 1);
-    s.top.slice(page * 5, page * 5 + 5).forEach((p, i) => {
+    rows.top.forEach((p, i) => {
       const y = 737 + i * 121;
       text(String(p.rank).padStart(2, "0"), 64, y, 66, blue, 80, numeric);
       text(p.name, 160, y, 55, cream, 430, body);
@@ -138,40 +145,46 @@ export async function poster(
     text("/", 508, 580, 89, green);
     text(String(s.count), 591, 591, 139, blue, 165, numeric);
     text(s.count === 1 ? "GAME" : "GAMES", 780, 584, 72, cream, 235);
-    const rows = s.records.length ? s.records : s.board;
-    text(
-      s.records.length
-        ? "TEAM RECORDS" + (rows.length > 4 ? " · FIRST 4" : "")
-        : "PLAYER RECORDS" + (rows.length > 4 ? " · FIRST 4" : ""),
-      64,
-      726,
-      64,
-      green,
-    );
-    rows.slice(0, 4).forEach((r, i) => {
-      text(r.name, 64, 813 + i * 77, 56, cream, 610, body);
-      text(recordText(r), 906, 813 + i * 77, 58, blue, 196, numeric, true);
-    });
-    text(
-      "MOST WINS" +
-        (s.leaders.length > 1 ? " · " + s.leaders.length + " TIED" : ""),
-      64,
-      1160,
-      62,
-      green,
-    );
-    text(
-      s.leaders.length > 3
-        ? s.leaders[0].w + " WINS EACH"
-        : s.leaders.map((p) => p.name).join(" / "),
-      64,
-      1258,
-      74,
-      cream,
-      s.leaders.length > 3 ? 920 : 710,
-    );
-    if (s.leaders.length <= 3)
-      text(s.leaders[0].w + " W", 1010, 1258, 70, blue, 190, numeric, true);
+    if (pages > 1)
+      text(page + 1 + " / " + pages, 1010, 101, 46, cream, 240, body, true);
+    if (rows.records.length) {
+      text(
+        s.records.length ? "TEAM RECORDS" : "PLAYER RECORDS",
+        64,
+        701,
+        56,
+        green,
+      );
+      rows.records.forEach((r, i) => {
+        text(r.name, 64, 772 + i * 70, 50, cream, 715, body);
+        text(recordText(r), 1010, 772 + i * 70, 53, blue, 190, numeric, true);
+      });
+    }
+    if (rows.leaders.length) {
+      const y = rows.records.length ? 1068 : 730;
+      text(
+        "MOST WINS" +
+          (s.leaders.length > 1 ? " · " + s.leaders.length + " TIED" : ""),
+        64,
+        y,
+        54,
+        green,
+      );
+      rows.leaders.forEach((leader, i) => {
+        const baseline = y + 70 + i * 69;
+        text(
+          String(leader.rank).padStart(2, "0"),
+          64,
+          baseline,
+          48,
+          blue,
+          68,
+          numeric,
+        );
+        text(leader.name, 163, baseline, 50, cream, 665, body);
+        text(leader.w + " W", 1010, baseline, 52, blue, 159, numeric, true);
+      });
+    }
   }
   return new Promise<Blob>((resolve, reject) =>
     canvas.toBlob(

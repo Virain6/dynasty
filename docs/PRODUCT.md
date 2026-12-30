@@ -137,3 +137,9 @@ Stats opens on current Toronto season standings. Offer other seasons and existin
 ## D10 personal preferences
 
 Open Settings from the account icon. My account shows available Google account details and sign-out, with an unlinked player status. Basketball sets personal defaults for new bookings on this device. More options can override generation, rotation suggestions and scoring buttons during creation. Reset restores future defaults only. Appearance remains device-wide. Group Administration is a disabled Coming soon row. No account details imply player ownership.
+
+## P1 safeguards
+
+A recoverable local game can make a scheduled run resumable. Home features the first Resume destination. Multiple active destinations offer explicit selection. No setup-only draft promotes an otherwise scheduled booking. The 48-hour recap cutoff uses scheduled end or, if absent, start time as an approximation. Scorekeeper and spectator views show a local recovery warning on failed draft storage. Scores can still be adjusted and submitted.
+
+Share previews revalidate page bounds when results change. All tied leaders and record rows remain available through continuation pages. See the [P1 verification report](P1-VERIFICATION.md). Championship and achievement expansion is planned for [P7](ROADMAP.md#final-polish-programme), subject to its own approval.

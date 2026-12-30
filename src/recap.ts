@@ -80,3 +80,21 @@ export function summarizeRun(play: Play, event: Booking, group: string) {
   };
 }
 export type Summary = ReturnType<typeof summarizeRun>;
+
+export type Format = "Run summary" | "Top five" | "Player performance";
+export function sharePages(s: Summary, format: Format) {
+  if (format === "Player performance") return 1;
+  if (format === "Top five") return Math.ceil(s.top.length / 5);
+  return Math.max(
+    Math.ceil((s.records.length || s.board.length) / 4),
+    Math.ceil(s.leaders.length / 3),
+  );
+}
+export function shareRows(s: Summary, page: number) {
+  const rows = s.records.length ? s.records : s.board;
+  return {
+    records: rows.slice(page * 4, page * 4 + 4),
+    leaders: s.leaders.slice(page * 3, page * 3 + 3),
+    top: s.top.slice(page * 5, page * 5 + 5),
+  };
+}

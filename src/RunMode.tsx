@@ -466,6 +466,11 @@ export function RunMode({
             {d.phase === "score" ? "Spectator view" : "Scorekeeper"}
           </button>
         </div>
+        {!storage && (
+          <p role="alert" className="court-recovery">
+            Recovery unavailable. Keep this tab open until you save.
+          </p>
+        )}
         <div className="score-grid">
           {(d.reverse ? [1, 0] : indices).map((i) => (
             <div key={i} data-color={d.slots[i] < 0 ? i : d.slots[i]}>

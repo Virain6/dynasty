@@ -69,3 +69,8 @@ Use the approved local package at `docs/design/share-assets/README.md` unchanged
 - Refine Reduce motion while keeping accessible controls and respecting the operating system preference.
 - Pair the approved wordmark with the application version and build identifier in the Settings footer.
 - Shorten the Basketball explanation while keeping the difference between personal defaults and saved run details clear.
+
+## P1 approval follow-up
+
+- P2 · Use amber for non-blocking recovery warnings in both themes. Pair sufficient contrast with clear warning text so colour alone never conveys urgency. Reserve red primarily for errors and destructive actions.
+- P6 · Improve continuation-page composition using approved photography and branding. Check both sparse final pages and dense ties while preserving every name, shared rank and export dimension.

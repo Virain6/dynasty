@@ -465,3 +465,53 @@ main:has(.app-page-title) fieldset[tabindex] > section:not(.directory) {
     font-size: var(--meta-size);
   }
 }
+button.resume {
+  width: 100%;
+  border-radius: 0;
+}
+body:has(.resume-sheet[open]) {
+  overflow: hidden;
+}
+.resume-sheet {
+  background: var(--surface);
+  color: var(--ink);
+  width: min(100%, 40rem);
+  max-width: 100%;
+  max-height: 75dvh;
+  margin: auto auto 0;
+  overscroll-behavior: contain;
+  padding: var(--md) var(--gutter) calc(var(--lg) + env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+}
+.resume-sheet::backdrop {
+  background: #03100fc4;
+}
+.resume-sheet h2 {
+  font: 700 var(--page-size)/1 var(--font-display);
+  text-transform: uppercase;
+}
+.resume-sheet a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+  min-height: var(--target);
+  padding-block: var(--md);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.resume-sheet small {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+  margin-top: var(--xs);
+}
+.resume-sheet a span:last-child {
+  text-align: right;
+  color: var(--action);
+  font-size: var(--small);
+  flex-shrink: 0;
+  max-width: 40%;
+}

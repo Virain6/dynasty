@@ -1,3 +1,4 @@
+import { resumeRuns } from "./courtStorage";
 import { ArrowRight, Plus } from "lucide-react";
 import { Link } from "react-router";
 import { confirmed, zone, type Snapshot } from "./domain";
@@ -22,9 +23,11 @@ export function Home({
   now: number;
   create: string;
 }) {
+  const active = resumeRuns(data.group_id, data.events);
   const { event, last, upcoming, live, dayOf, recap } = context(
     data.events,
     now,
+    active[0]?.event,
   );
   const start = event && new Date(event.starts_at);
   const { league, error, retry } = useStats(data, "All Time", "", "");
@@ -50,7 +53,11 @@ export function Home({
   );
   const latest = games.filter((g) => g.event_id === last?.id).at(-1);
   const title = live
-    ? "In progress"
+    ? active.length > 1
+      ? active.length +
+        " active runs · " +
+        (active[0].local ? "Last played" : "Earliest start")
+      : "In progress"
     : dayOf
       ? "Game day"
       : recap
