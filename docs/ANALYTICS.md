@@ -141,3 +141,11 @@ Career milestones link to actual winning games 1, 50 and 100. Recompute after co
 ## P1 export integrity and P7 boundary
 
 Pagination is a display operation after competition ranking. Each summary page takes up to four records and three leaders, each Top Five page takes up to five eligible rows. Preserve all tied ranks and names across pages. Corrections, archival and restoration use the refreshed validated summary. Do not recompute ranks within a page. The [P7 plan](ROADMAP.md#final-polish-programme) supersedes earlier deferral of championship rules. No P1 leaderboard or viewer filter grants an official title.
+
+## P3 · Home
+
+Last run and Last 10 select the latest one or ten completed Toronto sessions by scheduled end (start if absent), including empty sessions when selecting the window. Season uses the Toronto start year. All time uses the existing league sample. Count only distinct runs represented by valid games, distinct games and distinct credited player IDs. This selector affects only group performance. Player last-ten form still counts games.
+
+Count close results as absolute margins of at most three points divided by scored games. Display both counts. Average margin is the mean absolute margin to one decimal. Closest finish is the minimum. Winner-only results contribute to records and streaks but never margins. Preserve joint leaders. Omit streaks shorter than two. Group insights prioritize close results, streaks and average margin, then wins and participation. Recent recap prioritizes wins, streaks and closest finish, then participation. Cap each at three and suppress duplicate highlights for the same sample where possible.
+
+Season leaders use existing unrounded win rates, shared ranks through place five and the selected individual minimum (default ten). A viewing threshold cannot award titles. Recap and draw standings use actual games and recorded source revisions. No official championships or inferred member statistics.

@@ -1,3 +1,4 @@
+import { StartRun } from "./runActions";
 import { SectionTabs, Warning } from "./Precision";
 import { resumeRuns } from "./courtStorage";
 import { useLocation } from "react-router";
@@ -165,6 +166,7 @@ export function RunDetails(
               )}
             </>
           ) : null}
+          {e.status === "scheduled" && <StartRun {...props} />}
           {!current && !finished && e.status !== "cancelled" && (
             <Link className="text-link" to={root + "?court"}>
               Run Mode →

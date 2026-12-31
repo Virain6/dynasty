@@ -70,7 +70,11 @@ export function Navigation({
   const { pathname, search, state } = useLocation();
   const type = useNavigationType();
   const active = destination(pathname);
-  const scrollKey = pathname.startsWith("/players/") ? "/players" : pathname;
+  const scrollKey = pathname.startsWith("/players/")
+    ? "/players"
+    : pathname === "/runs"
+      ? pathname + ":" + (new URLSearchParams(search).get("list") ?? "")
+      : pathname;
   const [last, setLast] = useState<Record<string, string>>({});
   const offsets = useRef(new Map<string, number>());
   const params = new URLSearchParams(search);
@@ -120,20 +124,63 @@ export function Navigation({
     // Query-only changes (profiles, appearance and calendar) manage their own focus.
   }, [scrollKey, blocked]);
   const runs = blocked ? [] : resumeRuns(data.group_id, data.events);
+  return (
+    <div className="tab-dock">
+      {pathname !== "/" && <Resume runs={runs} />}
+      <nav aria-label="Main">
+        {tabs.map(({ path, label, Icon }) => {
+          const current = active === path;
+          return (
+            <Link
+              key={path}
+              className={current ? "active" : undefined}
+              aria-current={current ? "page" : undefined}
+              to={current ? path : (last[path] ?? path)}
+              state={{ tab: !current }}
+              onClick={() => {
+                if (current && pathname === path) window.scrollTo(0, 0);
+              }}
+            >
+              <Icon aria-hidden />
+              <span>{label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}
+
+export function Resume({
+  runs,
+  home = false,
+  label = "Resume run",
+}: {
+  runs: ReturnType<typeof resumeRuns>;
+  home?: boolean;
+  label?: string;
+}) {
+  const { pathname } = useLocation();
   const first = runs[0];
   const sheet = useRef<HTMLDialogElement>(null);
   const multiple = runs.length > 1;
   return (
-    <div className="tab-dock">
+    <>
       {multiple ? (
         <>
           <button
-            className="resume"
-            aria-label="Resume run"
+            className={home ? "action" : "resume"}
+            aria-label={home ? "Choose run" : "Resume run"}
             aria-haspopup="dialog"
             onClick={() => sheet.current?.showModal()}
           >
-            Resume run <span>{runs.length} active ›</span>
+            {home ? (
+              "Choose run →"
+            ) : (
+              <>
+                Resume run <span>{runs.length} active ›</span>
+              </>
+            )}
           </button>
           <Sheet
             ref={sheet}
@@ -182,32 +229,12 @@ export function Navigation({
       ) : (
         first &&
         pathname !== "/runs/" + first.event.id && (
-          <Link className="resume" to={first.to}>
-            <span>Resume run</span>
+          <Link className={home ? "action" : "resume"} to={first.to}>
+            <span>{label}</span>
             <ArrowRight aria-hidden />
           </Link>
         )
       )}
-      <nav aria-label="Main">
-        {tabs.map(({ path, label, Icon }) => {
-          const current = active === path;
-          return (
-            <Link
-              key={path}
-              className={current ? "active" : undefined}
-              aria-current={current ? "page" : undefined}
-              to={current ? path : (last[path] ?? path)}
-              state={{ tab: !current }}
-              onClick={() => {
-                if (current && pathname === path) window.scrollTo(0, 0);
-              }}
-            >
-              <Icon aria-hidden />
-              <span>{label}</span>
-            </Link>
-          );
-        })}
-      </nav>
-    </div>
+    </>
   );
 }

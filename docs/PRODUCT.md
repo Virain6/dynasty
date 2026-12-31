@@ -18,6 +18,8 @@ Attendance, soft teams, participants and authentication are supporting concepts,
 
 ## 3. Home
 
+Follow the [approved P3 states](design/P3-LOGIN-HOME-RUNS.md). Use Toronto dates and keep overdue scheduled bookings actionable on the same day. Offer Start run from 30 minutes before game time on game day, with manual start available in the overview. Never automatically start, end or repeat a run. A suggestion opens an editable booking. Membership does not imply a player identity.
+
 - Prioritize an active run, today’s upcoming booking, a completion within 48 hours, the next booking and finally an invitation to schedule. Keep the next booking accessible after a recent run. Full lists live under Runs.
 - Show event title, date/time, optional location, confirmed attendance count; previous events also show recorded game count.
 - Open the same event detail screen from any entry point.
@@ -140,6 +142,6 @@ Open Settings from the account icon. My account shows available Google account d
 
 ## P1 safeguards
 
-A recoverable local game can make a scheduled run resumable. Home features the first Resume destination. Multiple active destinations offer explicit selection. No setup-only draft promotes an otherwise scheduled booking. The 48-hour recap cutoff uses scheduled end or, if absent, start time as an approximation. Scorekeeper and spectator views show a local recovery warning on failed draft storage. Scores can still be adjusted and submitted.
+A recoverable local game can make a scheduled run resumable. Home offers direct resume for one destination and a chooser for multiple runs. Multiple active destinations offer explicit selection. No setup-only draft promotes an otherwise scheduled booking. The 48-hour recap cutoff uses scheduled end or, if absent, start time as an approximation. Scorekeeper and spectator views show a local recovery warning on failed draft storage. Scores can still be adjusted and submitted.
 
 Share previews revalidate page bounds when results change. All tied leaders and record rows remain available through continuation pages. See the [P1 verification report](P1-VERIFICATION.md). Championship and achievement expansion is planned for [P7](ROADMAP.md#final-polish-programme), subject to its own approval.

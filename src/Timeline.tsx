@@ -1,27 +1,13 @@
-import { Sheet } from "./Precision";
+import { Sheet, SectionTabs } from "./Precision";
 import { Temporal } from "@js-temporal/polyfill";
-import { useMemo, useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { Link, useSearchParams } from "react-router";
-import {
-  Plus,
-  Info,
-  Users,
-  Pencil,
-  Copy,
-  Share,
-  CircleX,
-  ChevronLeft,
-  ChevronRight,
-  ChevronDown,
-  Ellipsis,
-  X,
-} from "lucide-react";
+import { Plus, ChevronLeft, ChevronRight, Ellipsis, X } from "lucide-react";
 import {
   confirmed,
   month,
   local,
   schedule,
-  statuses,
   today,
   zone,
   type Booking,
@@ -30,265 +16,477 @@ import type { Screen } from "./useRuns";
 import { useTabValue } from "./Navigation";
 import { Home } from "./Home";
 import { useStats } from "./stats/useStats";
-
+import { resumeRuns, courtKey, recall } from "./courtStorage";
+import { transition } from "./runActions";
 const day = (e: Booking) => local(e.starts_at).slice(0, 10);
-const time = new Intl.DateTimeFormat("en-US", {
-  timeZone: zone,
-  hour: "numeric",
-  minute: "2-digit",
-});
+const time = (e: Booking) =>
+  new Intl.DateTimeFormat("en-US", {
+    timeZone: zone,
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(e.starts_at));
 export function Schedule({
   calendar,
   ...props
 }: Screen & { calendar?: boolean }) {
   const [now, tick] = useState(Date.now);
   useEffect(() => {
-    const id = setInterval(() => tick(Date.now()), 15000);
-    return () => clearInterval(id);
-  }, []);
+    let timer: number;
+    function update() {
+      clearTimeout(timer);
+      const t = Date.now();
+      tick(t);
+      const boundaries = props.data.events
+        .flatMap((e) => [
+          Date.parse(e.starts_at) - 1800000,
+          Date.parse(e.starts_at),
+          Date.parse(e.ends_at ?? e.starts_at) + 48 * 3600000 + 1,
+        ])
+        .filter((n) => n > t);
+      timer = window.setTimeout(
+        update,
+        Math.min(60000 - (t % 60000), ...boundaries.map((n) => n - t)),
+      );
+    }
+    update();
+    document.addEventListener("visibilitychange", update);
+    window.addEventListener("focus", update);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", update);
+      window.removeEventListener("focus", update);
+    };
+  }, [props.data]);
   return calendar ? (
     <Timeline {...props} now={now} />
   ) : (
-    <Home data={props.data} now={now} create={"/runs/new?day=" + today()} />
+    <Home {...props} now={now} create={"/runs/new?day=" + today()} />
   );
 }
-
+export function calendarDays(date: Temporal.PlainDate, expanded: boolean) {
+  const first = expanded ? date.with({ day: 1 }) : date;
+  const start = first.subtract({ days: first.dayOfWeek - 1 });
+  const count = expanded
+    ? Math.max(35, Math.ceil((first.dayOfWeek - 1 + first.daysInMonth) / 7) * 7)
+    : 7;
+  return Array.from({ length: count }, (_, i) => start.add({ days: i }));
+}
+function Calendar({
+  date,
+  events,
+  choose,
+  create,
+}: {
+  date: Temporal.PlainDate;
+  events: Booking[];
+  choose: (v?: string) => void;
+  create: string;
+}) {
+  const [expanded, expand] = useTabValue("runs.month", false);
+  const touch = useRef([0, 0]),
+    value = date.toString();
+  const step = (i: number) =>
+    choose(date.add(expanded ? { months: i } : { weeks: i }).toString());
+  const marked = new Map<string, Booking[]>();
+  for (const e of events)
+    if (e.status !== "cancelled") {
+      const d = day(e);
+      if (!marked.has(d)) marked.set(d, []);
+      marked.get(d)!.push(e);
+    }
+  const name = date.toLocaleString("en-US", { month: "long" });
+  return (
+    <div
+      className="strip"
+      onTouchStart={(e) => {
+        const p = e.touches[0];
+        touch.current = [p.clientX, p.clientY];
+      }}
+      onTouchEnd={(e) => {
+        const p = e.changedTouches[0],
+          dx = p.clientX - touch.current[0];
+        if (Math.abs(dx) > Math.max(60, Math.abs(p.clientY - touch.current[1])))
+          step(dx < 0 ? 1 : -1);
+      }}
+    >
+      <div className="forest">
+        <h1 className="eyebrow">Runs</h1>
+        <div className="row">
+          <button
+            className={"month" + (name.length > 7 ? " long" : "")}
+            aria-expanded={expanded}
+            onClick={() => expand(!expanded)}
+          >
+            {name} <span>{date.year}</span>
+          </button>
+          <button onClick={() => choose()}>Today</button>
+          <Link className="plus" aria-label="Create run" to={create}>
+            <Plus />
+          </Link>
+        </div>
+      </div>
+      <div className="calendar">
+        {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((n) => (
+          <span key={n}>{n}</span>
+        ))}
+        {calendarDays(date, expanded).map((d) => {
+          const iso = d.toString(),
+            entries = marked.get(iso) ?? [],
+            current = iso === today();
+          return (
+            <button
+              key={iso}
+              aria-current={current ? "date" : undefined}
+              aria-label={
+                d.toLocaleString("en-US", { dateStyle: "full" }) +
+                ", " +
+                entries.length +
+                (entries.length === 1 ? " run" : " runs") +
+                (current ? ", today" : "")
+              }
+              aria-description={
+                entries.map((e) => e.status.replace("_", " ")).join(", ") ||
+                undefined
+              }
+              aria-pressed={iso === value}
+              className={d.month !== date.month ? "adjacent" : ""}
+              onClick={() => choose(iso)}
+            >
+              {d.day}
+              <span aria-hidden>
+                {entries.slice(0, 3).map((e) => (
+                  <i key={e.id} className={e.status}>
+                    ●
+                  </i>
+                ))}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="row">
+        <button
+          aria-label={"Previous " + (expanded ? "month" : "week")}
+          onClick={() => step(-1)}
+        >
+          <ChevronLeft size={20} />
+        </button>
+        <button aria-expanded={expanded} onClick={() => expand(!expanded)}>
+          {expanded ? "Show week ⌃" : "Show month ⌄"}
+        </button>
+        <button
+          aria-label={"Next " + (expanded ? "month" : "week")}
+          onClick={() => step(1)}
+        >
+          <ChevronRight size={20} />
+        </button>
+      </div>
+    </div>
+  );
+}
 function Timeline({ data, save, now }: Screen & { now: number }) {
   const [params, set] = useSearchParams();
-  const selected = params.get("day") ?? "";
   let date = Temporal.PlainDate.from(today());
   try {
-    if (/^\d{4}-\d\d-\d\d$/.test(selected))
-      date = Temporal.PlainDate.from(selected);
+    const raw = params.get("day");
+    if (raw && /^\d{4}-\d\d-\d\d$/.test(raw))
+      date = Temporal.PlainDate.from(raw);
   } catch {
-    /* invalid day falls back to today */
+    /* invalid day uses today */
   }
   const value = date.toString(),
-    grid = month(value);
-  const [expanded, expand] = useTabValue("runs.month", false);
-  const [all, showAll] = useTabValue("runs.all", false);
-  const [active, open] = useState<Booking>();
-  const sheet = useRef<HTMLDialogElement>(null);
-  const touch = useRef<number>(0);
-  const timer = useRef<number | undefined>(undefined);
+    create = "/runs/new?day=" + value;
+  const list = params.get("list"),
+    full = list === "upcoming" || list === "history";
+  const [expanded, expand] = useTabValue("runs.expanded", "");
+  const [selected, open] = useState("");
+  const active = data.events.find(
+    (e) => e.id === selected && e.status !== "cancelled",
+  );
+  const sheet = useRef<HTMLDialogElement>(null),
+    timer = useRef<number | undefined>(undefined),
+    origin = useRef([0, 0]);
   const [notice, notify] = useState("");
   const { league, error, retry } = useStats(data, "All Time", "", "");
+  const players = useMemo(() => {
+    const map = new Map<string, Set<string>>();
+    for (const g of league?.games ?? []) {
+      const ids = map.get(g.event_id) ?? new Set<string>();
+      for (const p of [...g.a, ...g.b]) ids.add(p);
+      map.set(g.event_id, ids);
+    }
+    return map;
+  }, [league]);
   useEffect(() => {
     if (active) sheet.current?.showModal();
+    else sheet.current?.close();
   }, [active]);
   useEffect(() => {
-    const scroll = () => {
-      if (window.scrollY > 100) expand(false);
-      clearTimeout(timer.current);
-    };
-    window.addEventListener("scroll", scroll);
+    const stop = () => clearTimeout(timer.current);
+    window.addEventListener("scroll", stop);
     return () => {
-      window.removeEventListener("scroll", scroll);
-      clearTimeout(timer.current);
+      stop();
+      window.removeEventListener("scroll", stop);
     };
-  }, [expand]);
-  const participation = useMemo(() => {
-    const byRun = new Map<string, Set<string>>();
-    for (const g of league?.games ?? []) {
-      const ids = byRun.get(g.event_id) ?? new Set<string>();
-      for (const id of [...g.a, ...g.b]) ids.add(id);
-      byRun.set(g.event_id, ids);
-    }
-    return byRun;
-  }, [league]);
-  const days = expanded
-    ? grid.days
-    : Array.from({ length: 7 }, (_, i) =>
-        date.add({ days: i + 1 - date.dayOfWeek }).toString(),
-      );
-  const booked = new Set(data.events.map(day));
-  const choose = (day?: string) => set(day ? { day } : {}, { replace: true });
-  const step = (n: number) =>
-    choose(date.add(expanded ? { months: n } : { weeks: n }).toString());
+  }, []);
   const { next, previous } = schedule(data.events, now);
-  const matches = (e: Booking) => value === selected && day(e) === value;
-  const upcoming = next.filter((e) => !matches(e));
-  const history = previous.filter((e) => !matches(e));
+  // Keep overdue bookings on today's list while a member can still start them.
+  const overdue = previous.filter(
+    (e) => e.status === "scheduled" && day(e) === today(),
+  );
+  next.push(...overdue.reverse());
+  const matches = (e: Booking) => value === day(e);
+  const chosen = data.events
+    .filter(matches)
+    .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+  const upcoming = next.filter((e) => full || !matches(e));
+  const history = previous.filter(
+    (e) => !overdue.includes(e) && (full || !matches(e)),
+  );
   const months = new Map<string, Booking[]>();
   for (const e of history) {
     const key = day(e).slice(0, 7);
     if (!months.has(key)) months.set(key, []);
     months.get(key)!.push(e);
   }
-  const create = "/runs/new?day=" + value;
+  const route = (view: string) =>
+    "?day=" + value + (view ? "&list=" + view : "");
   function actions(e: Booking) {
     notify("");
-    open(e);
+    open(e.id);
   }
-  function row(e: Booking) {
-    const start = Temporal.PlainDate.from(day(e));
-    const past =
-      e.status === "completed" ||
-      (e.status === "scheduled" && Date.parse(e.starts_at) < now);
-    const players = participation.get(e.id)?.size;
-    return (
-      <div key={e.id} className="booking">
-        <Link
-          to={"/runs/" + e.id}
-          onPointerDown={(ev) => {
-            if (ev.button === 0)
-              timer.current = window.setTimeout(() => actions(e), 550);
-          }}
-          onPointerUp={() => clearTimeout(timer.current)}
-          onPointerCancel={() => clearTimeout(timer.current)}
-          onPointerLeave={() => clearTimeout(timer.current)}
-          onContextMenu={(ev) => {
-            ev.preventDefault();
-            actions(e);
-          }}
-          onClick={(ev) => {
-            if (active) ev.preventDefault();
-          }}
+  function rows(events: Booking[], single = false) {
+    return events.map((e, i) => {
+      const d = Temporal.PlainDate.from(day(e)),
+        [clock, ampm] = time(e).split(" ");
+      const done = e.status === "completed",
+        cancel = e.status === "cancelled",
+        live = e.status === "in_progress";
+      const going = confirmed(data, e.id).length,
+        maybe = data.attendance.filter(
+          (a) => a.event_id === e.id && a.status === "maybe",
+        ).length;
+      const extra =
+        maybe + " maybe · " + e.target_team_size + "v" + e.target_team_size;
+      const meta = [
+        !single && time(e),
+        e.location,
+        cancel
+          ? "Cancelled"
+          : done
+            ? e.game_count +
+              " games" +
+              (players.has(e.id)
+                ? " · " + players.get(e.id)!.size + " players"
+                : "")
+            : live
+              ? "In progress · " + e.game_count + " recorded games"
+              : going +
+                " going" +
+                (day(e) === today()
+                  ? " · " + extra
+                  : Date.parse(e.starts_at) < now
+                    ? " · Incomplete"
+                    : ""),
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      const path = "/runs/" + e.id;
+      return (
+        <div
+          className={
+            "booking " +
+            e.status +
+            (events[i + 1] && day(events[i + 1]) === day(e) ? " rail" : "")
+          }
+          key={e.id}
         >
           <time dateTime={e.starts_at}>
-            {start.toLocaleString("en-US", { weekday: "short" })}
-            <b>{start.day}</b>
-            {start.toLocaleString("en-US", { month: "short" })}
+            {single ? (
+              <>
+                {clock}
+                <small>{ampm}</small>
+              </>
+            ) : (
+              <>
+                <small>{d.toLocaleString("en-US", { weekday: "short" })}</small>
+                {d.day}
+                <small>{d.toLocaleString("en-US", { month: "short" })}</small>
+              </>
+            )}
           </time>
-          <div>
-            <h3>{e.location || e.title}</h3>
-            {e.location && <small>{e.title}</small>}
-            <p>
-              {past
-                ? e.game_count +
-                  " games" +
-                  (players ? " · " + players + " players" : "")
-                : time.format(new Date(e.starts_at)) +
-                  (e.ends_at ? " – " + time.format(new Date(e.ends_at)) : "")}
-            </p>
-            <p>
-              {past && e.status === "scheduled"
-                ? "Incomplete"
-                : e.status === "scheduled"
-                  ? confirmed(data, e.id).length + " attending"
-                  : statuses[e.status]}
-            </p>
-          </div>
-        </Link>
-        <button
-          aria-label={"Actions for " + e.title}
-          onClick={() => actions(e)}
-        >
-          <Ellipsis />
-        </button>
-      </div>
-    );
+          <button
+            className="desc"
+            aria-expanded={expanded === e.id}
+            onPointerDown={(ev) => {
+              if (!cancel && ev.button === 0) {
+                origin.current = [ev.clientX, ev.clientY];
+                timer.current = window.setTimeout(() => actions(e), 550);
+              }
+            }}
+            onPointerMove={(ev) => {
+              if (
+                Math.hypot(
+                  ev.clientX - origin.current[0],
+                  ev.clientY - origin.current[1],
+                ) > 10
+              )
+                clearTimeout(timer.current);
+            }}
+            onPointerLeave={() => clearTimeout(timer.current)}
+            onPointerUp={() => clearTimeout(timer.current)}
+            onPointerCancel={() => clearTimeout(timer.current)}
+            onContextMenu={(ev) => {
+              if (!cancel) {
+                ev.preventDefault();
+                clearTimeout(timer.current);
+                actions(e);
+              }
+            }}
+            onClick={() => {
+              if (!active) expand(expanded === e.id ? "" : e.id);
+            }}
+          >
+            {e.title}
+            <small>{meta}</small>
+          </button>
+          {!cancel && (
+            <button
+              className="icon-button"
+              aria-haspopup="dialog"
+              aria-label={"Actions for " + e.title}
+              onClick={() => actions(e)}
+            >
+              <Ellipsis size={20} />
+            </button>
+          )}
+          {expanded === e.id && (
+            <div className="extra">
+              <small>
+                {time(e)}
+                {e.ends_at && " – " + time({ ...e, starts_at: e.ends_at })}
+                {e.status === "scheduled" &&
+                  day(e) !== today() &&
+                  " · " + extra}
+              </small>
+              <Link className="text-link" to={path}>
+                {done ? "View recap" : "View run"} ↗
+              </Link>
+            </div>
+          )}
+        </div>
+      );
+    });
+  }
+  const root = "/runs/" + active?.id,
+    done = active?.status === "completed",
+    live = active?.status === "in_progress";
+  async function finish(e: Booking) {
+    const draft = recall(courtKey(data.group_id, e.id));
+    if (draft && !draft.between && draft.phase !== "setup") {
+      notify("Unsaved game on this device. Resume and save or reset it first.");
+      return;
+    }
+    if (
+      !confirm(
+        live
+          ? "End this run? Check all devices for unsaved games. Recorded results will remain available."
+          : "Cancel this run and keep its history?",
+      )
+    )
+      return;
+    sheet.current?.close();
+    await save(transition(e, live ? "completed" : "cancelled"));
   }
   return (
     <div className="timeline">
-      <div className="row">
-        <h1 className="app-page-title">Runs</h1>
-        <Link className="text-link" to={create}>
-          <Plus />
-          <span className="sr-only">Create run</span>
-        </Link>
-      </div>
-      <div
-        className="strip"
-        onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
-        onTouchEnd={(e) => {
-          const dx = e.changedTouches[0].clientX - touch.current;
-          if (Math.abs(dx) > 60) step(dx < 0 ? 1 : -1);
-        }}
-      >
-        <div className="row">
-          <button
-            className="month"
-            aria-expanded={expanded}
-            onClick={() => expand(!expanded)}
-          >
-            {grid.title}
-            <ChevronDown size={18} />
-          </button>
-          <button
-            aria-label={"Previous " + (expanded ? "month" : "week")}
-            onClick={() => step(-1)}
-          >
-            <ChevronLeft />
-          </button>
-          <button onClick={() => choose()}>Today</button>
-          <button
-            aria-label={"Next " + (expanded ? "month" : "week")}
-            onClick={() => step(1)}
-          >
-            <ChevronRight />
-          </button>
-        </div>
-        <div className="calendar">
-          {"MTWTFSS".split("").map((v, i) => (
-            <span key={i}>{v}</span>
-          ))}
-          {days.map((d, i) => (
-            <button
-              key={d}
-              aria-label={d + (booked.has(d) ? ", has runs" : "")}
-              aria-pressed={d === value}
-              style={
-                expanded && !i
-                  ? { gridColumnStart: ((grid.offset + 6) % 7) + 1 }
-                  : undefined
-              }
-              onClick={() => choose(d)}
-            >
-              {Number(d.slice(-2))}
-              <small>{booked.has(d) ? "•" : ""}</small>
-            </button>
-          ))}
-        </div>
-      </div>
-      {selected === value && (
+      {full ? (
         <>
-          <h2 className="eyebrow">
-            {date.toLocaleString("en-US", { dateStyle: "full" })}
-          </h2>
-          {[...next, ...previous.slice().reverse()].filter(matches).map(row)}
-          {data.events.length > 0 && !booked.has(value) && (
-            <Link className="text-link" to={create}>
-              Schedule a run for this day →
-            </Link>
-          )}
-        </>
-      )}
-      {!data.events.length && (
-        <>
-          <h2>No runs yet</h2>
-          <Link className="action" to={create}>
-            Schedule a run
+          <Link className="text-link" to={route("")} state={{ tab: true }}>
+            ‹ Calendar
           </Link>
+          <h1 className="app-page-title">
+            {list === "history" ? "Run history" : "Upcoming runs"}
+          </h1>
+          <SectionTabs className="listing">
+            <Link
+              aria-current={list === "upcoming" ? "page" : undefined}
+              to={route("upcoming")}
+            >
+              Upcoming
+            </Link>
+            <Link
+              aria-current={list === "history" ? "page" : undefined}
+              to={route("history")}
+            >
+              History
+            </Link>
+          </SectionTabs>
         </>
-      )}
-      {!!upcoming.length && (
+      ) : (
         <>
-          <h2 className="eyebrow">Upcoming</h2>
-          {(all ? upcoming : upcoming.slice(0, 3)).map(row)}
-          {upcoming.length > 3 && (
-            <button className="action" onClick={() => showAll(!all)}>
-              {all ? "Show fewer" : "View all →"}
-            </button>
+          <Calendar
+            date={date}
+            events={data.events}
+            create={create}
+            choose={(d) => set(d ? { day: d } : {}, { replace: true })}
+          />
+          <div className="row chosen">
+            <h2>
+              {date.toLocaleString("en-US", {
+                weekday: "long",
+                month: "short",
+                day: "numeric",
+              })}
+            </h2>
+            <small>
+              {chosen.length} {chosen.length === 1 ? "run" : "runs"}
+            </small>
+          </div>
+          {rows(chosen, true)}
+          {!chosen.length && (
+            <>
+              <p>{data.events.length ? "No runs scheduled." : "No runs yet"}</p>
+              <Link className="text-link" to={create}>
+                Schedule a run for this day →
+              </Link>
+            </>
           )}
+          <div className="row upcoming-title">
+            <h2>Upcoming</h2>
+            <Link className="text-link" to={route("upcoming")}>
+              All runs ↗
+            </Link>
+          </div>
         </>
       )}
-      {error && history.length > 0 && (
+      {list !== "history" && rows(full ? upcoming : upcoming.slice(0, 3))}
+      {list === "upcoming" && !upcoming.length && <p>No upcoming runs</p>}
+      {!full && (
+        <Link className="text-link" to={route("history")}>
+          Run history ↗
+        </Link>
+      )}
+      {error && (
         <p role="alert">
           Participation unavailable. <button onClick={retry}>Retry</button>
         </p>
       )}
-      {!!history.length && <h2 className="eyebrow">Past runs</h2>}
-      {Array.from(months, ([key, events]) => (
-        <div key={key}>
-          <h3 className="sticky-month">{month(day(events[0])).title}</h3>
-          {events.map(row)}
-        </div>
-      ))}
+      {list === "history" &&
+        (!months.size ? (
+          <p>No past runs</p>
+        ) : (
+          Array.from(months, ([key, events]) => (
+            <div key={key}>
+              <h3 className="sticky-month">{month(day(events[0])).title}</h3>
+              {rows(events)}
+            </div>
+          ))
+        ))}
       <Sheet
         className="quick"
         ref={sheet}
-        onClose={() => open(undefined)}
+        onClose={() => open("")}
         aria-label="Run actions"
       >
         {active && (
@@ -308,76 +506,55 @@ function Timeline({ data, save, now }: Screen & { now: number }) {
                 month: "short",
                 day: "numeric",
               })}{" "}
-              · {time.format(new Date(active.starts_at))}{" "}
-              {active.location && " · " + active.location}
+              · {time(active)} · {active.location}
             </p>
-            <Link to={"/runs/" + active.id}>
-              <Info size={20} aria-hidden />
-              View details
-            </Link>
-            <Link to={"/runs/" + active.id + "?attendance"}>
-              <Users size={20} aria-hidden />
-              Manage attendance
-            </Link>
-            <Link to={"/runs/" + active.id + "/edit"}>
-              <Pencil size={20} aria-hidden />
-              Edit booking
-            </Link>
-            <Link to={"/runs/new?copy=" + active.id}>
-              <Copy size={20} aria-hidden />
-              Duplicate run
-            </Link>
-            <button
-              onClick={async () => {
-                const url = location.href.split("#")[0] + "#/runs/" + active.id;
-                try {
-                  if (navigator.share)
-                    await navigator.share({ title: active.title, url });
-                  else {
-                    await navigator.clipboard.writeText(url);
-                    notify("Link copied.");
-                  }
-                } catch (err) {
-                  if ((err as Error).name !== "AbortError") notify(url);
-                }
-              }}
+            <Link
+              to={
+                live
+                  ? (resumeRuns(data.group_id, [active])[0]?.to ?? root)
+                  : root
+              }
             >
-              <Share size={20} aria-hidden />
-              Share run
-            </button>
-            {notice && <p role="status">{notice}</p>}
-            {active.status === "scheduled" && (
+              {live ? "Resume run" : done ? "View recap" : "View run"}
+            </Link>
+            {!live && !done && <Link to={root + "/edit"}>Edit booking</Link>}
+            {!done && <Link to={root + "?attendance"}>Manage attendance</Link>}
+            {live && <Link to={root + "?tab=Teams"}>Edit teams</Link>}
+            {done ? (
+              <>
+                <Link to={root + "?tab=Games"}>View games</Link>
+                {active.game_count > 0 && (
+                  <Link state={{ previewRecap: true }} to={root}>
+                    Share recap
+                  </Link>
+                )}
+              </>
+            ) : (
               <button
-                className="danger"
                 onClick={async () => {
-                  if (!confirm("Cancel this run?")) return;
-                  const {
-                    id,
-                    title,
-                    version,
-                    starts_at,
-                    ends_at,
-                    location,
-                    notes,
-                    target_team_size,
-                  } = active;
-                  sheet.current?.close();
-                  await save({
-                    op: "event",
-                    id,
-                    title,
-                    version,
-                    starts_at,
-                    ends_at,
-                    location,
-                    notes,
-                    target_team_size,
-                    status: "cancelled",
-                  });
+                  const url = location.href.split("#")[0] + "#" + root;
+                  try {
+                    if (navigator.share)
+                      await navigator.share({ title: active.title, url });
+                    else {
+                      await navigator.clipboard.writeText(url);
+                      notify("Link copied.");
+                    }
+                  } catch (err) {
+                    if ((err as Error).name !== "AbortError") notify(url);
+                  }
                 }}
               >
-                <CircleX size={20} aria-hidden />
-                Cancel run
+                Share run
+              </button>
+            )}
+            {!live && (
+              <Link to={"/runs/new?copy=" + active.id}>Duplicate booking</Link>
+            )}
+            {notice && <p role="status">{notice}</p>}
+            {!done && (
+              <button className="danger" onClick={() => finish(active)}>
+                {live ? "End run" : "Cancel run"}
               </button>
             )}
           </>

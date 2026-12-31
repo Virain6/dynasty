@@ -176,7 +176,8 @@ test("two members share a run, recover a guest save and resolve RSVP conflicts",
   await expect(page.getByText("Archive", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Home" }).click();
   await page.getByText("All runs").click();
-  await page.getByRole("link", { name: /Court A/ }).click();
+  await page.getByRole("button", { name: /Court A/ }).click();
+  await page.getByRole("link", { name: /View run/ }).click();
   await expect(
     page.getByRole("link", { name: "Attendance (1)" }),
   ).toBeVisible();

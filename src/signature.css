@@ -1,0 +1,130 @@
+main.mx-auto:has(.signature) {
+  padding: 0;
+  max-width: none;
+}
+section.entry.signature {
+  margin: 0;
+  background: #031915;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  min-height: 100dvh;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(env(safe-area-inset-top), 11svh) 0
+    max(5svh, env(safe-area-inset-bottom));
+  gap: var(--xl);
+}
+.signature::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(#061d1a66, transparent 48%, transparent 64%, #041613 97%),
+    url("./signature.webp") center/cover;
+}
+.signature > .icon-button {
+  position: absolute;
+  right: max(var(--sm), env(safe-area-inset-right));
+  top: env(safe-area-inset-top);
+  color: #d4e3de;
+}
+.signature .identity,
+.signature .auth-copy {
+  width: min(100%, 46.2svh, 32rem);
+}
+.signature .identity .monogram {
+  width: 28%;
+  color: #b6e3a1;
+}
+.signature .identity .wordmark {
+  width: 72%;
+  margin: 5% auto 0;
+  color: #f1f4ee;
+}
+.signature .auth-copy {
+  width: min(100%, 30rem);
+  padding: var(--xl) 6% 0;
+  font-size: var(--meta-size);
+  color: #e2ede9;
+  background: linear-gradient(transparent, #041613e6 45%);
+}
+.signature .auth-copy h1 {
+  color: white;
+  margin: 0 0 var(--sm);
+}
+.signature .auth-copy button {
+  color: #b6e3a1;
+}
+.signature .auth-copy .google {
+  display: flex;
+  background: white;
+  color: #10221f;
+  width: 100%;
+  gap: var(--sm);
+  font-size: 1rem;
+  font-weight: 600;
+  min-height: var(--primary-height);
+  margin: var(--md) 0;
+}
+.signature .google svg {
+  width: 20px;
+  flex: none;
+}
+.signature .auth-copy .google:active {
+  background: #eaf0eb;
+}
+.signature :is(button:focus-visible, .icon-button:focus-visible) {
+  outline-color: #91c6e4;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) .signature:is(.ready)::before,
+  :root:not([data-motion="reduced"]) .signature.ready .monogram {
+    animation: arrive 0.36s;
+  }
+  :root:not([data-motion="reduced"]) .signature.ready .wordmark {
+    animation: arrive 0.36s 0.12s backwards;
+  }
+}
+@media (max-height: 720px) {
+  section.entry.signature {
+    padding-top: max(7svh, env(safe-area-inset-top));
+  }
+  .signature .identity .monogram {
+    width: 23%;
+  }
+  .signature .identity .wordmark {
+    width: 62%;
+  }
+}
+@media (min-width: 600px) {
+  .signature::before {
+    background-size:
+      100% 100%,
+      auto 100%;
+    background-repeat: no-repeat;
+  }
+  .signature .auth-copy {
+    padding-inline: var(--lg);
+  }
+}
+@media (min-width: 600px) {
+  .signature::before {
+    mask-image: linear-gradient(
+      90deg,
+      transparent calc(50% - 23svh),
+      black calc(50% - 14svh),
+      black calc(50% + 14svh),
+      transparent calc(50% + 23svh)
+    );
+  }
+}

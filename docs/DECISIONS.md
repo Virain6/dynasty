@@ -184,3 +184,9 @@ D10 remains approved at 57e185d. The [programme](ROADMAP.md#final-polish-program
 - Use native modal sheets for transient actions. Escape, grip swipe and backdrop dismiss without applying a filter draft. Reopening the same mounted filter with unchanged applied values restores the draft. Explicit Cancel discards it. Full-screen account, comparison and player dialogs retain their route semantics.
 - P1 recovery warnings use amber and an icon. Scoring and submission stay available. Success feedback follows a confirmed write. Preference Undo affects only the last local default change while the settings view is open.
 - Retain existing installation icons until M5-C passes installed-device and small-size verification. Only the Summit 03, M5-C and C2 paths are used as runtime derivatives. Existing earned milestones can display a standalone C2. Permanent title counts remain outside production until P7 approval.
+
+## P3 · Approved design, local implementation under review
+
+- Follow [P3](design/P3-LOGIN-HOME-RUNS.md) and the supplied P3.8 study on the P2 foundation. Keep existing installation icons. Reserve title records and crowns for P7.
+- Preserve Toronto evening at 17:00 and the approximate 48-hour recap window. Repeated bookings are suggestions only. Start and end use existing versioned event changes. A local unsaved game blocks ending the run on this device. Other devices cannot be inspected.
+- Use one resume resolver. An authorized active run without a local draft offers the overview. A local between-games marker belongs to the existing account, group and run session storage. It does not create a game or lock shared teams. Keep explicit sharing and independent player identities.

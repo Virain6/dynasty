@@ -101,8 +101,16 @@ async function fixture(page: Page, theme: string, path: string) {
   const login = page.getByText("Continue with Google");
   await login.waitFor();
   if (path === "runs/0") {
-    await expect(page.locator(".entry .wordmark")).toHaveCSS("width", "240px");
-    await expect(page.locator(".monogram")).toHaveCSS("width", "88px");
+    for (const [selector, ratio] of [
+      [".entry .wordmark", 0.72],
+      [".entry .monogram", 0.28],
+    ] as const) {
+      expect(
+        Math.abs(
+          (await page.locator(selector).boundingBox())!.width - 390 * ratio,
+        ),
+      ).toBeLessThan(1);
+    }
     await snap("login");
     const pos = await login.boundingBox();
     await page.mouse.move(pos!.x + 20, pos!.y + 20);
@@ -259,9 +267,9 @@ for (const theme of ["dark", "light"]) {
     await tap("Pine plus 2");
     await page.getByRole("link", { name: "Run", exact: true }).click();
     await page.getByRole("navigation").getByText("Home").click();
-    await expect(page.locator(".feature h2")).toHaveText("Evening run");
+    await expect(page.locator(".feature > h2")).toHaveText("2 active runs");
     await snap("home");
-    await tap("Resume run");
+    await tap("Choose run");
     const sheet = page.getByRole("dialog", { name: "Resume run" });
     await expect(sheet.getByRole("link")).toHaveCount(2);
     await snap("choose");
@@ -275,20 +283,20 @@ for (const theme of ["dark", "light"]) {
     await page.mouse.up();
     await expect(sheet).not.toBeVisible();
     await expect(
-      page.getByRole("button", { name: /Resume run/ }),
+      page.getByRole("button", { name: /Choose run/ }),
     ).toBeFocused();
-    await tap("Resume run");
+    await tap("Choose run");
     await page.mouse.click(60, 100);
     await expect(sheet).not.toBeVisible();
-    await tap("Resume run");
+    await tap("Choose run");
     await page.keyboard.press("Escape");
-    await tap("Resume run");
+    await tap("Choose run");
     await sheet.getByRole("link", { name: /Lunch run/ }).click();
     await expect(page).toHaveURL(/runs\/0$/);
     events[0].status = "completed";
     await page.getByRole("button", { name: "Refresh" }).click();
     await page.getByRole("navigation").getByText("Home").click();
-    const link = page.getByRole("link", { name: "Resume run" });
+    const link = page.getByRole("link", { name: "Resume game" });
     await expect(link).toHaveAttribute("href", "#/runs/1?court");
     await link.click();
     await expect(page.locator(".score-grid strong")).toHaveText(["02", "00"]);

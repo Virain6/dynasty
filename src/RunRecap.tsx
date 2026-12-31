@@ -1,6 +1,6 @@
 import { Sheet } from "./Precision";
 import { useState, useEffect, useRef, useMemo } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import type { Booking } from "./domain";
 import type { Play } from "./play";
 import { summarizeRun, percent, recordText, type Summary } from "./recap";
@@ -104,7 +104,7 @@ export function Recap({
   useEffect(() => {
     if (requested !== page) turn(page);
   }, [requested, page]);
-  const [sharing, open] = useState(false);
+  const [sharing, open] = useState(!!useLocation().state?.previewRecap);
   const dialog = useRef<HTMLDialogElement>(null);
   const p = summary?.board.find((p) => p.id === player);
   const ready = summary?.count && (format !== "Player performance" || p);

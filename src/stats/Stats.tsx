@@ -94,6 +94,15 @@ export default function Stats(props: Screen & { blocked: boolean }) {
   useEffect(() => {
     const requested = periods.find((p) => p === params.get("period"));
     if (requested) select(requested);
+    if (params.get("view") === "leaders") {
+      view("Standings");
+      where("");
+      shape("");
+      search("");
+      setSort("rate");
+      reverse(true);
+      filter(false);
+    }
     if (params.has("from")) from(params.get("from")!);
     if (params.has("to")) to(params.get("to")!);
   }, [params, select, from, to]);

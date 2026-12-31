@@ -1,3 +1,4 @@
+import { courtKey, recall } from "./courtStorage";
 import { Warning } from "./Precision";
 import { useContext } from "react";
 import { AccountIdentity, readDefaults, storeDefaults } from "./preferences";
@@ -119,7 +120,8 @@ function Editor({
     }
     const hint =
       !event && !copy ? suggestion(data.events, date, Date.now()) : undefined;
-    const source = event ?? copy;
+    const source =
+      event ?? copy ?? (params.has("suggested") ? hint : undefined);
     const start = event
       ? stamp(event.starts_at)
       : { ...stamp(hint?.starts_at), date, occurrence: "" };
@@ -209,6 +211,17 @@ function Editor({
             const title = get("title");
             if (!title) throw Error("Enter a title.");
             const status = get("status") as Booking["status"];
+            if (
+              base &&
+              base.status !== status &&
+              (status === "completed" || status === "cancelled")
+            ) {
+              const draft = recall(courtKey(data.group_id, base.id));
+              if (draft && draft.phase !== "setup")
+                throw Error(
+                  "Unsaved game on this device. Resume and save or reset it first.",
+                );
+            }
             if (
               status !== "cancelled" &&
               warning &&

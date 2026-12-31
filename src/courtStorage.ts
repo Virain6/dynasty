@@ -44,7 +44,23 @@ export function recall(key: string): StoredCourt | undefined {
       [d.sides, d.bench, d.slots, d.scores].every(
         (v) => Array.isArray(v) && v.length === 2,
       ) &&
-      [...d.sides, ...d.bench, d.only, d.undo].every(Array.isArray)
+      d.id.length > 0 &&
+      Number.isSafeInteger(d.sequence) &&
+      d.sequence >= 0 &&
+      d.slots.every((i) => Number.isSafeInteger(i) && i >= -1) &&
+      d.scores.every((s) => typeof s === "string" && /^\d*$/.test(s)) &&
+      [...d.sides, ...d.bench, d.only, d.undo].every(Array.isArray) &&
+      d.undo.every(
+        (pair) =>
+          Array.isArray(pair) &&
+          pair.length === 2 &&
+          pair.every((v) => typeof v === "string" && /^\d*$/.test(v)),
+      ) &&
+      [...d.sides, ...d.bench, d.only].every((side) =>
+        side.every((id) => typeof id === "string" && id.length),
+      ) &&
+      new Set([...d.sides, ...d.bench].flat()).size ===
+        d.sides.flat().length + d.bench.flat().length
     )
       return d;
   } catch {
@@ -60,10 +76,12 @@ export function resumeRuns(group: string, events: Booking[]) {
     if (event.status !== "scheduled" && event.status !== "in_progress")
       continue;
     const draft = account ? recall(courtKey(group, event.id)) : undefined;
-    const local = !!draft && draft.phase !== "setup";
+    const local =
+      !!draft && (draft.phase !== "setup" || event.status === "in_progress");
     if (!local && event.status !== "in_progress") continue;
     entries.push({
       event,
+      draft,
       local,
       touched: local ? (draft.touched ?? 0) : 0,
       to: "/runs/" + event.id + (local ? "?court" : ""),

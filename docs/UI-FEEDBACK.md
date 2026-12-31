@@ -77,6 +77,6 @@ Use the approved local package at `docs/design/share-assets/README.md` unchanged
 
 ## P2 approval follow-up
 
-- P3 · Improve photographic immersion and Home hierarchy. Make upcoming, active and completed runs easy to distinguish. Hold implementation until the finalized screen-specific specifications arrive.
+- P3 · Improve photographic immersion and Home hierarchy. Make upcoming, active and completed runs easy to distinguish. Implemented locally for [P3 review](P3-VERIFICATION.md). Recheck photographic contrast and readability on an installed iPhone.
 - P8 · Refine achievement composition and empty statistical sections, including Largest Scored Win. Preserve the distinction between missing scores and zero.
 - P12 · Review favicon clarity at small sizes, physical iPhone readability, accessibility and touch ergonomics. Retain the existing installation icons until M5-C passes both small-size and installed-device verification.

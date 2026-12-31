@@ -38,7 +38,7 @@ test("Google callback, approval, mobile routes and sign out", async ({
   });
   await page.goto("./#/stats");
   await page.getByText("Continue with Google").click();
-  await expect(page.getByText("Approval required")).toBeVisible();
+  await expect(page.getByText("Access pending")).toBeVisible();
   await expect(page.getByRole("navigation")).toHaveCount(0);
   approved = true;
   await page.getByRole("button", { name: "Try again" }).click();
@@ -207,7 +207,7 @@ test("D3 timeline, D2 shell and Home appearance, device preferences and accessib
   await page.evaluate(() => window.scrollTo(0, 105));
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(105);
   await tab("Home").click();
-  await expect(page.getByText("Next run")).toBeVisible();
+  await expect(page.getByText("Upcoming run")).toBeVisible();
   await tab("Players").click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(105);
   await tab("Players").click();
@@ -252,7 +252,7 @@ test("D3 timeline, D2 shell and Home appearance, device preferences and accessib
   await page.getByRole("button", { name: "Close settings" }).click();
   await expect(open).toBeFocused();
   await page.reload();
-  await expect(page.getByText("Next run")).toBeVisible();
+  await expect(page.getByText("Upcoming run")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await expect(body).toHaveCSS("background-color", "rgb(245, 247, 243)");
   await capture("d3-snowfall");
@@ -322,23 +322,25 @@ test("D3 timeline, D2 shell and Home appearance, device preferences and accessib
     await capture("d3-recap-" + colorScheme);
     events[2].status = "in_progress";
     await refresh("In progress");
-    await expect(page.getByRole("link", { name: "Resume run" })).toHaveCount(1);
+    await expect(
+      page.getByRole("link", { name: "View active run" }),
+    ).toHaveCount(1);
     await capture("d3-active-" + colorScheme);
     Object.assign(events[2], original[2]);
     events[0].status = events[1].status = "cancelled";
-    await refresh("No run scheduled");
+    await refresh("Nothing scheduled yet.");
     await capture("d3-empty-" + colorScheme);
     events[0].status = events[1].status = "scheduled";
-    await refresh("Next run");
+    await refresh("Upcoming run");
     await tab("Runs").click();
     await tab("Runs").click();
     await page.getByRole("button", { name: "January 2027" }).click();
     await expect(page.getByLabel("Next month")).toBeVisible();
     await capture("d3-month-" + colorScheme);
     await page.getByRole("button", { name: "January 2027" }).click();
-    await page.getByLabel("2027-01-05, has runs").click();
+    await page.getByLabel("Tuesday, January 5, 2027, 1 run").click();
     await expect(
-      page.getByRole("heading", { name: "Tuesday, January 5, 2027" }),
+      page.getByRole("heading", { name: "Tuesday, Jan 5" }),
     ).toBeVisible();
     await page.getByLabel("Actions for Tuesday Run").first().click();
     await expect(
@@ -346,18 +348,18 @@ test("D3 timeline, D2 shell and Home appearance, device preferences and accessib
     ).toBeVisible();
     await capture("d3-sheet-" + colorScheme);
     if (colorScheme === "dark") {
-      await page.getByText("Duplicate run").click();
+      await page.getByText("Duplicate booking").click();
       await expect(page.getByLabel("Title")).toHaveValue("Tuesday Run");
       await expect(page.getByLabel("Start time")).toHaveValue("");
       await expect(page.getByLabel("Status")).toHaveValue("scheduled");
       await page.goBack();
     } else await page.keyboard.press("Escape");
-    await page.getByLabel("2027-01-06").click();
+    await page.getByLabel("Wednesday, January 6, 2027, 0 runs").click();
     await expect(page.getByText(/Schedule a run for/)).toHaveAttribute(
       "href",
       "#/runs/new?day=2027-01-06",
     );
-    await page.getByRole("button", { name: "Today" }).click();
+    await page.getByRole("button", { name: "Today", exact: true }).click();
     await tab("Home").click();
   }
   await page.getByRole("button", { name: "Last run", exact: true }).click();
@@ -368,7 +370,7 @@ test("D3 timeline, D2 shell and Home appearance, device preferences and accessib
   ).toHaveAttribute("aria-pressed", "true");
   events[0].status = "in_progress";
   await page.getByRole("button", { name: "Refresh" }).click();
-  const resume = page.getByRole("link", { name: "Resume run" });
+  const resume = page.getByRole("link", { name: /View active run|Resume run/ });
   await expect(resume).toHaveCount(1);
   await expect(page.getByRole("link", { name: /View run/ })).toHaveCount(0);
   await capture("d3-live-light");

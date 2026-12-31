@@ -25,3 +25,7 @@ The [asset inventory](../DESIGN-ASSETS.md) covers the five local packages, inclu
 ## P2 global foundation
 
 [P2 Global Design](P2-GLOBAL-DESIGN.md) supersedes earlier visual alternatives in system.md, tokens.css and the handoff. Runtime tokens live in src/tokens.css. See the [review record](../P2-VERIFICATION.md) for the three approved vector derivatives and the installed-icon gate. Keep all design originals and boards outside the deployed application.
+
+## P3 · Login, Home and Runs
+
+Use [the P3 specification](P3-LOGIN-HOME-RUNS.md) with the [interactive gallery](Dynasty-P3.8-Gallery.html) and P2 global tokens. Keep the study, sample content and masters outside the PWA. See the [local verification record](../P3-VERIFICATION.md).

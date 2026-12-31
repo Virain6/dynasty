@@ -36,6 +36,7 @@ test("authorized destinations deduplicate live status and local games, ignore st
     if (e.id !== "f")
       remember(courtKey("group", e.id), {
         id: e.id,
+        sequence: 0,
         phase: e.id === "e" ? "setup" : "score",
         scores: ["2", "1"],
         slots: [0, 1],

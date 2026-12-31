@@ -8,6 +8,7 @@ import {
 
 export type Phase = "setup" | "live" | "score" | "watch" | "result";
 export type Court = {
+  between?: boolean;
   id: string;
   phase: Phase;
   slots: number[];

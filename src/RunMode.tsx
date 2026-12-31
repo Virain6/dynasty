@@ -48,9 +48,12 @@ export function RunMode({
   const suggested = rotation(play, pool, defaults.rotation === "winner");
   const key = courtKey(data.group_id, event.id);
   const root = "/runs/" + event.id;
-  const [d, set] = useState<Court>(
-    () => recall(key) ?? setup(play, pool, suggested),
-  );
+  const [d, set] = useState<Court>(() => {
+    const existing = recall(key);
+    return existing?.between
+      ? setup(play, pool, suggested)
+      : (existing ?? setup(play, pool, suggested));
+  });
   const [storage, stored] = useState(true);
   const [pick, choose] = useState<Picker>();
   const [term, find] = useState("");
@@ -173,8 +176,18 @@ export function RunMode({
     }
   }
   useLayoutEffect(() => {
-    if (!blocked) stored(remember(key, recorded ? null : d));
-  }, [d, key, recorded, blocked]);
+    if (!blocked)
+      stored(
+        remember(
+          key,
+          recorded
+            ? previous && event.status === "in_progress"
+              ? { ...setup(play, pool, suggested), between: true }
+              : null
+            : d,
+        ),
+      );
+  }, [d, key, recorded, blocked, previous, event.status]);
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [d.phase, !!pick, recorded, editing, changing]);

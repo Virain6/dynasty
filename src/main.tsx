@@ -1,8 +1,9 @@
+import "./signature.css";
 import { Wordmark, Monogram } from "./Brand";
 import { Feedback } from "./Precision";
 import { AccountIdentity } from "./preferences";
 import { courtAccount, clearCourt } from "./courtStorage";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useRef, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { HashRouter, Routes, Route, Navigate, useLocation } from "react-router";
 import { Account } from "./Account";
@@ -51,15 +52,7 @@ function Shell({ logout }: { logout: () => void }) {
     if (data === null) clearCourt();
   }, [data]);
   if (data === null)
-    return (
-      <>
-        <Header logout={logout} />
-        <p role="alert">
-          Access unavailable. Ask your group owner to check your membership.{" "}
-          <button onClick={refresh}>Try again</button>
-        </p>
-      </>
-    );
+    return <Signature state="denied" retry={refresh} logout={logout} />;
   const warning = offline ? "You’re offline. Reconnect to continue." : issue;
   return (
     <>
@@ -143,21 +136,92 @@ function Shell({ logout }: { logout: () => void }) {
     </>
   );
 }
-const messages = {
-  loading: "Checking access…",
-  setup:
-    "Sign-in needs a Supabase URL and publishable key. See the setup guide in README.md.",
-  login: "Sign in with your approved Google account.",
-  pending: "Ask your group owner to approve your account, then try again.",
-  offline: "You’re offline. Reconnect to check access.",
-  error: "Could not verify access. Check your connection and try again.",
+const authCopy = {
+  loading: ["Signing in", "Checking your group access…"],
+  setup: ["Sign-in unavailable", "Check the application configuration."],
+  login: ["", "Access is limited to approved members."],
+  pending: ["Access pending", "Your account is waiting for group approval."],
+  denied: [
+    "Access denied",
+    "Access unavailable. Ask your group owner to check membership.",
+  ],
+  error: ["Sign-in failed", "We couldn’t complete sign-in. Please try again."],
+  offline: ["You’re offline", "Reconnect to sign in to Dynasty."],
+  expired: ["Session expired", "Sign in again to return to your group."],
 };
+type AuthState = keyof typeof authCopy;
+function Signature({
+  state,
+  retry,
+  logout,
+}: {
+  state: AuthState;
+  retry: () => void;
+  logout?: () => void;
+}) {
+  const [title, copy] = authCopy[state];
+  const initial = state === "login";
+  return (
+    <section className={"entry signature" + (initial ? " ready" : "")}>
+      <Account logout={logout} />
+      <div className="identity">
+        <Monogram />
+        <Wordmark />
+      </div>
+      <div className="auth-copy" role="status">
+        {title && (
+          <>
+            <h1>{title}</h1>
+            <p>{copy}</p>
+          </>
+        )}
+        {state !== "loading" && (
+          <button className="google" onClick={retry}>
+            {initial ? (
+              <>
+                <svg aria-hidden viewBox="0 0 48 48">
+                  <path
+                    fill="#4285F4"
+                    d="M46 24.5c0-1.6-.15-3.1-.42-4.5H24v8.51h12.34a10.55 10.55 0 0 1-4.58 6.93v5.52h7.42C43.52 36.96 46 31.06 46 24.5Z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M24 47c6.2 0 11.4-2.05 15.18-6.04l-7.42-5.52C29.7 36.8 27.1 37.6 24 37.6c-6 0-11.1-4-13-9.4H3.4v5.7C7.3 41.7 15.2 47 24 47"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M11 28.2a14 14 0 0 1 0-8.4v-5.7H3.4a23 23 0 0 0 0 19.8Z"
+                  />
+                  <path
+                    fill="#EA4335"
+                    d="M24 10.4c3.4 0 6.45 1.2 8.85 3.5l6.7-6.7A22.3 22.3 0 0 0 24 1C15.2 1 7.3 6.3 3.4 14.1l7.6 5.7c1.9-5.4 7-9.4 13-9.4"
+                  />
+                </svg>
+                Continue with Google
+              </>
+            ) : state === "expired" ? (
+              "Sign in again"
+            ) : state === "offline" ? (
+              "Retry"
+            ) : (
+              "Try again"
+            )}
+          </button>
+        )}
+        {initial && <p>{copy}</p>}
+        {logout && <button onClick={logout}>Switch account</button>}
+      </div>
+    </section>
+  );
+}
 function App() {
+  const signingOut = useRef(false);
+  const requesting = useRef(false);
   const [identity, identify] = useState({ id: "", name: "", email: "" });
-  const [state, set] = useState<keyof typeof messages | "approved">("loading");
+  const [state, set] = useState<AuthState | "approved">("loading");
   useEffect(() => {
     let version = 0;
-    function refresh() {
+    function refresh(expired = false) {
       const id = ++version;
 
       void access()
@@ -165,7 +229,7 @@ function App() {
         .then((result) => {
           if (id === version) {
             if (result === "pending" || result === "login") clearCourt();
-            set(result);
+            set(expired && result === "login" ? "expired" : result);
           }
         });
     }
@@ -173,6 +237,10 @@ function App() {
     const subscription = client?.auth.onAuthStateChange((event, session) => {
       if (session && current === session.user.id && event !== "INITIAL_SESSION")
         return;
+      const expired =
+        event === "SIGNED_OUT" && !!current && !signingOut.current;
+      signingOut.current = false;
+      requesting.current = false;
       current = session?.user.id;
       courtAccount(current ?? "");
       const name = session?.user.user_metadata?.full_name;
@@ -182,7 +250,7 @@ function App() {
         email: session?.user.email ?? "",
       });
       set("loading");
-      setTimeout(refresh, 0);
+      setTimeout(() => refresh(expired), 0);
     });
     if (!subscription) refresh();
     // Once signed in, useRuns revalidates access while retaining in-memory drafts.
@@ -199,12 +267,18 @@ function App() {
     return () => window.removeEventListener("online", reload);
   }, [state]);
   async function act(signIn: boolean) {
+    if (requesting.current) return;
+    requesting.current = true;
+    signingOut.current = !signIn;
+    set("loading");
     try {
       const result = signIn
         ? await login()
         : await client?.auth.signOut({ scope: "local" });
-      if (result?.error) set("error");
+      if (result?.error) throw result.error;
     } catch {
+      requesting.current = false;
+      signingOut.current = false;
       set("error");
     }
   }
@@ -215,39 +289,15 @@ function App() {
           {state === "approved" ? (
             <Shell logout={() => act(false)} />
           ) : (
-            <>
-              <Header
-                logout={
-                  ["pending", "error"].includes(state)
-                    ? () => act(false)
-                    : undefined
-                }
-              />
-              <section className="entry">
-                <Monogram />
-                <Wordmark />
-                <h1>
-                  {state === "pending"
-                    ? "Approval required"
-                    : "Private basketball runs"}
-                </h1>
-                <p role="status">{messages[state]}</p>
-                {state === "login" ? (
-                  <button className="action" onClick={() => act(true)}>
-                    Continue with Google
-                  </button>
-                ) : (
-                  state !== "loading" && (
-                    <button
-                      className="action"
-                      onClick={() => location.reload()}
-                    >
-                      Try again
-                    </button>
-                  )
-                )}
-              </section>
-            </>
+            <Signature
+              state={state}
+              retry={() =>
+                state === "login" || state === "expired"
+                  ? act(true)
+                  : location.reload()
+              }
+              logout={identity.id ? () => act(false) : undefined}
+            />
           )}
         </main>
       </HashRouter>
