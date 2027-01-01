@@ -97,7 +97,8 @@ function inspectFoundationRows(env) {
     .map(digest);
 }
 function inspect(env, schema) {
-  const m3 = schema === "m3";
+  const p4 = schema === "p4";
+  const m3 = p4 || schema === "m3";
   const m2 = m3 || schema === "m2";
   const m1 = schema !== "foundation";
   const records = rowQueries(m1, m2);
@@ -139,6 +140,7 @@ function inspect(env, schema) {
       m2
         ? "on\n20261217210229,20261217222624,20261218043024" +
             (m3 ? ",20261226064328" : "") +
+            (p4 ? ",20261230223000" : "") +
             "\nevent_attendance,events,game_players,games,groups,memberships,players,soft_teams\n"
         : m1
           ? "on\n20261217210229,20261217222624\nevent_attendance,events,groups,memberships,players\n"
@@ -187,11 +189,13 @@ function capture(env) {
   const schema =
     versions === "20261217210229"
       ? "foundation"
-      : versions.endsWith(",20261226064328")
-        ? "m3"
-        : versions.endsWith(",20261218043024")
-          ? "m2"
-          : "m1";
+      : versions.endsWith(",20261230223000")
+        ? "p4"
+        : versions.endsWith(",20261226064328")
+          ? "m3"
+          : versions.endsWith(",20261218043024")
+            ? "m2"
+            : "m1";
   const before = inspect(env, schema);
   const omit = sql(
     env,
@@ -256,7 +260,7 @@ function backup() {
 }
 function loadArchive() {
   requireCheck(
-    /^(foundation|m1|m2|m3)-[0-9TZ.-]+\.dynbackup$/.test(name),
+    /^(foundation|m1|m2|m3|p4)-[0-9TZ.-]+\.dynbackup$/.test(name),
     "Pass an archive filename",
   );
   privateFile(keyFile);
@@ -284,7 +288,7 @@ function decrypt(encrypted) {
   requireCheck(digest(archive) === sha256, "Archive digest mismatch");
   console.log("Authentication and archive digest passed");
   requireCheck(
-    ["foundation", "m1", "m2", "m3"].includes(schema),
+    ["foundation", "m1", "m2", "m3", "p4"].includes(schema),
     "Unknown archive format",
   );
   return { schema, before, archive };
@@ -312,7 +316,7 @@ function compare() {
     "tables",
     ...relations,
     ...(schema !== "foundation" ? m1Relations : []),
-    ...(["m2", "m3"].includes(schema) ? m2Relations : []),
+    ...(["m2", "m3", "p4"].includes(schema) ? m2Relations : []),
   ];
   const differences = current.flatMap((hash, i) =>
     hash === before[i] ? [] : [labels[i] ?? "schema metadata"],
@@ -399,7 +403,7 @@ function verify(encrypted, rehearse = false) {
         before.findIndex((v, i) => v !== after[i]),
     );
     console.log(
-      `Schema, constraints, policies, grants, audit trigger and all ${["m2", "m3"].includes(schema) ? 13 : schema === "m1" ? 10 : 6} record sets match`,
+      `Schema, constraints, policies, grants, audit trigger and all ${["m2", "m3", "p4"].includes(schema) ? 13 : schema === "m1" ? 10 : 6} record sets match`,
     );
     sql(env, read("scripts/verify-foundation.sql"));
     console.log(
@@ -411,12 +415,12 @@ function verify(encrypted, rehearse = false) {
         "M1 relationships, permissions, snapshot, guest retry and unauthorized denial passed",
       );
     }
-    if (["m2", "m3"].includes(schema)) {
+    if (["m2", "m3", "p4"].includes(schema)) {
       sql(env, read("scripts/verify-m2.sql"));
       if (rehearse === "drill") sql(env, read("scripts/check-drill.sql"));
       console.log("M2 game integrity and permissions verified");
     }
-    if (schema === "m3") {
+    if (schema === "m3" || schema === "p4") {
       sql(env, read("scripts/verify-m3.sql"));
       console.log("Stats projection, grants and denial verified");
     }

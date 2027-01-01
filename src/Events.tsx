@@ -1,438 +1,415 @@
-import { courtKey, recall } from "./courtStorage";
-import { Warning } from "./Precision";
-import { useContext } from "react";
-import { AccountIdentity, readDefaults, storeDefaults } from "./preferences";
-import { CourtChoices } from "./Basketball";
-import { useState, useRef } from "react";
+import { useContext, useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
-import { repeated, statuses, today, zone, type Booking } from "./domain";
-import type { Screen } from "./useRuns";
 import { Temporal } from "@js-temporal/polyfill";
-import { ChevronDown, X } from "lucide-react";
+import {
+  CalendarDays,
+  Clock,
+  MapPin,
+  UsersRound,
+  ChevronDown,
+} from "lucide-react";
+import { type Booking, today } from "./domain";
 import {
   stamp,
   asISO,
   millis,
-  shifted,
-  conflict,
   suggestion,
-  type Stamp,
+  duplicateDate,
+  collisions,
 } from "./booking";
+import {
+  dayLabel,
+  pretty,
+  durationLabel,
+  DatePicker,
+  TimePicker,
+  LocationPicker,
+  move,
+  Panel,
+} from "./BookingSheets";
+import { AccountIdentity, readDefaults, storeDefaults } from "./preferences";
+import { CourtChoices } from "./Basketball";
+import { Warning } from "./Precision";
+import { Wordmark } from "./Brand";
 import { RunDetails } from "./RunDetails";
+import type { Screen } from "./useRuns";
 import "./booking.css";
-const format = new Intl.DateTimeFormat("en-CA", {
-  timeZone: zone,
-  weekday: "short",
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-  timeZoneName: "short",
-});
-function Summary({ event: e }: { event: Booking }) {
-  return (
-    <>
-      <h3>{e.title}</h3>
-      <p>{format.format(new Date(e.starts_at))}</p>
-      {e.ends_at && <p>Until {format.format(new Date(e.ends_at))}</p>}
-      <p>
-        {statuses[e.status]}
-        {e.location ? " · " + e.location : ""}
-      </p>
-    </>
-  );
-}
-function TimeInput({
-  label,
-  value,
-  change,
-}: {
-  label: string;
-  value: Stamp;
-  change: (s: Stamp) => void;
-}) {
-  const { date, time, occurrence } = value;
-  return (
-    <div className="clock-fields">
-      <label>
-        {label} date
-        <input
-          type="date"
-          name={label + "Day"}
-          required={label === "Start" || !!time}
-          value={date}
-          onChange={(e) =>
-            change({ ...value, date: e.target.value, occurrence: "" })
-          }
-        />
-      </label>
-      <label>
-        {label} time
-        <input
-          type="time"
-          name={label + "Time"}
-          required={!!date}
-          value={time}
-          onChange={(e) =>
-            change({ ...value, time: e.target.value, occurrence: "" })
-          }
-        />
-      </label>
-      {date && time && repeated(date + "T" + time) && (
-        <label>
-          Repeated {label} time
-          <select
-            required
-            value={occurrence}
-            onChange={(e) => change({ ...value, occurrence: e.target.value })}
-          >
-            <option value="">Choose occurrence</option>
-            <option value="earlier">First</option>
-            <option value="later">Second</option>
-          </select>
-        </label>
-      )}
-    </div>
-  );
-}
 function Editor({
   event,
-  save,
   copy,
+  save,
   data,
 }: Screen & { event?: Booking; copy?: Booking }) {
-  const { id: account } = useContext(AccountIdentity);
-  const [defaults, changeDefaults] = useState(() => readDefaults(account));
-  const [base, setBase] = useState(event);
-  const [error, setError] = useState("");
-  const [params] = useSearchParams();
-  const navigate = useNavigate();
-  const back = event ? "/runs/" + event.id : "/runs";
+  const [params] = useSearchParams(),
+    navigate = useNavigate(),
+    { id: account } = useContext(AccountIdentity);
+  const [base, rebase] = useState(event);
   const [initial] = useState(() => {
-    let date = today();
+    let date = copy ? duplicateDate(copy, today(), Date.now()) : today();
     try {
       const raw = params.get("day");
       if (raw && /^\d{4}-\d\d-\d\d$/.test(raw))
         date = Temporal.PlainDate.from(raw).toString();
     } catch {
-      /* use today */
+      /* invalid day link */
     }
     const hint =
-      !event && !copy ? suggestion(data.events, date, Date.now()) : undefined;
-    const source =
-      event ?? copy ?? (params.has("suggested") ? hint : undefined);
+      !event && !copy && !params.has("blank")
+        ? suggestion(data.events, date, Date.now())
+        : undefined;
+    const source = event ?? copy ?? hint,
+      defaults = readDefaults(account, (event ?? copy)?.id);
     const start = event
       ? stamp(event.starts_at)
-      : { ...stamp(hint?.starts_at), date, occurrence: "" };
-    const duration = source?.ends_at
-      ? Date.parse(source.ends_at) - Date.parse(source.starts_at)
-      : source
-        ? 0
-        : Number(defaults.duration) * 60000;
+      : { ...stamp(source?.starts_at), date, occurrence: "" };
+    const minutes = source
+      ? source.ends_at
+        ? (Date.parse(source.ends_at) - Date.parse(source.starts_at)) / 60000
+        : 0
+      : Number(defaults.duration);
     return {
-      start,
-      end: event ? stamp(event.ends_at) : (shifted(start, duration) ?? stamp()),
       hint,
-      duration,
+      defaults,
+      time: move(start, minutes),
+      venue: source?.location ?? "",
+      size: source?.target_team_size ?? Number(defaults.size),
+      title: (event ?? copy)?.title ?? "",
+      notes: (event ?? copy)?.notes ?? "",
     };
   });
-  const [start, setStart] = useState(initial.start),
-    [end, setEnd] = useState(initial.end);
-  const duration = useRef(initial.duration);
-  const [venue, setVenue] = useState(
-    event?.location ?? copy?.location ?? initial.hint?.location ?? "",
-  );
-  const [editing, edit] = useState<"time" | "venue" | null>(null);
-  const [more, expand] = useState(!!event);
-  const warning = Number.isFinite(millis(start))
-    ? conflict(
+  const [draft, update] = useState(initial),
+    [panel, set] = useState(""),
+    [more, expand] = useState(false),
+    [error, report] = useState("");
+  const { time, venue, size, defaults, title, notes } = draft,
+    { start, end, minutes } = time;
+  const patch = (part: Partial<typeof draft>) => update({ ...draft, ...part });
+  const dirty = JSON.stringify(initial) !== JSON.stringify(draft),
+    locked = useRef(false);
+  const active = base?.status === "in_progress",
+    valid =
+      Number.isFinite(millis(start)) &&
+      (!minutes || millis(end) > millis(start)) &&
+      Number.isInteger(size) &&
+      size > 0;
+  const issue = valid
+    ? collisions(
         data.events,
         event?.id,
         asISO(start),
-        Number.isFinite(millis(end)) ? asISO(end) : "",
+        minutes ? asISO(end) : "",
         venue,
       )
-    : undefined;
-  const pretty = (s: Stamp) =>
-    s.time
-      ? Temporal.PlainTime.from(s.time).toLocaleString("en-US", {
-          hour: "numeric",
-          minute: "2-digit",
-        })
-      : "Choose time";
-  const day = (s: Stamp) =>
-    s.date
-      ? Temporal.PlainDate.from(s.date).toLocaleString("en-US", {
-          weekday: "long",
-          month: "short",
-          day: "numeric",
-          year: "numeric",
-        })
-      : "Choose date";
+    : [];
+  const back = event ? "/runs/" + event.id : "/runs?day=" + start.date;
+  const stale = event && base?.version !== event.version;
+  const close = () => set("");
+  const selected = params.has("day") && !params.has("suggested");
+  const weekday = Temporal.PlainDate.from(start.date).toLocaleString("en-US", {
+    weekday: "long",
+  });
+  const headline = base
+    ? "Edit run"
+    : copy
+      ? "Run it back."
+      : selected
+        ? weekday
+        : initial.hint
+          ? "Run it back."
+          : "Let’s play.";
+  useEffect(() => {
+    if (!dirty) return;
+    function protect(e: BeforeUnloadEvent) {
+      e.preventDefault();
+    }
+    window.addEventListener("beforeunload", protect);
+    return () => window.removeEventListener("beforeunload", protect);
+  }, [dirty]);
+  async function submit(override = false) {
+    if (!valid || locked.current || stale) return;
+    if (issue.length && !override) {
+      set("conflict");
+      return;
+    }
+    locked.current = true;
+    report("");
+    close();
+    try {
+      const id = await save({
+        op: "event",
+        id: base?.id,
+        version: base?.version ?? 0,
+        status: base?.status ?? "scheduled",
+        title: title.trim() || "Basketball Runs",
+        notes: notes.trim() || null,
+        location: venue.trim() || null,
+        starts_at: asISO(start),
+        ends_at: minutes ? asISO(end) : null,
+        target_team_size: size,
+      });
+      if (id) {
+        const failed =
+          (!base ||
+            JSON.stringify(defaults) !== JSON.stringify(initial.defaults)) &&
+          !storeDefaults(account, defaults, id, !!base);
+        navigate("/runs/" + id, {
+          replace: true,
+          state: { preferencesFailed: failed },
+        });
+      } else report("Check the save status above. Your draft is still here.");
+    } finally {
+      locked.current = false;
+    }
+  }
+  const fields = [
+    {
+      name: "Date",
+      icon: CalendarDays,
+      value: dayLabel(start.date, false),
+      sub: start.date.slice(0, 4),
+      modified: start.date !== initial.time.start.date,
+    },
+    {
+      name: "Time",
+      icon: Clock,
+      value: pretty(start) + (end.time ? " – " + pretty(end) : ""),
+      sub:
+        durationLabel(minutes) + (end.date > start.date ? " · Next day" : ""),
+      modified:
+        start.time !== initial.time.start.time ||
+        minutes !== initial.time.minutes,
+    },
+    {
+      name: "Location",
+      icon: MapPin,
+      value: venue || "Add location",
+      sub: "",
+      modified: venue !== initial.venue,
+    },
+    {
+      name: "Format",
+      icon: UsersRound,
+      value: size ? size + "v" + size : "Choose size",
+      sub: "",
+      modified: size !== initial.size || defaults !== initial.defaults,
+    },
+  ];
   return (
     <div className="booking-editor">
       <div className="row">
-        <h1 className="app-page-title">{base ? "Edit run" : "New run"}</h1>
-        <Link className="text-link" aria-label="Close booking" to={back}>
-          <X />
-        </Link>
+        <Wordmark />
+        <button
+          aria-label="Close booking"
+          onClick={() => (dirty ? set("discard") : navigate(back))}
+        >
+          Cancel
+        </button>
       </div>
-      {initial.hint && !editing && (
-        <p className="hint">
+      <p className="eyebrow">{base ? "Manage booking" : "New run"}</p>
+      <h1>{headline}</h1>
+      {copy ? (
+        <p>Copied from {dayLabel(stamp(copy.starts_at).date)}</p>
+      ) : initial.hint ? (
+        <p>
           Based on recent{" "}
-          {Temporal.PlainDate.from(initial.start.date).toLocaleString("en-US", {
-            weekday: "long",
-          })}
+          {Temporal.PlainDate.from(initial.time.start.date).toLocaleString(
+            "en-US",
+            { weekday: "long" },
+          )}
           s
         </p>
+      ) : (
+        !base && <p>Choose a time and add a location if known.</p>
       )}
-      <form
-        onInvalid={(e) => {
-          const name = (e.target as HTMLInputElement).name;
-          if (!name || /^(Start|End)/.test(name)) edit("time");
-          else {
-            edit(null);
-            expand(true);
-          }
-          const input = e.target as HTMLInputElement;
-          requestAnimationFrame(() => input.focus());
-        }}
-        onSubmit={async (e) => {
-          e.preventDefault();
-          const form = new FormData(e.currentTarget);
-          const get = (name: string) => String(form.get(name) ?? "").trim();
-          try {
-            const starts_at = asISO(start),
-              ends_at = end.date ? asISO(end) : null;
-            if (ends_at && Date.parse(ends_at) <= Date.parse(starts_at))
-              throw Error("End must be after start.");
-
-            const title = get("title");
-            if (!title) throw Error("Enter a title.");
-            const status = get("status") as Booking["status"];
-            if (
-              base &&
-              base.status !== status &&
-              (status === "completed" || status === "cancelled")
-            ) {
-              const draft = recall(courtKey(data.group_id, base.id));
-              if (draft && draft.phase !== "setup")
-                throw Error(
-                  "Unsaved game on this device. Resume and save or reset it first.",
-                );
-            }
-            if (
-              status !== "cancelled" &&
-              warning &&
-              !confirm(warning + ". Save this booking anyway?")
-            )
-              return;
-            if (
-              status === "cancelled" &&
-              base?.status !== status &&
-              !confirm("Cancel this run and keep its history?")
-            )
-              return;
-            setError("");
-            const id = await save({
-              op: "event",
-              id: base?.id,
-              version: base?.version ?? 0,
-              title,
-              starts_at,
-              ends_at,
-              status,
-              location: get("location") || null,
-              notes: get("notes") || null,
-              target_team_size: Number(get("size")),
-            });
-            if (id) {
-              const failed = !base && !storeDefaults(account, defaults, id);
-              navigate("/runs/" + id, {
-                replace: true,
-                state: { preferencesFailed: failed },
-              });
-            }
-          } catch (err) {
-            setError(
-              err instanceof Error ? err.message : "Check dates and times.",
-            );
-          }
-        }}
-      >
-        <div className="sentence" hidden={editing !== null}>
-          Basketball on
-          <br />
-          <button type="button" onClick={() => edit("time")}>
-            {day(start)}
-          </button>
-          <br />
-          from{" "}
-          <button type="button" onClick={() => edit("time")}>
-            {pretty(start)}
-          </button>{" "}
-          to{" "}
-          <button type="button" onClick={() => edit("time")}>
-            {end.time
-              ? (end.date !== start.date ? day(end) + " " : "") + pretty(end)
-              : "Add end"}
-          </button>
-          <br />
-          at{" "}
-          <button type="button" onClick={() => edit("venue")}>
-            {venue || "Add location"}
-          </button>
-        </div>
-        <div hidden={editing !== "time"} className="adjust">
-          <h2>Edit time</h2>
-          <p>
-            {day(start)} {venue && " · " + venue}
-          </p>
-          <p>Toronto time · End optional</p>
-          <TimeInput
-            label="Start"
-            value={start}
-            change={(s) => {
-              setStart(s);
-              const next = shifted(s, duration.current);
-              if (next) setEnd(next);
-            }}
-          />
-          <TimeInput
-            label="End"
-            value={end}
-            change={(s) => {
-              if (!s.date && s.time && !end.date) s.date = start.date;
-              setEnd(s);
-              duration.current = millis(s) - millis(start);
-            }}
-          />
-          {end.date && (
-            <button
-              type="button"
-              onClick={() => {
-                setEnd(stamp());
-                duration.current = 0;
-              }}
-            >
-              Clear end
-            </button>
-          )}
-          {millis(end) > millis(start) && (
-            <p>Duration · {(millis(end) - millis(start)) / 60000} min</p>
-          )}
-          <button type="button" className="action" onClick={() => edit(null)}>
-            Done
-          </button>
-        </div>
-        <div hidden={editing !== "venue"} className="adjust">
-          <h2>Edit location</h2>
-          <label>
-            Location
-            <input
-              type="text"
-              name="location"
-              value={venue}
-              onChange={(e) => setVenue(e.target.value)}
-            />
-          </label>
-          {Array.from(
-            new Set(data.events.map((e) => e.location).filter(Boolean)),
-          ).map((v) => (
-            <button
-              type="button"
-              key={v}
-              onClick={() => {
-                setVenue(v!);
-                edit(null);
-              }}
-            >
-              {v}
-            </button>
-          ))}
-          <button type="button" className="action" onClick={() => edit(null)}>
-            Done
-          </button>
-        </div>
-        {warning && (
-          <Warning>{warning} · Check the schedule before saving.</Warning>
-        )}
+      {fields.map(({ name, icon: Icon, value, sub, modified }, i) => (
         <button
-          className="options"
-          hidden={editing !== null}
-          type="button"
-          aria-expanded={more}
-          onClick={() => expand(!more)}
+          key={name}
+          className="booking-value"
+          disabled={active && i !== 2}
+          onClick={() => set(name)}
         >
-          More options <ChevronDown size={18} />
+          <Icon size={20} />
+          <span>
+            <strong>{value}</strong> <ChevronDown size={14} />
+            {sub && <small>{sub}</small>}
+            {base && modified && <small>Changed</small>}
+          </span>
         </button>
-        <div hidden={!more || editing !== null} className="extras">
+      ))}
+      {base && size !== initial.size && (
+        <Warning>
+          Review team sizes after saving. Existing assignments stay unchanged.
+        </Warning>
+      )}
+      <button
+        className="pick"
+        aria-expanded={more}
+        onClick={() => expand(!more)}
+      >
+        More options
+        <ChevronDown />
+      </button>
+      {more ? (
+        <div className="extras">
           <label>
             Title
             <input
-              name="title"
-              required
-              defaultValue={base?.title ?? copy?.title ?? "Basketball Runs"}
+              value={title}
+              placeholder="Basketball Runs"
+              onChange={(e) => patch({ title: e.target.value })}
             />
-          </label>
-          <label>
-            Target team size
-            <input
-              type="number"
-              name="size"
-              min="1"
-              required
-              defaultValue={
-                base?.target_team_size ??
-                copy?.target_team_size ??
-                Number(defaults.size)
-              }
-            />
-          </label>
-          {!base && (
-            <>
-              <h3>On this device</h3>
-              <CourtChoices booking value={defaults} change={changeDefaults} />
-            </>
-          )}
-          <label>
-            Status
-            <select name="status" defaultValue={base?.status ?? "scheduled"}>
-              {Object.entries(statuses).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v}
-                </option>
-              ))}
-            </select>
           </label>
           <label>
             Notes
             <textarea
-              name="notes"
-              defaultValue={base?.notes ?? copy?.notes ?? ""}
+              value={notes}
+              onChange={(e) => patch({ notes: e.target.value })}
             />
           </label>
-        </div>{" "}
-        {error && <p role="alert">{error}</p>}
-        {event && event.version !== base?.version ? (
-          <div role="alert">
-            Updated by another member.
-            <Summary event={event} />
-            <p>
-              {event.notes} · Target {event.target_team_size}
-            </p>
-            <button type="button" onClick={() => setBase(event)}>
+          {base && (notes !== initial.notes || title !== initial.title) && (
+            <small>Booking details changed</small>
+          )}
+        </div>
+      ) : (
+        <p>Title and notes</p>
+      )}
+      {stale && (
+        <Warning>
+          Updated by another member. {event.title} · {event.location} ·{" "}
+          {event.notes} · {dayLabel(stamp(event.starts_at).date)}{" "}
+          {pretty(stamp(event.starts_at))} · {event.target_team_size} per team.{" "}
+          {base?.status === event.status && (
+            <button onClick={() => rebase(event)}>
               Reapply my draft to this version
             </button>
-          </div>
-        ) : (
-          <button className="action">{base ? "Save run" : "Create run"}</button>
+          )}
+        </Warning>
+      )}
+      {error && <Warning>{error}</Warning>}
+      <div className="p4-foot">
+        <button
+          className="action"
+          disabled={!valid || !!stale || (!!base && !dirty)}
+          onClick={() => submit()}
+        >
+          {base ? "Save changes" : "Create run"}
+        </button>
+        {initial.hint && !selected && (
+          <Link className="text-link" to="/runs/new?blank">
+            Create a different run
+          </Link>
         )}
-        <Link className="text-link" to={back}>
-          Discard changes
-        </Link>
-      </form>
+      </div>
+      {panel && (
+        <Panel
+          key={panel}
+          title={
+            panel === "Location"
+              ? "Choose location"
+              : panel === "conflict"
+                ? (issue[0]?.title ?? "Review booking")
+                : panel === "discard"
+                  ? "Discard changes?"
+                  : panel
+          }
+          close={close}
+        >
+          {panel === "Date" && (
+            <DatePicker
+              events={data.events}
+              value={start.date}
+              pick={(date) => {
+                patch({
+                  time: move({ ...start, date, occurrence: "" }, minutes),
+                });
+                close();
+              }}
+            />
+          )}
+          {panel === "Time" && (
+            <TimePicker
+              value={time}
+              pick={(time) => {
+                patch({ time });
+                close();
+              }}
+            />
+          )}
+          {panel === "Location" && (
+            <LocationPicker
+              value={venue}
+              events={data.events}
+              pick={(venue) => {
+                patch({ venue });
+                close();
+              }}
+            />
+          )}
+          {panel === "Format" && (
+            <>
+              <label>
+                Target team size
+                <input
+                  type="number"
+                  min="1"
+                  value={size || ""}
+                  onChange={(e) => patch({ size: Number(e.target.value) })}
+                />
+              </label>
+              <CourtChoices
+                booking
+                value={defaults}
+                change={(defaults) => patch({ defaults })}
+              />
+              <button
+                className="action"
+                disabled={!size || !Number.isInteger(size)}
+                onClick={close}
+              >
+                Done
+              </button>
+            </>
+          )}
+          {panel === "discard" && (
+            <>
+              <p>Your unsaved changes will be lost.</p>
+              <button className="danger pick" onClick={() => navigate(back)}>
+                Discard changes
+              </button>
+              <button className="action" onClick={close}>
+                Keep editing
+              </button>
+            </>
+          )}
+          {panel === "conflict" && (
+            <>
+              <Warning>Check the existing booking before saving.</Warning>
+              {issue.map(({ event: e, minutes }) => (
+                <div key={e.id}>
+                  <h3>{e.title}</h3>
+                  <p>
+                    {e.location} · {dayLabel(stamp(e.starts_at).date)} ·{" "}
+                    {pretty(stamp(e.starts_at))}
+                    {minutes > 0 ? " · " + minutes + " min overlap" : ""}
+                  </p>
+                  <Link
+                    target="_blank"
+                    rel="noopener"
+                    className="text-link"
+                    to={"/runs/" + e.id}
+                  >
+                    View existing run ↗
+                  </Link>
+                </div>
+              ))}
+              <button className="action" onClick={() => submit(true)}>
+                {base ? "Save" : "Create"} anyway
+              </button>
+              <button onClick={close}>Keep editing</button>
+            </>
+          )}
+        </Panel>
+      )}
     </div>
   );
 }
@@ -451,12 +428,22 @@ export function EventRoute(
         <Link to="/runs">Back to runs</Link>
       </>
     );
+  if (event && props.edit && ["cancelled", "completed"].includes(event.status))
+    return <Link to={"/runs/" + event.id}>Review run history</Link>;
   if (!event || props.edit)
     return (
       <Editor
         data={props.data}
         copy={event ? undefined : copy}
-        key={id ?? "new"}
+        key={
+          id ??
+          JSON.stringify([
+            query.get("day"),
+            query.get("copy"),
+            query.has("suggested"),
+            query.has("blank"),
+          ])
+        }
         event={event}
         save={props.save}
       />

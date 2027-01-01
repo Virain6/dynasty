@@ -29,3 +29,7 @@ The [asset inventory](../DESIGN-ASSETS.md) covers the five local packages, inclu
 ## P3 · Login, Home and Runs
 
 Use [the P3 specification](P3-LOGIN-HOME-RUNS.md) with the [interactive gallery](Dynasty-P3.8-Gallery.html) and P2 global tokens. Keep the study, sample content and masters outside the PWA. See the [local verification record](../P3-VERIFICATION.md).
+
+## P4 · Booking and Attendance
+
+Use the [interaction specification](P4-BOOKING-ATTENDANCE.md) and [visual gallery](Dynasty-P4.8-Gallery.html) with P2 tokens and P3 photography. [Verification](../P4-VERIFICATION.md) separates cancellation from the historical recovery assessment. Keep the study out of production.

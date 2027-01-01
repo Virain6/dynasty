@@ -44,9 +44,10 @@ Overview, Attendance, Teams and Games share one run. Keep game drafts and team p
 
 ### Attendance
 
-Default is a compact list/chips of confirmed players and a count. Add (`+`) opens searchable roster with multi-select or tap-to-add. If no matching player, create a permanent player inline and immediately mark Yes for this event. Removing from the compact list excludes that player from the pool; it must not delete their global profile or past records.
+P4 shows added players alphabetically with global counts and optional filters. Going, Maybe, Out and No response map to yes, maybe, no and pending. Reset keeps the player on the run. Remove excludes them until re-added. Only Going counts for generation. Actual participation comes from recorded lineups. Search, multi-select, batch responses and inline creation share this roster. Undo skips intervening edits.
 
-Attendance combines response editing, search, batch additions and guest creation. Going, Maybe, Out and No response map to yes, maybe, no and pending. Unanswered guests are available through Add players. Approved semantics: quick removal clears to unanswered; an explicit No is only set from the expanded view. Unselected/No/Maybe/unanswered are all excluded from shuffle. Keep this simple; no separate check-in requirement during MVP. Actual played-in-event counts are derived from saved game participation; confirmed RSVP is a different metric.
+Scheduled bookings support conflict review, cancellation with an optional note and future restoration. Duplicate copies booking details only. Active edits preserve time and format. See [P4](design/P4-BOOKING-ATTENDANCE.md) and [the separate Option D assessment](P4-HISTORICAL-RECOVERY.md) for historical recovery scope.
+
 
 ### Team builder
 

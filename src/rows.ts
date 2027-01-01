@@ -6,6 +6,7 @@ export type AttendanceRow = {
   status: string;
   version: number;
   updated_at: string;
+  removed_at: string | null;
 };
 export type BookingRow = {
   id: string;
@@ -25,6 +26,7 @@ export type BookingRow = {
   game_sequence_counter: number;
   teams_saved_at: string | null;
   teams_saved_by: string | null;
+  cancellation_note: string | null;
 };
 export type ParticipantRow = {
   group_id: string;

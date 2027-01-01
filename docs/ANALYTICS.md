@@ -149,3 +149,7 @@ Last run and Last 10 select the latest one or ten completed Toronto sessions by 
 Count close results as absolute margins of at most three points divided by scored games. Display both counts. Average margin is the mean absolute margin to one decimal. Closest finish is the minimum. Winner-only results contribute to records and streaks but never margins. Preserve joint leaders. Omit streaks shorter than two. Group insights prioritize close results, streaks and average margin, then wins and participation. Recent recap prioritizes wins, streaks and closest finish, then participation. Cap each at three and suppress duplicate highlights for the same sample where possible.
 
 Season leaders use existing unrounded win rates, shared ranks through place five and the selected individual minimum (default ten). A viewing threshold cannot award titles. Recap and draw standings use actual games and recorded source revisions. No official championships or inferred member statistics.
+
+## P4 · Roster suggestions
+
+Use actual participation in completed games for last-run suggestions and frequency across completed runs. Count a player once per run. Exclude archived games and deduplicate by permanent player ID. Attendance edits and promotion do not revise game credit. [Option D](P4-HISTORICAL-RECOVERY.md) describes a simulated whole-run exclusion and recovery test only.

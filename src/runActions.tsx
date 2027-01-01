@@ -1,3 +1,4 @@
+import { Temporal } from "@js-temporal/polyfill";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { readPlay } from "./data";
@@ -21,8 +22,8 @@ export function transition(e: Booking, status: Booking["status"]) {
     version,
     title,
     location,
-    starts_at,
-    ends_at,
+    starts_at: Temporal.Instant.from(starts_at).toString(),
+    ends_at: ends_at ? Temporal.Instant.from(ends_at).toString() : null,
     notes,
     target_team_size,
     status,

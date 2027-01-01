@@ -190,3 +190,7 @@ D10 remains approved at 57e185d. The [programme](ROADMAP.md#final-polish-program
 - Follow [P3](design/P3-LOGIN-HOME-RUNS.md) and the supplied P3.8 study on the P2 foundation. Keep existing installation icons. Reserve title records and crowns for P7.
 - Preserve Toronto evening at 17:00 and the approximate 48-hour recap window. Repeated bookings are suggestions only. Start and end use existing versioned event changes. A local unsaved game blocks ending the run on this device. Other devices cannot be inspected.
 - Use one resume resolver. An authorized active run without a local draft offers the overview. A local between-games marker belongs to the existing account, group and run session storage. It does not create a game or lock shared teams. Keep explicit sharing and independent player identities.
+
+## P4 · Booking and Attendance
+
+P3 approved at 87a03cb. Use the P4 brief for roster visibility and reset semantics. Retain versioned removal markers to prevent an old Undo overwriting a re-add. Create each new player with their chosen response atomically. Batch writes remain individually retryable. Store cancellation notes independently of booking notes. The approved Option D authority model awaits separate implementation review in [the recovery assessment](P4-HISTORICAL-RECOVERY.md).

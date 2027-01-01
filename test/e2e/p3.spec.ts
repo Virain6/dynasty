@@ -347,7 +347,9 @@ for (const theme of ["dark", "light"]) {
       }
       if (i === 10) {
         await page.getByText("Schedule run").click();
-        await expect(page.getByLabel("Location")).toHaveValue("North Gym");
+        await expect(
+          page.getByText("North Gym", { exact: true }),
+        ).toBeVisible();
         await page.goBack();
       }
     }

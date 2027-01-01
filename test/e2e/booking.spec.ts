@@ -128,18 +128,22 @@ for (const theme of ["dark", "light"])
       await page.getByText("Continue with Google").click();
       await expect(page.getByText("Based on recent Tuesdays")).toBeVisible();
       await snap("new");
-      await page.getByText("7:30 PM").click();
+      await page
+        .getByText(/7:30 PM/)
+        .first()
+        .click();
       await page.getByLabel("Start time").fill("20:00");
       await expect(page.getByLabel("End time")).toHaveValue("22:00");
       await snap("time");
       await page.getByLabel("Start date").fill("2027-01-05");
-      await expect(page.getByText(/Overlapping run/)).toBeVisible();
-      await page.getByRole("button", { name: "Done" }).click();
-      await page
-        .getByRole("button", { name: "North Gym", exact: true })
-        .click();
+
+      await page.getByRole("button", { name: "Set time" }).click();
+      await page.getByText("North Gym", { exact: true }).click();
       await snap("venue");
-      await page.getByRole("button", { name: "North Gym" }).click();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: "North Gym" })
+        .click();
       await page.getByText("More options").click();
       await snap("options");
       await page.goto("./#/runs/2");
@@ -147,31 +151,32 @@ for (const theme of ["dark", "light"])
       await snap("overview");
       const attendanceTab = page.getByRole("link", { name: /Attendance/ });
       await attendanceTab.click();
-      await expect(page.getByText("Going · 6")).toBeVisible();
+      await expect(page.getByLabel("Going · 6")).toBeVisible();
       await snap("attendance");
-      await page.getByLabel("Search attendance").click();
-      await page.getByLabel("Filter responses").fill("Harper");
-      await expect(page.getByLabel("Response for Harper")).toHaveValue("maybe");
-      await page.getByLabel("Search attendance").click();
-      await page.getByText("+ Add players").click();
+
+      await page.getByLabel("Search attendance").fill("Harper");
+      await expect(page.getByLabel("Harper · Maybe")).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+
+      await page.getByText(/Add players/).click();
       await page.getByLabel("Find player").fill("Alex");
-      await page.getByText(/Create player or guest/).click();
-      await expect(
-        page.getByText("This name is already on the roster."),
-      ).toBeVisible();
+
+      await expect(page.getByText(/Similar names/)).toBeVisible();
       await snap("guest");
-      await page.getByRole("button", { name: "Cancel", exact: true }).click();
+      await page.getByLabel("Find player").fill("");
       await expect(page.getByLabel("Find player")).toHaveValue("");
       await page.getByLabel("Parker").check();
       await page.getByLabel("Parker").uncheck();
       await page.getByLabel("Parker").check();
       await page.getByLabel("Quinn").check();
       await snap("add");
-      await page.getByText("Add 2 players").click();
-      await expect(page.getByText(/1 of 2 confirmed/)).toBeVisible();
+      await page.getByText("Add 2 as Going").click();
+      await expect(page.getByText(/1 of 2 saved/)).toBeVisible();
       await snap("partial");
-      await page.getByText("Add 1 player").click();
-      await expect(page.getByText("Going · 8")).toBeVisible();
+      await page.getByText("Add 1 as Going").click();
+      await expect(page.getByLabel("Going · 8")).toBeVisible();
       expect(writes).toEqual(["9", "10", "10"]);
       await expect(page.getByText("Saved.", { exact: true })).toBeHidden();
       for (const status of ["in_progress", "completed"]) {

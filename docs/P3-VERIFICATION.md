@@ -1,6 +1,6 @@
 # P3 · Login, Home and Runs
 
-Local review on P2 checkpoint `5b1e0a7`. [Implementation authority](design/P3-LOGIN-HOME-RUNS.md) · [visual study](design/Dynasty-P3.8-Gallery.html) · [analytics definitions](ANALYTICS.md). No P3 checkpoint, P4 work, migration, hosted change or deployment. The supplied documents remain unchanged.
+Local review on P2 checkpoint `5b1e0a7`. [Implementation authority](design/P3-LOGIN-HOME-RUNS.md) · [visual study](design/Dynasty-P3.8-Gallery.html) · [analytics definitions](ANALYTICS.md). Subsequently approved and checkpointed separately at 87a03cb. The supplied documents remain unchanged.
 
 ## Behaviour to review
 

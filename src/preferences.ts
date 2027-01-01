@@ -47,11 +47,16 @@ export function readDefaults(id: string, event?: string): Defaults {
   }
   return standard;
 }
-export function storeDefaults(id: string, value: Defaults, event?: string) {
+export function storeDefaults(
+  id: string,
+  value: Defaults,
+  event?: string,
+  replace = false,
+) {
   if (!id) return false;
   try {
     const k = key(id, event);
-    if (event && localStorage.getItem(k) !== null) return false;
+    if (!replace && event && localStorage.getItem(k) !== null) return false;
     localStorage.setItem(k, JSON.stringify(value));
     return true;
   } catch {

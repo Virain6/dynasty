@@ -201,3 +201,500 @@ main:has(.run-tabs) .notice:not(:empty) {
     font-size: 1.125rem;
   }
 }
+
+/* P4 reuses the app bar controls without a second brand row. */
+main:has(.booking-editor, .player-picker) .tab-dock,
+main:has(
+    .booking-editor,
+    .run-details:is([data-tab="Overview"], .attendance-page)
+  )
+  .app-bar
+  .wordmark {
+  display: none;
+}
+main:has(
+    .booking-editor,
+    .run-details:is([data-tab="Overview"], .attendance-page)
+  )
+  .app-bar {
+  position: absolute;
+  right: max(calc((100vw - 42rem) / 2 + 6rem), 6rem);
+  top: 0;
+  z-index: 3;
+  min-height: 56px;
+  border: 0;
+  gap: 0;
+}
+main:has(.player-picker) .app-bar,
+main .run-details:has(.player-picker) > :not(.player-picker) {
+  display: none;
+}
+main:has(.booking-editor, .player-picker) {
+  padding-bottom: 0;
+}
+main .booking-editor,
+.player-picker {
+  background: none;
+  padding: env(safe-area-inset-top) 0 9rem;
+  margin: 0;
+}
+.booking-editor .wordmark {
+  width: min(29vw, 7rem);
+}
+.booking-editor > .row,
+.player-picker > .row,
+.run-details > .run-tools {
+  min-height: 56px;
+  gap: 0;
+}
+.booking-editor .eyebrow,
+.player-picker h3 {
+  display: block;
+  margin: var(--gap) 0 var(--sm);
+  color: var(--stat);
+  font: 800 0.72rem/1.3 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+main :is(.booking-editor, .player-picker) h1 {
+  font: 800 clamp(2.4rem, 13vw, 3.25rem)/1 var(--font-display);
+  text-transform: uppercase;
+  margin: var(--sm) 0 var(--md);
+}
+:is(.booking-editor, .player-picker, .booking-panel, .overview) > p {
+  font-size: var(--small);
+  color: var(--muted);
+  margin-bottom: var(--md);
+}
+main button.booking-value {
+  width: 100%;
+  min-height: 4.5rem;
+  display: grid;
+  grid-template-columns: 1.4rem 1fr;
+  justify-items: start;
+  text-align: left;
+  gap: var(--md);
+  padding: var(--sm) 0;
+  color: var(--action);
+  font-size: 1.25rem;
+  font-weight: 750;
+}
+.booking-value > svg {
+  color: var(--stat);
+}
+.booking-value span svg {
+  display: inline;
+  vertical-align: middle;
+}
+.booking-value:nth-of-type(-n + 2) strong {
+  font: 700 clamp(1.4rem, 7.5vw, 1.85rem)/1.12 var(--font-display);
+  text-transform: uppercase;
+}
+main .booking-value small {
+  display: block;
+  font: 500 var(--small)/1.4 var(--font-body);
+  margin-top: var(--xs);
+  color: var(--muted);
+}
+main .pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  width: 100%;
+  padding: var(--sm) 0;
+  min-height: 3.25rem;
+  color: var(--action);
+}
+main .booking-editor > .pick {
+  border-top: 1px solid var(--divider);
+  border-radius: 0;
+  margin-top: var(--md);
+  color: var(--ink);
+}
+main .p4-foot {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 42rem);
+  padding: var(--sm) max(var(--gutter), env(safe-area-inset-right))
+    max(var(--sm), env(safe-area-inset-bottom))
+    max(var(--gutter), env(safe-area-inset-left));
+  background: var(--bg);
+  z-index: 4;
+}
+main .p4-foot > .text-link {
+  display: flex;
+  justify-content: center;
+}
+main .p4-foot .action,
+main .booking-panel .action {
+  width: 100%;
+}
+main .booking-panel .action {
+  margin-top: var(--md);
+}
+main .booking-panel h3 {
+  margin: var(--md) 0;
+}
+.booking-panel .clock-fields {
+  margin-block: var(--md);
+  grid-template-columns: 1fr 1.2fr;
+}
+.booking-panel .clock-fields input {
+  padding: var(--xs);
+  min-height: 44px;
+}
+.p4-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--xs);
+  margin-block: var(--md);
+}
+.p4-presets [aria-pressed="true"] {
+  background: var(--action);
+  color: var(--bg);
+}
+main .booking-panel .danger {
+  color: var(--danger, var(--error));
+}
+.run-details {
+  padding-top: env(safe-area-inset-top);
+}
+.run-details.photographic {
+  isolation: isolate;
+  position: relative;
+}
+:root[data-theme="light"] .photographic {
+  --run-fade: 84%;
+}
+.photographic:before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(-1 * var(--gutter)) auto;
+  height: 18rem;
+  background:
+    linear-gradient(transparent 20%, var(--bg) var(--run-fade, 98%)),
+    linear-gradient(
+      90deg,
+      light-dark(#f5f7f3fa, #0c1918fa) 5%,
+      light-dark(#f5f7f3bd, #0c1918c2) 46%,
+      transparent 96%
+    ),
+    url(./forest.webp) right center/cover;
+  z-index: -1;
+}
+main:has(.photographic) .app-bar button,
+.photographic .run-tools button {
+  background: var(--bg);
+  border-radius: 0;
+}
+main .run-tools button {
+  padding: 0;
+  min-width: 44px;
+}
+.run-details .when {
+  font: 500 var(--small)/1.6 var(--font-body);
+  margin-bottom: var(--sm);
+}
+.photographic .when b {
+  display: block;
+  color: var(--ink);
+}
+main .run-details > .app-page-title {
+  font: 800 2.55rem/1 var(--font-display);
+}
+.run-details > .eyebrow {
+  padding: var(--sm) 0;
+}
+.rsvp-counts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  text-align: center;
+}
+.rsvp-counts a {
+  font: 500 0.75rem/1.3 var(--font-body);
+  padding: var(--sm) 0;
+  color: var(--muted);
+}
+.rsvp-counts b {
+  display: block;
+  font: 700 2rem/1.3 var(--font-number);
+  color: var(--stat);
+}
+.rsvp-counts a:first-child b {
+  color: var(--action);
+}
+.rsvp-counts a[aria-current="true"] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+main .run-details .run-tabs {
+  z-index: 2;
+  top: env(safe-area-inset-top);
+  margin-bottom: var(--md);
+}
+main .run-details .overview h2 {
+  font: 700 1.5rem/1.15 var(--font-display);
+  margin-block: var(--md);
+}
+.overview .row a {
+  font-size: var(--small);
+  color: var(--action);
+}
+main .overview .action {
+  margin: var(--sm) 0;
+}
+main .attendance-page > .app-page-title {
+  font-size: 1.45rem;
+  margin: 0;
+}
+.attendance-page > .when {
+  margin-bottom: 0;
+}
+main .attend {
+  padding-bottom: 9rem;
+}
+main .attend .p4-foot {
+  bottom: calc(68px + env(safe-area-inset-bottom));
+  padding-bottom: var(--md);
+}
+main:has(.attend) .tab-dock .resume {
+  display: none;
+}
+main :is(.attend, .player-picker) input[type="search"] {
+  background: none;
+  border: none;
+  border-radius: 0;
+  border-bottom: 1px solid var(--divider);
+  min-width: 0;
+  padding-inline: 0;
+}
+.attend > .row button {
+  flex-shrink: 0;
+}
+.response-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, clamp(44px, 13vw, 56px));
+  align-items: center;
+  min-height: 3.2rem;
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.response-row span:first-child {
+  text-align: left;
+}
+.response-row:has(button) span:first-child {
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+main .response-row button {
+  padding: 0;
+  color: var(--muted);
+}
+.response-row button svg {
+  padding: 3px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--muted) 16%, transparent);
+}
+.response-row button[aria-pressed="true"] svg {
+  background: var(--action);
+  color: var(--bg);
+  stroke-width: 3;
+}
+.response-row button:nth-child(3)[aria-pressed="true"] svg {
+  background: var(--stat);
+}
+.response-row button:last-child[aria-pressed="true"] svg {
+  background: var(--muted);
+}
+.pick-person {
+  display: flex;
+  align-items: center;
+  gap: var(--md);
+  min-height: 48px;
+  font-size: var(--copy-size);
+}
+.pick-person input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--action);
+}
+.attendance-toast {
+  font-size: var(--small);
+  color: var(--ink);
+}
+main:has(.booking-editor, .player-picker, .attend) input,
+main:has(.booking-editor) textarea {
+  scroll-margin-block: 6rem 12rem;
+}
+@media (max-height: 480px) {
+  main .p4-foot,
+  main .attend .p4-foot {
+    position: static;
+    transform: none;
+    padding-inline: 0;
+  }
+}
+@media (max-width: 350px) {
+  main:has(
+      .booking-editor,
+      .run-details:is([data-tab="Overview"], .attendance-page)
+    )
+    .app-bar {
+    right: 5.5rem;
+  }
+  .booking-editor .wordmark {
+    width: 25vw;
+  }
+  .rsvp-counts a {
+    font-size: 0.69rem;
+  }
+  .booking-panel .clock-fields {
+    grid-template-columns: 1fr;
+  }
+}
+main .attend > .row {
+  flex-wrap: nowrap;
+}
+main .response-row button:not(:focus-visible) {
+  outline: 0;
+}
+main .response-row button svg {
+  width: 26px;
+  height: 26px;
+}
+main .attendance-page > .when {
+  display: none;
+}
+main .attendance-page > .app-page-title {
+  position: absolute;
+  top: calc(0.875rem + env(safe-area-inset-top));
+  left: var(--gutter);
+  right: var(--gutter);
+  text-align: center;
+  pointer-events: none;
+}
+main:has(.attendance-page) .app-bar {
+  position: static;
+  display: none;
+}
+main .attendance-page .run-tools {
+  justify-content: space-between;
+}
+.attendance-page {
+  position: relative;
+}
+main .attendance-page .run-tools a {
+  z-index: 1;
+}
+main .attendance-page .run-tools button {
+  z-index: 1;
+}
+@media (max-width: 360px), (max-width: 24rem) {
+  main .attendance-page > .app-page-title {
+    position: static;
+  }
+}
+main .overview .booking-name {
+  margin: var(--gap) 0 0;
+  color: var(--ink);
+  font-weight: 700;
+}
+main .photographic .when {
+  max-width: 68%;
+}
+main .run-details .run-tabs {
+  border: 0;
+}
+.run-details:has(.court) .pinned-run {
+  display: none;
+}
+.pinned-run {
+  position: sticky;
+  top: env(safe-area-inset-top);
+  background: var(--bg);
+  z-index: 2;
+}
+.compact-context {
+  display: none;
+  font-size: var(--small);
+  font-weight: 700;
+  padding-block: var(--xs);
+}
+.stuck.with-context .compact-context {
+  display: block;
+}
+.run-details .recap-hero {
+  scroll-margin-top: calc(6rem + env(safe-area-inset-top));
+}
+main .attendance-page > .rsvp-counts {
+  position: sticky;
+  top: env(safe-area-inset-top);
+  background: var(--bg);
+  z-index: 2;
+  height: 4.8rem;
+}
+.attendance-page .pinned-run {
+  top: calc(4.8rem + env(safe-area-inset-top));
+}
+main .time-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+}
+main .time-pair .clock-fields {
+  grid-template-columns: 1fr;
+  margin-top: 0;
+  gap: var(--sm);
+}
+main .time-pair input[type="time"] {
+  font: 700 clamp(1.15rem, 5.8vw, 1.6rem) var(--font-display);
+  color: var(--action);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--divider);
+  border-radius: 0;
+  padding: 0;
+}
+main .time-pair input[type="date"] {
+  font: 500 0.875rem var(--font-body);
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+main .time-pair label {
+  font-size: 0.75rem;
+  min-width: 0;
+}
+main .p4-presets button {
+  font-size: var(--small);
+}
+.booking-panel .calendar button span {
+  left: 50%;
+  transform: translateX(-50%);
+}
+@media (max-height: 510px), (max-width: 22rem) {
+  main .attendance-page > .rsvp-counts {
+    position: static;
+    height: auto;
+  }
+  .attendance-page .pinned-run {
+    top: 0;
+  }
+}
+@media (max-width: 340px) {
+  main .time-pair {
+    grid-template-columns: 1fr;
+  }
+  main .rsvp-counts a {
+    font-size: min(0.75rem, 3.6vw);
+  }
+  main .p4-foot .action {
+    font-size: min(1.25rem, 6vw);
+  }
+}

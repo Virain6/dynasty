@@ -26,6 +26,8 @@ grant usage on schema auth to authenticated;
 \i test/m1.sql
 \i test/m2.sql
 \i test/m3.sql
+\i supabase/migrations/20261230223000_booking_attendance.sql
+\i test/p4.sql
 SQL
 if [ "${1:-}" = api ] || [ "${1:-}" = integration ]; then
   psql -X -v ON_ERROR_STOP=1 -h "$dir" postgres <<'SQL'

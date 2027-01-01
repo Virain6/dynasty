@@ -87,6 +87,8 @@ test("two members share a run, recover a guest save and resolve RSVP conflicts",
     timezoneId: "Asia/Tokyo",
     colorScheme: "dark",
   });
+  other.setDefaultTimeout(5000);
+  page.setDefaultTimeout(5000);
   const lose = await connect(page, 0);
   await connect(other, 1);
   await page.goto("./");
@@ -101,26 +103,29 @@ test("two members share a run, recover a guest save and resolve RSVP conflicts",
   await page.getByText("Choose time").click();
   await page.getByLabel("Start date").fill("2030-01-15");
   await page.getByLabel("Start time").fill("20:00");
-  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "Set time" }).click();
   await page.getByText("Add location").click();
-  await page.getByLabel("Location").fill("Court A");
+  await page.getByRole("searchbox", { name: "Location" }).fill("Court A");
   await page.context().setOffline(true);
   await expect(page.getByText(/offline/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Create run" })).toBeHidden();
   await page.context().setOffline(false);
-  await expect(page.getByLabel("Location")).toHaveValue("Court A");
+  await expect(page.getByRole("searchbox", { name: "Location" })).toHaveValue(
+    "Court A",
+  );
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320);
+  await page.getByText("Add Court A").click();
   await page.getByRole("button", { name: "Create run" }).click();
   await expect(
     page.getByRole("link", { name: "Attendance (0)" }),
   ).toBeVisible();
   await page.getByText("+ Add players").click();
   await page.getByLabel("Find player").fill("P1");
-  await page.getByText("Create player", { exact: false }).click();
+  await page.getByText("Add P1 as guest").click();
   lose();
-  await page.getByText("Create and confirm").click();
+  await page.getByText("Add 1 as Going").click();
   await expect(page.getByText(/Save unconfirmed/)).toBeVisible();
-  await page.getByText("Create and confirm").click();
+  await page.getByText("Add 1 as Going").click();
   await expect(
     page.getByRole("link", { name: "Attendance (1)" }),
   ).toBeVisible();
@@ -129,19 +134,25 @@ test("two members share a run, recover a guest save and resolve RSVP conflicts",
   await expect(
     other.getByRole("link", { name: "Attendance (1)" }),
   ).toBeVisible();
-  await expect(other.getByText(/8:00/)).toBeVisible();
+  await other.getByRole("link", { name: "Overview" }).click();
+  await expect(other.locator(".when").getByText(/8:00/)).toBeVisible();
   await other.getByRole("link", { name: /Attendance/ }).click();
-  await page.getByLabel("Close player selection").click();
-  await page.getByRole("button", { name: /P1.*Remove/ }).click();
+  await page.getByLabel("P1 · Going").click();
   await expect(
     page.getByRole("link", { name: "Attendance (0)" }),
   ).toBeVisible();
-  await other.getByLabel("Response for P1").selectOption("no");
+  await other.getByLabel("P1 · Out").click();
   await expect(other.getByText(/Someone changed/)).toBeVisible();
-  await expect(other.getByLabel("Response for P1")).toHaveValue("pending");
-  await other.getByLabel("Response for P1").selectOption("maybe");
-  await expect(other.getByLabel("Response for P1")).toHaveValue("maybe");
-  await other.getByLabel("Response for P1").selectOption("yes");
+  await expect(other.getByLabel("P1 · Going")).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  await other.getByLabel("P1 · Maybe").click();
+  await expect(other.getByLabel("P1 · Maybe")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await other.getByLabel("P1 · Going").click();
   await expect(
     other.getByRole("link", { name: "Attendance (1)" }),
   ).toBeVisible();
@@ -158,11 +169,12 @@ test("two members share a run, recover a guest save and resolve RSVP conflicts",
   await expect(page.getByText("P2 · Guest")).toBeVisible();
   await other.reload();
   await expect(other.getByText(/P2 · Guest/)).toBeVisible();
-  await other.getByLabel("Edit run").click();
-  await other.getByLabel("Status").selectOption("cancelled");
-  other.once("dialog", (d) => d.accept());
-  await other.getByText("Save run").click();
-  await expect(other.getByText(/Cancelled · Target/)).toBeVisible();
+  await other.getByRole("button", { name: "Manage run" }).click();
+  await other.getByText("Cancel run", { exact: true }).click();
+  await other.getByText("Cancel run", { exact: true }).click();
+  await expect(other.getByRole("dialog")).toHaveCount(0);
+  await other.getByRole("link", { name: "Overview" }).click();
+  await expect(other.getByText("Cancelled", { exact: true })).toBeVisible();
   await expect(
     other.getByRole("link", { name: "Attendance (1)" }),
   ).toBeVisible();
@@ -176,6 +188,10 @@ test("two members share a run, recover a guest save and resolve RSVP conflicts",
   await expect(page.getByText("Archive", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Home" }).click();
   await page.getByText("All runs").click();
+  await page
+    .getByText(/Run history/)
+    .first()
+    .click();
   await page.getByRole("button", { name: /Court A/ }).click();
   await page.getByRole("link", { name: /View run/ }).click();
   await expect(
@@ -1334,8 +1350,8 @@ for (const theme of ["dark", "light"])
       await page.getByText("Choose time").click();
       await page.getByLabel("Start time").fill("18:00");
       await expect(page.getByLabel("End time")).toHaveValue("19:30");
-      await tap("Done");
-      await tap("More options");
+      await tap("Set time");
+      await page.getByText("3v3").click();
       await expect(page.getByLabel("Target team size")).toHaveValue("3");
       await expect(
         page.getByLabel("Team generation", { exact: true }),
@@ -1343,8 +1359,9 @@ for (const theme of ["dark", "light"])
       await expect(page.getByLabel("Scoring", { exact: true })).toHaveValue(
         "twos",
       );
+      await tap("Done");
       await tap("Create run");
-      await expect(page.getByLabel("Edit run")).toBeVisible();
+      await expect(page.getByLabel("Manage run")).toBeVisible();
       await tap("Account settings");
       await tap("Basketball preferences");
       await tap("Reset defaults");
@@ -1352,8 +1369,11 @@ for (const theme of ["dark", "light"])
       await tap("Back to settings");
       await tap("Close settings");
       await page.reload();
-      await page.getByLabel("Edit run").click();
+      await page.getByLabel("Manage run").click();
+      await page.getByText("Edit run").click();
+      await page.getByText("3v3").click();
       await expect(page.getByLabel("Target team size")).toHaveValue("3");
+      await tap("Done");
       await page.getByLabel("Close booking").click();
       await tapSection(page, "Teams");
       await expect(

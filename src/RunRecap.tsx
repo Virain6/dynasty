@@ -122,7 +122,41 @@ export function Recap({
 
   return (
     <div className="recap">
-      <div className="recap-hero">
+      {count > 0 && (
+        <div className="overview session-summary">
+          <h2>Session summary</h2>
+          <p>
+            {board.length} players
+            {records.length > 0 && " · " + records.length + " teams"} · {count}{" "}
+            games
+          </p>
+          <button
+            className="action"
+            onClick={(e) => {
+              const next = e.currentTarget.parentElement
+                ?.nextElementSibling as HTMLElement;
+              next.focus({ preventScroll: true });
+              next.scrollIntoView();
+            }}
+          >
+            View recap →
+          </button>
+          {count > 0 && (
+            <>
+              <h2>Run highlights</h2>
+              <p>
+                Most wins · {leaders.map((l) => l.name).join(", ")} ·{" "}
+                {leaders[0]?.w}
+              </p>
+              <p>
+                Longest streak · {streaks.map((l) => l.name).join(", ")} ·{" "}
+                {longest}
+              </p>
+            </>
+          )}
+        </div>
+      )}
+      <div className="recap-hero" tabIndex={-1}>
         <h1>Run recap</h1>
         <p>{stamp(event)}</p>
         <small>{event.title}</small>

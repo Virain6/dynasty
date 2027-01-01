@@ -14,11 +14,15 @@ export const answers = {
   no: "No",
 };
 export type Player = PlayerRow & { roster_type: "guest" | "regular" };
-export type Booking = BookingRow & {
+export type Booking = Omit<BookingRow, "cancellation_note"> & {
+  cancellation_note?: string | null;
   game_count: number;
   status: keyof typeof statuses;
 };
-export type Attendance = AttendanceRow & { status: keyof typeof answers };
+export type Attendance = Omit<AttendanceRow, "removed_at"> & {
+  removed_at?: string | null;
+  status: keyof typeof answers;
+};
 export type Snapshot = {
   group_id: string;
   players: Player[];
@@ -33,9 +37,10 @@ export type Change = Version &
         display_name: string;
         roster_type: Player["roster_type"];
         archived: boolean;
+        response?: Attendance["status"];
         event_id?: string;
       }
-    | ({ op: "event" } & Pick<
+    | ({ op: "event"; cancellation_note?: string | null } & Pick<
         Booking,
         | "title"
         | "starts_at"
@@ -45,6 +50,7 @@ export type Change = Version &
         | "notes"
         | "target_team_size"
       >)
+    | { op: "remove"; id: string; event_id: string }
     | { op: "rsvp"; id: string; event_id: string; status: Attendance["status"] }
   );
 export const today = () => Temporal.Now.plainDateISO(zone).toString();
@@ -99,7 +105,7 @@ export function schedule(events: Booking[], now = Date.now()) {
   );
   const upcoming = (e: Booking) =>
     e.status === "in_progress" ||
-    (e.status !== "completed" && Date.parse(e.starts_at) >= now);
+    (e.status === "scheduled" && Date.parse(e.starts_at) >= now);
   return {
     next: ordered
       .filter(upcoming)

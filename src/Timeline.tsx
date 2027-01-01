@@ -1,3 +1,4 @@
+import { calendarDays } from "./booking";
 import { Sheet, SectionTabs } from "./Precision";
 import { Temporal } from "@js-temporal/polyfill";
 import { useState, useRef, useEffect, useMemo } from "react";
@@ -16,8 +17,8 @@ import type { Screen } from "./useRuns";
 import { useTabValue } from "./Navigation";
 import { Home } from "./Home";
 import { useStats } from "./stats/useStats";
-import { resumeRuns, courtKey, recall } from "./courtStorage";
-import { transition } from "./runActions";
+import { resumeRuns } from "./courtStorage";
+import { BookingStatus } from "./BookingStatus";
 const day = (e: Booking) => local(e.starts_at).slice(0, 10);
 const time = (e: Booking) =>
   new Intl.DateTimeFormat("en-US", {
@@ -60,16 +61,8 @@ export function Schedule({
   return calendar ? (
     <Timeline {...props} now={now} />
   ) : (
-    <Home {...props} now={now} create={"/runs/new?day=" + today()} />
+    <Home {...props} now={now} create="/runs/new" />
   );
-}
-export function calendarDays(date: Temporal.PlainDate, expanded: boolean) {
-  const first = expanded ? date.with({ day: 1 }) : date;
-  const start = first.subtract({ days: first.dayOfWeek - 1 });
-  const count = expanded
-    ? Math.max(35, Math.ceil((first.dayOfWeek - 1 + first.daysInMonth) / 7) * 7)
-    : 7;
-  return Array.from({ length: count }, (_, i) => start.add({ days: i }));
 }
 function Calendar({
   date,
@@ -381,23 +374,10 @@ function Timeline({ data, save, now }: Screen & { now: number }) {
   const root = "/runs/" + active?.id,
     done = active?.status === "completed",
     live = active?.status === "in_progress";
-  async function finish(e: Booking) {
-    const draft = recall(courtKey(data.group_id, e.id));
-    if (draft && !draft.between && draft.phase !== "setup") {
-      notify("Unsaved game on this device. Resume and save or reset it first.");
-      return;
-    }
-    if (
-      !confirm(
-        live
-          ? "End this run? Check all devices for unsaved games. Recorded results will remain available."
-          : "Cancel this run and keep its history?",
-      )
-    )
-      return;
-    sheet.current?.close();
-    await save(transition(e, live ? "completed" : "cancelled"));
-  }
+  const [confirming, confirmStatus] = useState<Booking>();
+  const target = data.events.find(
+    (e) => e.id === confirming?.id && e.version === confirming.version,
+  );
   return (
     <div className="timeline">
       {full ? (
@@ -553,13 +533,27 @@ function Timeline({ data, save, now }: Screen & { now: number }) {
             )}
             {notice && <p role="status">{notice}</p>}
             {!done && (
-              <button className="danger" onClick={() => finish(active)}>
+              <button
+                className="danger"
+                onClick={() => {
+                  sheet.current?.close();
+                  confirmStatus(active);
+                }}
+              >
                 {live ? "End run" : "Cancel run"}
               </button>
             )}
           </>
         )}
       </Sheet>
+      {target && (
+        <BookingStatus
+          event={target}
+          data={data}
+          save={save}
+          close={() => confirmStatus(undefined)}
+        />
+      )}
     </div>
   );
 }

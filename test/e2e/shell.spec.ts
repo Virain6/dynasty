@@ -270,13 +270,16 @@ test("D3 timeline, D2 shell and Home appearance, device preferences and accessib
   await tab("Runs").click();
   await expect(page.getByLabel("Next week")).toBeVisible();
   await page.getByRole("link", { name: "Create run" }).click();
-  await page.locator(".sentence button").last().click();
-  await page.getByLabel("Location").fill("Unsubmitted");
+  await page.getByText("Add location").click();
+  await page.getByRole("searchbox", { name: "Location" }).fill("Unsubmitted");
+  await page.getByText("Add Unsubmitted").click();
   await open.click();
   await expect(appearance).toBeVisible();
   await capture("d3-account-light");
   await page.goBack();
-  await expect(page.getByLabel("Location")).toHaveValue("Unsubmitted");
+  await expect(page.getByText("Unsubmitted")).toBeVisible();
+  await page.getByLabel("Close booking").click();
+  await page.getByRole("button", { name: "Discard changes" }).click();
   await tab("Home").click();
   await open.click();
   await appearance.click();
@@ -349,9 +352,10 @@ test("D3 timeline, D2 shell and Home appearance, device preferences and accessib
     await capture("d3-sheet-" + colorScheme);
     if (colorScheme === "dark") {
       await page.getByText("Duplicate booking").click();
+      await page.getByText("More options").click();
       await expect(page.getByLabel("Title")).toHaveValue("Tuesday Run");
-      await expect(page.getByLabel("Start time")).toHaveValue("");
-      await expect(page.getByLabel("Status")).toHaveValue("scheduled");
+      await expect(page.getByText(/7:30 PM/).first()).toBeVisible();
+      await expect(page.getByText("New run", { exact: true })).toBeVisible();
       await page.goBack();
     } else await page.keyboard.press("Escape");
     await page.getByLabel("Wednesday, January 6, 2027, 0 runs").click();
@@ -386,7 +390,7 @@ test("D3 timeline, D2 shell and Home appearance, device preferences and accessib
   await page.goto("./#/events/0/edit");
   await expect(page).toHaveURL(/#\/runs\/0\/edit$/);
   await page.reload();
-  await expect(page.getByLabel("Location")).toHaveValue("North Gym");
+  await expect(page.getByText("North Gym", { exact: true })).toBeVisible();
   await page.goto("./#/events?day=2027-01-07");
   await expect(page).toHaveURL(/#\/runs\?day=2027-01-07$/);
   await tab("Home").click();

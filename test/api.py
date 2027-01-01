@@ -103,6 +103,18 @@ def concurrent_saves():
             raise AssertionError("lost RSVP update")
         if len(request(owner, "event_attendance", 200)) != 2:
             raise AssertionError("independent writes")
+    removal = dict(op="remove", event_id=first, id=players[0]["id"], version=2)
+    save(token("00000000-0000-4000-8000-000000000002"), removal, status=403)
+    request(member, "rpc/save_run_change", 403, "POST",
+            dict(g="10000000-0000-4000-8000-000000000002", request_id=str(uuid.uuid4()), command=removal))
+    key = str(uuid.uuid4())
+    assert save(member, removal, key) == save(member, removal, key)
+    respond(1, 0, 2, 409)
+    respond(1, 0, 3)
+    save(member, removal, status=409)
+    row = next(a for a in request(member, "event_attendance", 200) if a["player_id"] == removal["id"])
+    assert row["version"] == 4 and row["removed_at"] is None and row["status"] == "maybe"
+    print("versioned removal, retry, denial and re-add passed")
     print("concurrent retry, independent writes and conflict passed")
 
 

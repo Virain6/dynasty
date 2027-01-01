@@ -104,3 +104,7 @@ Creation includes the reviewed revision and optional source revision. The source
 ## M3 local migration
 
 20261226064328_stats_snapshot.sql adds public.stats_snapshot(from_time timestamptz, until_time timestamptz). Nullable bounds are inclusive lower and exclusive upper. Invalid ranges raise 22023. Stable invoker rights, empty search path and authenticated-only execution preserve RLS. Exactly one visible membership supplies the group, otherwise the result is null. The JSON object includes group_id, players, events and active games with actual side IDs from game_lineups. Exclude archived games before counting or pairing. No write grants, tables, counters or M2 API changes. Apply only with separate release approval.
+
+## P4 · Local booking proposal
+
+Migration 20261230223000 adds nullable events.cancellation_note and event_attendance.removed_at. A removed row is pending with a retained version. Filter the marker when listing the roster and reuse that version when adding back. Existing pending rows remain explicit No response. The versioned save_run_change accepts remove and an optional initial player response, constrains live edits and protects cancellation and future restoration. Keep RLS, membership verification and request replay. Deploy the database before new clients only after separate approval and backup rehearsal. Older clients may display removed players as unanswered. [Historical deletion](P4-HISTORICAL-RECOVERY.md) requires separate changes.

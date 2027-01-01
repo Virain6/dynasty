@@ -72,3 +72,43 @@ export function shifted(s: Stamp, duration: number) {
     ? stamp(new Date(start + duration).toISOString())
     : undefined;
 }
+
+export function duplicateDate(source: Booking, today: string, now: number) {
+  const original = stamp(source.starts_at),
+    date = Temporal.PlainDate.from(today);
+  const delta =
+    (Temporal.PlainDate.from(original.date).dayOfWeek - date.dayOfWeek + 7) % 7;
+  const next = date.add({ days: delta });
+  return delta ||
+    millis({ ...original, date: today, occurrence: "earlier" }) > now
+    ? next.toString()
+    : next.add({ days: 7 }).toString();
+}
+export function collisions(
+  events: Booking[],
+  id: string | undefined,
+  start: string,
+  end: string,
+  venue: string,
+) {
+  return events
+    .flatMap((event) => {
+      const title = conflict([event], id, start, end, venue);
+      if (!title) return [];
+      const overlap =
+        end && event.ends_at
+          ? Math.min(Date.parse(end), Date.parse(event.ends_at)) -
+            Math.max(Date.parse(start), Date.parse(event.starts_at))
+          : 0;
+      return [{ event, title, minutes: overlap / 60000 }];
+    })
+    .sort((a, b) => b.title.localeCompare(a.title));
+}
+export function calendarDays(date: Temporal.PlainDate, expanded: boolean) {
+  const first = expanded ? date.with({ day: 1 }) : date;
+  const start = first.subtract({ days: first.dayOfWeek - 1 });
+  const count = expanded
+    ? Math.max(35, Math.ceil((first.dayOfWeek - 1 + first.daysInMonth) / 7) * 7)
+    : 7;
+  return Array.from({ length: count }, (_, i) => start.add({ days: i }));
+}
