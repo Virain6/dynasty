@@ -27,6 +27,7 @@ export type BookingRow = {
   teams_saved_at: string | null;
   teams_saved_by: string | null;
   cancellation_note: string | null;
+  live_generation: string | null;
 };
 export type ParticipantRow = {
   group_id: string;

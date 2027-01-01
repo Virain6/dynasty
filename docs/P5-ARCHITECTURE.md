@@ -1,6 +1,6 @@
 # P5 · Proposed shared scoring and identity contracts
 
-Review only. No new schema, role, access policy, bucket, account link or live transport in the local courtside change. [Approved experience](design/P5-TEAM-GENERATOR-RUN-MODE-IDENTITY.md).
+P5 local courtside remains the default. [P5A](P5A-VERIFICATION.md) implements the disabled database foundation locally. Transport, client integration, identity and photos remain proposals. [Approved experience](design/P5-TEAM-GENERATOR-RUN-MODE-IDENTITY.md).
 
 ## Shared court
 
@@ -8,7 +8,7 @@ Keep local play as the default. Offer an explicit Start shared game operation. A
 
 | Private relation | Important fields and constraints |
 | --- | --- |
-| live_courts | Group and event FK, stable court UUID, status, game UUID, immutable starting draw revision, reviewed revision, current sequence, scorer account, scorer device session, authority epoch, monotonically increasing revision, confirmed snapshot and final game reference. One open court per event via a partial unique index. |
+| live_courts | Group and event FK, stable court UUID, status, game UUID, immutable starting draw revision, reviewed revision, current sequence, scorer account, scorer device session, authority epoch, monotonically increasing revision, confirmed snapshot and final game reference. One active court per event via a partial unique index. Only completed courts have official results. Abandoned courts retain private evidence. |
 | live_actions | Court and group FK, action UUID, actor, epoch, expected revision, accepted revision, type, validated payload and server time. Unique court/action and court/revision. Keep point corrections, reset, substitutions and history changes append-only. |
 | transfers | Court, offering device, receiving member and device, epoch, revision, expiry and state. One pending transfer per court. |
 | live_devices | Short-lived authenticated device sessions bound to group and account. Bind writes to a verified session credential rather than a client-supplied device name. Never put that credential in a watch URL. |
@@ -36,7 +36,7 @@ Required future evidence includes two separate authenticated devices, revoked ac
 
 ## Approval requested
 
-- Confirm the shared-session compatibility gate, acceptable polling delay and whether device loss requires owner-assisted takeover. Recommend explicit recovery with an audit trail and rejection of stale writes.
+- Confirm the shared-session compatibility gate and acceptable polling delay. Owner-assisted recovery is approved with a reason and separate acceptance, including self-nomination. Automatic takeover is excluded.
 - Confirm whether inactive owners reserve their claim and how disputed claims, archival and demotion should be handled. Recommend reserving the claim pending review and requiring unlink before demotion.
 - Confirm immediate photo detachment, cleanup delay, backup retention, accepted formats and upload limits. Recommend no inherited photos, a bounded private quarantine during disputes and a separate approved deletion policy.
 
@@ -64,7 +64,7 @@ Prove that a dropped response, refresh and reconnect cannot add a point twice. T
 
 ### 4. Handover and loss recovery
 
-Add offer, accept, decline, cancel and expiry operations with one server-controlled authority epoch. Require both parties to reconcile first. Transfer pending game state, substitutions, current scores and undo history without transferring credentials. Reject old writers even if they reconnect under the same account. Require a separate decision for administrative takeover and offline divergence.
+Add offer, accept, decline, cancel and expiry operations with one server-controlled authority epoch. Require both parties to reconcile first. Transfer pending game state, substitutions, current scores and undo history without transferring credentials. Reject old writers even if they reconnect under the same account. Use the approved audited recovery path. Require a separate decision for offline divergence.
 
 Race acceptance with expiry, decline, revocation and finalization. Verify no change on decline, one accepted writer and complete history. Disable new offers on failure and expire pending transfers under lock. Never silently grant control to a spectator. Stop for a shared-scoring review before wider enablement.
 

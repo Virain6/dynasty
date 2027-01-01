@@ -117,3 +117,9 @@ The December 26 archive authenticated and only auth.users had drifted. The owner
 | Post-migration M3 | `m3-2026-12-27T23-48-05.385Z.dynbackup` | `d60e3e920ea8094dc74dc90cd0ad184bbc04a26331c8d5bafa4a5b67312a3415` |
 
 Both passed isolated recovery and live comparison at their respective stages. Use verify and compare with the M3 filename for the current schema. The pre-migration archive supports rehearse-m3 only in isolation. Never overwrite newer gameplay with an old restore.
+
+## P5A local format
+
+The p5a archive recognizer follows P4 and includes all 18 record sets, adding the private group switches, device registrations, courts, transfers and action history. Include device hashes, session identifiers and recovery reasons only in protected encrypted archives. Verify the full schema and journal checks in scripts/verify-p5a.sql. Treat restored access flags as sensitive. Keep restored systems isolated, compare parity before changing any recovered state, then reconcile device revocations and active courts before admitting traffic. No P5A hosted backup or encrypted restore has been performed. See [release gates](P5A-VERIFICATION.md).
+
+P5A recovery must retain the event generation, private terminal records, journal and invalidated offers. The isolated verification checks court state against official game keys, the last active lineup, cumulative participant credit, last confirmed score, actor, abandonment reason, timestamp and terminal receipt. Never rebuild an abandoned game as an official result. Encrypted backup and isolated restoration remain mandatory before release.

@@ -23,8 +23,8 @@ def encode(data):
     return base64.urlsafe_b64encode(data).rstrip(b"=")
 
 
-def token(user):
-    claims = dict(sub=user, role="authenticated", exp=int(time.time()) + 600)
+def token(user, session=None):
+    claims = dict(sub=user, session_id=session or str(uuid.uuid4()), role="authenticated", exp=int(time.time()) + 600)
     data = encode(b'{"alg":"HS256","typ":"JWT"}') + b"." + encode(json.dumps(claims).encode())
     return (data + b"." + encode(hmac.digest(secret.encode(), data, hashlib.sha256))).decode()
 
@@ -324,6 +324,8 @@ try:
             assert third["a"]==lake and third["b"]==pine
             assert len([a for a in snapshot["attendance"] if a["status"]=="yes"])==11
             print("Run Mode: three unique games, full credit, no RSVP or shared-team changes",theme)
+    from live_api import verify_live
+    verify_live(directory, request, token, group)
 finally:
     server.terminate()
     server.wait(timeout=10)

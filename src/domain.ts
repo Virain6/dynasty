@@ -14,7 +14,8 @@ export const answers = {
   no: "No",
 };
 export type Player = PlayerRow & { roster_type: "guest" | "regular" };
-export type Booking = Omit<BookingRow, "cancellation_note"> & {
+export type Booking = Omit<BookingRow, "cancellation_note" | "live_generation"> & {
+  live_generation?: string | null;
   cancellation_note?: string | null;
   game_count: number;
   status: keyof typeof statuses;

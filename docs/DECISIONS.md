@@ -198,3 +198,9 @@ P3 approved at 87a03cb. Use the P4 brief for roster visibility and reset semanti
 ## P5 · Local courtside review
 
 Use the [P5 authority](design/P5-TEAM-GENERATOR-RUN-MODE-IDENTITY.md). Replace swap confirmation with immediate edits and redo. Preserve private draws and versioned saves. Score snapshots are device-local and session-scoped. Browsing, spectator lock and side swaps are presentation state. Final results still use the existing game command. Review [shared service contracts](P5-ARCHITECTURE.md) separately before enabling synchronization, claims, personal views or uploads. No implicit player identity.
+
+## P5A · Local foundation
+
+[Implementation and gates](P5A-VERIFICATION.md). Keep ordinary games local by default. Separate group access from start permission so an operator can drain open courts. Require a signed session and device proof, exact action replay, expected revision and rotating authority epoch. Require explicit recipient acceptance after an owner-assisted recovery proposal. Approved defaults are 12 hours per registration, two minutes per offer and audited owner self-nomination with a recorded reason and separate acceptance. Never transfer control automatically. Require an explicit sequence for subsequent ordinary games on previously shared events. No shared frontend, linking or photos.
+
+Only the scoring device or an active owner using a valid registration may explicitly abandon an active court with a reason. Retain unfinished data privately and invalidate pending transfers. No result or statistical credit. A new per-event UUID and booking version fence stale drafts without consuming an official sequence. The 256-character reason limit matches owner recovery. Native parallel testing, encrypted backup and isolated restore, and real authenticated sessions remain mandatory release gates.

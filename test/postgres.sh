@@ -28,6 +28,8 @@ grant usage on schema auth to authenticated;
 \i test/m3.sql
 \i supabase/migrations/20261230223000_booking_attendance.sql
 \i test/p4.sql
+\i supabase/migrations/20270101173000_live_foundation.sql
+\i test/p5a.sql
 SQL
 if [ "${1:-}" = api ] || [ "${1:-}" = integration ]; then
   psql -X -v ON_ERROR_STOP=1 -h "$dir" postgres <<'SQL'
@@ -35,7 +37,7 @@ create role api_client login noinherit;
 grant anon, authenticated to api_client;
 \i test/fixtures.sql
 SQL
-  python3 test/api.py "$dir" "${1:-}"
+  PYTHONDONTWRITEBYTECODE=1 python3 test/api.py "$dir" "${1:-}"
 fi
 if [ "${1:-}" = types ]; then
   psql -XAt -v ON_ERROR_STOP=1 -h "$dir" postgres -f test/types.sql > "$dir/rows.ts"

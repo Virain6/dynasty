@@ -108,3 +108,9 @@ Creation includes the reviewed revision and optional source revision. The source
 ## P4 · Local booking proposal
 
 Migration 20261230223000 adds nullable events.cancellation_note and event_attendance.removed_at. A removed row is pending with a retained version. Filter the marker when listing the roster and reuse that version when adding back. Existing pending rows remain explicit No response. The versioned save_run_change accepts remove and an optional initial player response, constrains live edits and protects cancellation and future restoration. Keep RLS, membership verification and request replay. Deploy the database before new clients only after separate approval and backup rehearsal. Older clients may display removed players as unanswered. [Historical deletion](P4-HISTORICAL-RECOVERY.md) requires separate changes.
+
+## P5A · Local, disabled by default
+
+[Migration 20270101173000](../supabase/migrations/20270101173000_live_foundation.sql) follows P4. See [RPC contracts, private tables and compatibility](P5A-VERIFICATION.md). The validated ordinary game writer is now private behind a guarded wrapper. No data backfill. Native parallel tests and backup rehearsal are mandatory before promotion.
+
+P5A uses explicit active, completed and abandoned states. Only active courts block new games and ending the run. Abandonment rotates the nullable public event freshness marker live_generation and increments the booking version, with no change to the official game counter. Reasons, actor, final unfinished state and transfer invalidation remain private. See [terminal state contracts](P5A-VERIFICATION.md#terminal-states-and-audited-abandonment).

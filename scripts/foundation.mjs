@@ -78,9 +78,23 @@ const m2Relations = [
   "public.games",
   "public.game_players",
 ];
-function rowQueries(m1, m2 = false) {
+const liveRelations = [
+  "live_enabled",
+  "live_devices",
+  "live_courts",
+  "live_actions",
+  "live_transfers",
+].map((t) => "dynatasy_private." + t);
+function rowQueries(m1, m2 = false, live = false) {
   return (
-    m1 ? [...relations, ...m1Relations, ...(m2 ? m2Relations : [])] : relations
+    m1
+      ? [
+          ...relations,
+          ...m1Relations,
+          ...(m2 ? m2Relations : []),
+          ...(live ? liveRelations : []),
+        ]
+      : relations
   )
     .map(
       (t) =>
@@ -97,11 +111,12 @@ function inspectFoundationRows(env) {
     .map(digest);
 }
 function inspect(env, schema) {
-  const p4 = schema === "p4";
+  const live = schema === "p5a";
+  const p4 = live || schema === "p4";
   const m3 = p4 || schema === "m3";
   const m2 = m3 || schema === "m2";
   const m1 = schema !== "foundation";
-  const records = rowQueries(m1, m2);
+  const records = rowQueries(m1, m2, live);
   const result = sql(
     env,
     `begin isolation level repeatable read read only;
@@ -128,6 +143,18 @@ function inspect(env, schema) {
  select prosrc,proconfig,prosecdef from pg_proc where oid='dynatasy_private.lock_booking()'::regprocedure;`
      : ""
  }
+ ${
+   live
+     ? `select jsonb_agg(array[n.nspname,p.proname,p.proconfig::text,p.prosecdef::text,p.prosrc,
+   has_function_privilege('anon',p.oid,'execute')::text,has_function_privilege('authenticated',p.oid,'execute')::text] order by n.nspname,p.proname)
+ from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+ where n.nspname in ('public','dynatasy_private') and (p.proname like 'live_%' or p.proname='save_play_change');
+ select jsonb_agg(array[pg_get_triggerdef(oid),tgenabled::text] order by tgname) from pg_trigger where tgname like 'live_%';
+ select jsonb_agg(array[conrelid::regclass::text,conname,pg_get_constraintdef(oid)] order by conname,conrelid::regclass::text)
+ from pg_constraint where contype<>'n' and connamespace='dynatasy_private'::regnamespace;
+ select jsonb_agg(array[relname,relrowsecurity::text] order by relname) from pg_class where relnamespace='dynatasy_private'::regnamespace and relkind='r';`
+     : ""
+ }
  select jsonb_agg(array[indexname,indexdef] order by indexname) from pg_indexes where schemaname in ('public','dynatasy_private');
  select jsonb_agg(array[table_schema,table_name,column_name,data_type,is_nullable,column_default] order by table_schema,table_name,ordinal_position) from information_schema.columns where table_schema in ('public','dynatasy_private');
  `
@@ -141,6 +168,7 @@ function inspect(env, schema) {
         ? "on\n20261217210229,20261217222624,20261218043024" +
             (m3 ? ",20261226064328" : "") +
             (p4 ? ",20261230223000" : "") +
+            (live ? ",20270101173000" : "") +
             "\nevent_attendance,events,game_players,games,groups,memberships,players,soft_teams\n"
         : m1
           ? "on\n20261217210229,20261217222624\nevent_attendance,events,groups,memberships,players\n"
@@ -189,13 +217,15 @@ function capture(env) {
   const schema =
     versions === "20261217210229"
       ? "foundation"
-      : versions.endsWith(",20261230223000")
-        ? "p4"
-        : versions.endsWith(",20261226064328")
-          ? "m3"
-          : versions.endsWith(",20261218043024")
-            ? "m2"
-            : "m1";
+      : versions.endsWith(",20270101173000")
+        ? "p5a"
+        : versions.endsWith(",20261230223000")
+          ? "p4"
+          : versions.endsWith(",20261226064328")
+            ? "m3"
+            : versions.endsWith(",20261218043024")
+              ? "m2"
+              : "m1";
   const before = inspect(env, schema);
   const omit = sql(
     env,
@@ -260,7 +290,7 @@ function backup() {
 }
 function loadArchive() {
   requireCheck(
-    /^(foundation|m1|m2|m3|p4)-[0-9TZ.-]+\.dynbackup$/.test(name),
+    /^(foundation|m1|m2|m3|p4|p5a)-[0-9TZ.-]+\.dynbackup$/.test(name),
     "Pass an archive filename",
   );
   privateFile(keyFile);
@@ -288,7 +318,7 @@ function decrypt(encrypted) {
   requireCheck(digest(archive) === sha256, "Archive digest mismatch");
   console.log("Authentication and archive digest passed");
   requireCheck(
-    ["foundation", "m1", "m2", "m3", "p4"].includes(schema),
+    ["foundation", "m1", "m2", "m3", "p4", "p5a"].includes(schema),
     "Unknown archive format",
   );
   return { schema, before, archive };
@@ -316,7 +346,8 @@ function compare() {
     "tables",
     ...relations,
     ...(schema !== "foundation" ? m1Relations : []),
-    ...(["m2", "m3", "p4"].includes(schema) ? m2Relations : []),
+    ...(["m2", "m3", "p4", "p5a"].includes(schema) ? m2Relations : []),
+    ...(schema === "p5a" ? liveRelations : []),
   ];
   const differences = current.flatMap((hash, i) =>
     hash === before[i] ? [] : [labels[i] ?? "schema metadata"],
@@ -403,7 +434,7 @@ function verify(encrypted, rehearse = false) {
         before.findIndex((v, i) => v !== after[i]),
     );
     console.log(
-      `Schema, constraints, policies, grants, audit trigger and all ${["m2", "m3", "p4"].includes(schema) ? 13 : schema === "m1" ? 10 : 6} record sets match`,
+      `Schema, constraints, policies, grants, audit trigger and all ${["m2", "m3", "p4", "p5a"].includes(schema) ? (schema === "p5a" ? 18 : 13) : schema === "m1" ? 10 : 6} record sets match`,
     );
     sql(env, read("scripts/verify-foundation.sql"));
     console.log(
@@ -415,12 +446,13 @@ function verify(encrypted, rehearse = false) {
         "M1 relationships, permissions, snapshot, guest retry and unauthorized denial passed",
       );
     }
-    if (["m2", "m3", "p4"].includes(schema)) {
+    if (["m2", "m3", "p4", "p5a"].includes(schema)) {
       sql(env, read("scripts/verify-m2.sql"));
       if (rehearse === "drill") sql(env, read("scripts/check-drill.sql"));
       console.log("M2 game integrity and permissions verified");
     }
-    if (schema === "m3" || schema === "p4") {
+    if (schema === "p5a") sql(env, read("scripts/verify-p5a.sql"));
+    if (schema === "m3" || schema === "p4" || schema === "p5a") {
       sql(env, read("scripts/verify-m3.sql"));
       console.log("Stats projection, grants and denial verified");
     }
