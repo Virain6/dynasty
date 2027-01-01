@@ -194,3 +194,7 @@ D10 remains approved at 57e185d. The [programme](ROADMAP.md#final-polish-program
 ## P4 · Booking and Attendance
 
 P3 approved at 87a03cb. Use the P4 brief for roster visibility and reset semantics. Retain versioned removal markers to prevent an old Undo overwriting a re-add. Create each new player with their chosen response atomically. Batch writes remain individually retryable. Store cancellation notes independently of booking notes. The approved Option D authority model awaits separate implementation review in [the recovery assessment](P4-HISTORICAL-RECOVERY.md).
+
+## P5 · Local courtside review
+
+Use the [P5 authority](design/P5-TEAM-GENERATOR-RUN-MODE-IDENTITY.md). Replace swap confirmation with immediate edits and redo. Preserve private draws and versioned saves. Score snapshots are device-local and session-scoped. Browsing, spectator lock and side swaps are presentation state. Final results still use the existing game command. Review [shared service contracts](P5-ARCHITECTURE.md) separately before enabling synchronization, claims, personal views or uploads. No implicit player identity.

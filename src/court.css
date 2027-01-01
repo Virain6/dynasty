@@ -218,3 +218,245 @@ main:has(.court) .tab-dock,
     font-size: min(calc(66vw / var(--digits)), 43dvh);
   }
 }
+
+/* Courtside scoring */
+.scoreboard {
+  touch-action: pan-x pinch-zoom;
+  user-select: none;
+  overscroll-behavior: contain;
+  gap: clamp(6px, 1.7vh, 18px);
+}
+.scoreboard .court-head {
+  flex-wrap: nowrap;
+  gap: 2px;
+}
+.scoreboard .court-head a {
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+}
+.scoreboard .wordmark {
+  width: clamp(62px, 22vw, 98px);
+}
+.scoreboard .court-head button {
+  font: 700 0.95rem var(--font-display);
+  text-transform: uppercase;
+  padding-inline: 4px;
+}
+.scoreboard .court-head button:first-of-type {
+  color: var(--action);
+}
+.scoreboard button:disabled:is(.trail button, .court-head button) {
+  opacity: 1;
+}
+.scoreboard .trail {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+}
+.trail button {
+  font: 700 1rem var(--font-display);
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0;
+}
+.trail .trail-event {
+  position: relative;
+  color: var(--tone);
+  font-size: 1.18rem;
+}
+.trail-event:before,
+.trail-event:after {
+  position: absolute;
+  content: "";
+  height: 15px;
+  width: 2px;
+  left: 50%;
+  background: linear-gradient(transparent, currentColor);
+  top: -3px;
+  display: none;
+}
+.trail-event:after {
+  top: auto;
+  bottom: -3px;
+  transform: rotate(180deg);
+}
+.trail-event[data-up="true"]:before,
+.trail-event[data-down="true"]:after {
+  display: block;
+}
+.trail button:last-child {
+  font: 600 1.1rem var(--font-number);
+  color: var(--ink);
+}
+.scoreboard .points {
+  margin-bottom: 0;
+  gap: 10px;
+}
+.scoreboard .points button:last-child {
+  background: color-mix(in srgb, var(--tone) 14%, var(--bg));
+  color: var(--tone);
+}
+.score-tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.4fr 1fr;
+  align-items: stretch;
+}
+.score-tools button {
+  flex-direction: column;
+  font: 600 0.8rem var(--font-body);
+  padding: 3px;
+}
+.score-tools svg {
+  height: 20px;
+}
+.scoreboard .action {
+  background: color-mix(in srgb, var(--ink) 8%, var(--bg));
+  color: var(--ink);
+  font: 700 1.35rem var(--font-display);
+  text-transform: uppercase;
+}
+.adjustment,
+.scoreboard:has(.adjustment) {
+  touch-action: auto;
+  user-select: auto;
+}
+@media (orientation: portrait) {
+  .scoreboard.watch .score-grid {
+    grid-template-columns: 1fr;
+  }
+  .scoreboard.watch strong {
+    font-size: min(calc(130vw / var(--digits)), 26dvh);
+  }
+  .scoreboard .points button:first-child {
+    height: clamp(72px, 12vh, 130px);
+  }
+}
+@media (orientation: landscape) and (max-height: 36rem) {
+  .court.scoreboard {
+    display: grid;
+    grid-template-columns: 3fr 1fr;
+    grid-template-rows: auto auto auto 1fr auto;
+    align-items: center;
+    column-gap: 16px;
+  }
+  .scoreboard
+    > :is(.court-head, .trail, .score-grid, .warning, .adjustment, p) {
+    grid-column: 1/-1;
+  }
+  .scoreboard .score-grid {
+    grid-row: 4;
+  }
+  .scoreboard .score-tools,
+  .court.scoreboard .action {
+    grid-row: 5;
+  }
+  .scoreboard .adjustment {
+    grid-row: 6;
+  }
+  .court.scoreboard:not(.watch) .score-grid > div {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    align-items: center;
+  }
+  .court.scoreboard:not(.watch) .points {
+    grid-column: 2;
+    grid-row: 1/3;
+    grid-template-columns: 1fr;
+    margin: 0;
+    gap: 5px;
+  }
+  .court.scoreboard:not(.watch) strong {
+    font-size: min(calc(38vw / var(--digits)), 28dvh);
+  }
+  .court.scoreboard .action {
+    min-height: 44px;
+  }
+}
+@media (max-height: 560px) and (orientation: portrait),
+  (max-height: 340px),
+  (max-width: 550px) and (orientation: landscape) {
+  .court.scoreboard {
+    touch-action: pan-y pinch-zoom;
+  }
+}
+.court-head .wordmark {
+  width: clamp(62px, 22vw, 98px);
+}
+.court .score-grid h2 button {
+  font: inherit;
+  color: inherit;
+  text-transform: uppercase;
+  line-height: 1;
+  padding: 0;
+  min-height: 44px;
+}
+.court:is(.matchup, .next-game) .court-title {
+  text-align: left;
+  display: flex;
+  flex-direction: column-reverse;
+}
+.court:is(.matchup, .next-game) .match > div[data-color] {
+  border-top: 3px solid var(--tone);
+  padding-top: 10px;
+  text-align: left;
+}
+.court:is(.matchup, .next-game) .match :is(.on-court, .pickup, p) {
+  justify-content: flex-start;
+  text-align: left;
+  padding-inline: 0;
+}
+.court:is(.matchup, .next-game) .waiting {
+  text-align: left;
+  border-top: 1px solid var(--divider);
+  padding-top: 12px;
+}
+.court:is(.matchup, .next-game) .waiting h3 {
+  color: var(--muted);
+}
+.court:is(.matchup, .next-game) .outline {
+  border: none;
+  color: var(--action);
+  padding-inline: 0;
+}
+.court .action {
+  text-transform: uppercase;
+  font: 700 1.25rem var(--font-display);
+}
+.court .court-head a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.booking-panel .court.pickup-list {
+  min-height: 0;
+  padding: 0;
+}
+.booking-panel .pickup-list > button:first-child {
+  display: none;
+}
+.booking-panel .pickup-list h1 {
+  font-size: var(--page-size);
+}
+@media (orientation: landscape) and (max-height: 36rem) {
+  .court.scoreboard .score-grid h2 button {
+    min-height: 32px;
+  }
+}
+
+.point-readout {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.scoreboard .trail button {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+@media (min-width: 551px) and (orientation: landscape) and (max-height: 36rem) {
+  .court.scoreboard:has(.adjustment) {
+    display: flex;
+  }
+}

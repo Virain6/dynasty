@@ -3,13 +3,12 @@ import { AccountIdentity, readDefaults } from "./preferences";
 import { useLayoutEffect, useState } from "react";
 import { Link } from "react-router";
 import { Warning } from "./Precision";
-import { ArrowLeftRight, ChevronLeft, Undo2, RefreshCw } from "lucide-react";
+import { ChevronLeft, RefreshCw } from "lucide-react";
 import type { Booking, Snapshot } from "./domain";
 import type { usePlay } from "./usePlay";
 import { candidates, type Play, type Roster, teamName } from "./play";
 import {
   adjust,
-  point,
   changeSlot,
   indices,
   matches,
@@ -25,6 +24,9 @@ import {
 } from "./court";
 import { courtKey, recall, remember } from "./courtStorage";
 import "./court.css";
+import { Panel } from "./BookingSheets";
+import { Wordmark } from "./Brand";
+import { Scoreboard } from "./Scoreboard";
 
 type Props = {
   play: Play;
@@ -55,6 +57,7 @@ export function RunMode({
       : (existing ?? setup(play, pool, suggested));
   });
   const [storage, stored] = useState(true);
+  const [lineup, showLineup] = useState<number>();
   const [pick, choose] = useState<Picker>();
   const [term, find] = useState("");
   const [editing, edit] = useState(false);
@@ -112,6 +115,7 @@ export function RunMode({
     tell("");
   }
   function open(i: number, out = "") {
+    showLineup(undefined);
     choose({ side: i, out });
     find("");
   }
@@ -213,7 +217,9 @@ export function RunMode({
     );
   const header = (
     <div className="row court-head">
-      {back}
+      <Link aria-label="Run" to={root}>
+        <Wordmark />
+      </Link>
       <span>Run Mode</span>
       <button aria-label="Refresh court" onClick={() => session.load()}>
         <RefreshCw size={18} />
@@ -319,7 +325,7 @@ export function RunMode({
       (t) => t.length && t.every((p) => pool.includes(p)),
     );
     return (
-      <div className="court">
+      <div className="court next-game">
         {header}
         <div className="court-title">
           <p>Game {game} saved</p>
@@ -359,7 +365,17 @@ export function RunMode({
             </div>
           ))}
         </div>
+        {suggested.length > 2 && (
+          <div className="waiting">
+            <h3>Waiting · {suggested.slice(2).map(teamName).join(" / ")}</h3>
+          </div>
+        )}
         <p>Saved teams reset pickups and substitutions.</p>
+        {previous && (
+          <Link className="text-link" to={root + "/games/" + previous.id}>
+            Review or undo result
+          </Link>
+        )}
         <button
           className="action"
           disabled={!previous}
@@ -393,6 +409,7 @@ export function RunMode({
       </div>
     );
   }
+  let picker;
   if (pick) {
     const { side: i, out } = pick;
     const rest = waiting.flatMap((j) => play.teams[j]);
@@ -400,8 +417,8 @@ export function RunMode({
       ...both[1 - i],
       ...d.sides[i],
     ]);
-    return (
-      <div className="court pickup-list">
+    picker = (
+      <>
         <button
           onClick={() =>
             pick.returnTo ? reset(pick.returnTo) : choose(undefined)
@@ -456,103 +473,66 @@ export function RunMode({
             </button>
           );
         })}
-      </div>
+      </>
     );
+    if (!score) return <div className="court pickup-list">{picker}</div>;
   }
   if (score)
     return (
-      <div
-        className={"court scoreboard " + (d.phase === "watch" ? "watch" : "")}
-      >
-        <div className="row court-head">
-          <button onClick={() => update({ phase: "live" })}>
-            <ChevronLeft />
-            Game {game}
-          </button>
-          <Link className="text-link" to={root}>
-            Run
-          </Link>
-          <button
-            onClick={() =>
-              update({ phase: d.phase === "score" ? "watch" : "score" })
-            }
+      <>
+        <Scoreboard
+          lineup={showLineup}
+          d={d}
+          update={update}
+          twos={defaults.scoring === "twos"}
+          root={root}
+          game={game}
+          storage={storage}
+          final={final}
+        >
+          <ScoreInputs d={d} update={update} />
+        </Scoreboard>
+        {lineup !== undefined && (
+          <Panel
+            title={label(lineup) + " · On court"}
+            close={() => showLineup(undefined)}
           >
-            {d.phase === "score" ? "Spectator view" : "Scorekeeper"}
-          </button>
-        </div>
-        {!storage && (
-          <Warning>
-            Recovery unavailable. Keep this tab open until you save.
-          </Warning>
-        )}
-        <div className="score-grid">
-          {(d.reverse ? [1, 0] : indices).map((i) => (
-            <div key={i} data-color={d.slots[i] < 0 ? i : d.slots[i]}>
-              {teamTitle(i)}
-              <strong
-                style={
-                  {
-                    "--digits": Math.max(2, d.scores[i].length),
-                  } as React.CSSProperties
-                }
+            {d.sides[lineup].map((id) => (
+              <button
+                key={id}
+                className="pick"
+                onClick={() => open(lineup, id)}
               >
-                {d.scores[i].padStart(2, "0")}
-              </strong>
-              {d.phase === "score" && (
-                <div className="points">
-                  {(defaults.scoring === "twos" ? [2, 3] : [1, 2]).map((n) => (
-                    <button
-                      key={n}
-                      aria-label={label(i) + " plus " + n}
-                      onClick={() => update(point(d, i, n))}
-                    >
-                      +{n}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-        {d.phase === "score" ? (
-          <div className="court-actions">
-            <button
-              disabled={!d.undo.length}
-              onClick={() =>
-                update({
-                  scores: d.undo.at(-1)!,
-                  undo: d.undo.slice(0, -1),
-                  winner: "",
-                })
-              }
-            >
-              <Undo2 />
-              Undo
+                Substitute {name(id)}
+              </button>
+            ))}
+            <button className="pick" onClick={() => open(lineup)}>
+              + Pickup
             </button>
-            <button onClick={() => update({ reverse: !d.reverse })}>
-              <ArrowLeftRight />
-              Swap sides
-            </button>
-            <button onClick={() => edit(!editing)}>Adjust score</button>
-            {editing && <ScoreInputs d={d} update={update} />}
-            <button className="action" onClick={final}>
-              Record result
-            </button>
-          </div>
-        ) : (
-          <p>
-            Live · Game {game}{" "}
-            {waiting.length > 0 && " · Waiting " + teamName(waiting[0])}
-          </p>
+          </Panel>
         )}
-      </div>
+        {picker && (
+          <Panel title="Game lineup" close={() => choose(undefined)}>
+            <div className="court pickup-list">{picker}</div>
+          </Panel>
+        )}
+      </>
     );
   return (
-    <div className="court" inert={checking}>
+    <div
+      className={"court " + (review ? "finish-game" : "matchup")}
+      inert={checking}
+    >
       {header}
       <div className="court-title">
         {review && <p>Game {game}</p>}
-        <h1>{review ? "Record result" : "Game " + game}</h1>
+        <h1>
+          {review
+            ? "Record result"
+            : before && game === 1
+              ? "Opening game"
+              : "Game " + game}
+        </h1>
         <span className="kicker">
           {before
             ? indices.every((i) => d.slots[i] === (suggested[i] ?? -1))

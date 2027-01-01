@@ -33,3 +33,7 @@ Use [the P3 specification](P3-LOGIN-HOME-RUNS.md) with the [interactive gallery]
 ## P4 · Booking and Attendance
 
 Use the [interaction specification](P4-BOOKING-ATTENDANCE.md) and [visual gallery](Dynasty-P4.8-Gallery.html) with P2 tokens and P3 photography. [Verification](../P4-VERIFICATION.md) separates cancellation from the historical recovery assessment. Keep the study out of production.
+
+## P5 · Team Generator, Run Mode and identity
+
+[Implementation authority](P5-TEAM-GENERATOR-RUN-MODE-IDENTITY.md) · [courtside gallery](photography-assets/references/P5/Dynasty-P5.9-Gallery.html) · [point history](photography-assets/references/P5/Dynasty-Point-History-V4.html) · [identity gallery](photography-assets/references/P5/Dynasty-P5.10-Gallery.html). Preserve all eight references where supplied. Galleries and simulated accounts stay outside the build. See [local verification](../P5-VERIFICATION.md).

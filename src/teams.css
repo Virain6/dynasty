@@ -225,3 +225,97 @@
 .draw-modes button {
   border-radius: 0;
 }
+
+.quick-size {
+  display: flex;
+  gap: 4px;
+  margin-block: var(--sm);
+}
+.quick-size button {
+  flex: 1;
+  padding: 0;
+  font: 700 1.15rem var(--font-display);
+}
+.quick-size [aria-pressed="true"] {
+  background: var(--action);
+  color: var(--on-action);
+  border-radius: var(--field-radius);
+}
+.sizes > div,
+.squad {
+  border-top: 3px solid var(--team);
+  padding-top: 8px;
+  color: var(--team);
+}
+.sizes > div:nth-child(3n + 2) {
+  --team: var(--stat);
+}
+.sizes > div:nth-child(3n) {
+  --team: var(--ridge);
+}
+.sizes b {
+  color: inherit;
+}
+.sizes span {
+  font-size: 0.7rem;
+  letter-spacing: 2px;
+}
+.squad[data-drop="true"] {
+  outline: 2px dashed var(--team);
+  outline-offset: 2px;
+}
+.team-player {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.team-player[data-fixed="false"] {
+  cursor: grab;
+}
+.team-player[data-fixed="true"],
+.squad[data-locked="true"] .team-title {
+  background: color-mix(in srgb, var(--team) 12%, transparent);
+}
+.draw-tools {
+  flex-wrap: wrap;
+}
+.draw-tools button {
+  padding-inline: 2px;
+}
+/* Retain run navigation while putting the draw first. */
+main .run-details[data-tab="Teams"] > :is(.app-page-title, .when) {
+  display: none;
+}
+.team-intro {
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 16px var(--gutter);
+  background:
+    linear-gradient(
+      90deg,
+      var(--bg),
+      color-mix(in srgb, var(--bg) 78%, transparent) 54%,
+      transparent
+    ),
+    linear-gradient(transparent 40%, var(--bg)),
+    url("./signature.webp") center 57% / cover;
+}
+.generator .team-intro h2,
+.generator .draw-setup h3 {
+  font: 700 1rem var(--font-display);
+  letter-spacing: 0.08em;
+  color: var(--action);
+  margin: 0;
+}
+.generator .team-intro b {
+  font: 800 3rem/1.1 var(--font-display);
+  color: var(--ink);
+  text-transform: uppercase;
+}
+.team-intro span {
+  font-size: 0.85rem;
+}
+.generator .team-title {
+  font-size: 1.18rem;
+  letter-spacing: 0;
+  gap: 3px;
+}

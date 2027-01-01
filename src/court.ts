@@ -19,6 +19,7 @@ export type Court = {
   sequence: number;
   scores: string[];
   undo: string[][];
+  redo?: string[][];
   reverse: boolean;
   scored: boolean;
   winner: string;
@@ -111,6 +112,7 @@ export function adjust(d: Court, i: number, value: string): Court {
   return {
     ...d,
     undo: [...d.undo, d.scores],
+    redo: [],
     scores: d.scores.map((s, j) => (i === j ? value : s)),
     winner: "",
   };
@@ -187,4 +189,24 @@ export function matches(d: Court, g: Game) {
     (d.scored ? +d.scores[win ? 1 : 0] : null) ===
       (g.winner_side === "A" ? g.score_b : g.score_a)
   );
+}
+
+export function travel(d: Court, forward = false): Court {
+  const redo = d.redo ?? [],
+    next = (forward ? redo : d.undo).at(-1);
+  if (!next) return d;
+  return {
+    ...d,
+    winner: "",
+    scores: next,
+    undo: forward ? [...d.undo, d.scores] : d.undo.slice(0, -1),
+    redo: forward ? redo.slice(0, -1) : [...redo, d.scores],
+  };
+}
+export function scoreEvent(d: Court, index: number) {
+  const before = d.undo[index];
+  if (!before) return;
+  const after = d.undo[index + 1] ?? d.scores;
+  const side = Number(+after[0] === +before[0]);
+  return { side, delta: +after[side] - +before[side], after };
 }

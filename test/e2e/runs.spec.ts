@@ -1351,7 +1351,7 @@ for (const theme of ["dark", "light"])
       await page.getByLabel("Start time").fill("18:00");
       await expect(page.getByLabel("End time")).toHaveValue("19:30");
       await tap("Set time");
-      await page.getByText("3v3").click();
+      await page.getByText("3v3").filter({ visible: true }).click();
       await expect(page.getByLabel("Target team size")).toHaveValue("3");
       await expect(
         page.getByLabel("Team generation", { exact: true }),
@@ -1371,7 +1371,7 @@ for (const theme of ["dark", "light"])
       await page.reload();
       await page.getByLabel("Manage run").click();
       await page.getByText("Edit run").click();
-      await page.getByText("3v3").click();
+      await page.getByText("3v3").filter({ visible: true }).click();
       await expect(page.getByLabel("Target team size")).toHaveValue("3");
       await tap("Done");
       await page.getByLabel("Close booking").click();

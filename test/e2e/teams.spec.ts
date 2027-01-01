@@ -132,14 +132,28 @@ for (const theme of ["dark", "light"])
       await expect(team(2)).toHaveCount(3);
       await expect(board).toHaveClass(/compact/);
       await snap("draw");
+      expect(revision).toBe(0);
       await tap("Alex");
       await snap("move");
       await tap("Elliot");
       await snap("swap");
-      await tap("Swap");
+      await expect(
+        page.getByRole("button", { name: "Swap", exact: true }),
+      ).toHaveCount(0);
       await expect(team(1).first()).toHaveText("Alex");
       await tap("Undo");
       await expect(team(0).first()).toHaveText("Alex");
+      await tap("Redo");
+      await expect(team(1).first()).toHaveText("Alex");
+      await tap("Save teams");
+      await expect(page.getByText("Teams saved.")).toBeVisible();
+      expect(teams[1][0]).toBe("0");
+      await tap("Alex");
+      await tap("Elliot");
+      await team(0).first().dragTo(team(2).first());
+      await expect(team(2)).toHaveCount(4);
+      await expect(page.getByRole("button", { name: "Redo" })).toBeDisabled();
+      await tap("Undo");
       await tap("Lock Pine");
       await tap("Elliot");
       await tap("Lock player");
@@ -208,6 +222,6 @@ for (const theme of ["dark", "light"])
       await page.setViewportSize({ width: 320, height: 680 });
       expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320);
       await tap("Discard preview");
-      expect(revision).toBe(1);
+      expect(revision).toBe(2);
     },
   );

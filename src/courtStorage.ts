@@ -50,7 +50,8 @@ export function recall(key: string): StoredCourt | undefined {
       d.slots.every((i) => Number.isSafeInteger(i) && i >= -1) &&
       d.scores.every((s) => typeof s === "string" && /^\d*$/.test(s)) &&
       [...d.sides, ...d.bench, d.only, d.undo].every(Array.isArray) &&
-      d.undo.every(
+      Array.isArray(d.redo ?? []) &&
+      [...d.undo, ...(d.redo ?? [])].every(
         (pair) =>
           Array.isArray(pair) &&
           pair.length === 2 &&

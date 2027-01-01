@@ -6,6 +6,8 @@ import {
   rotation,
   adjust,
   point,
+  travel,
+  scoreEvent,
   changeSlot,
   result,
   validation,
@@ -126,4 +128,22 @@ test("matchup edits keep opposite pickups and reject overlapping teams", () => {
     d.sides[1],
     d.sides[0],
   ]);
+});
+
+test("local history preserves sides and browsing never edits results", () => {
+  const first = point(draft(), 1, 3);
+  const last = point(first, 0, 2);
+  expect(scoreEvent(last, 0)).toEqual({ side: 1, delta: 3, after: ["0", "3"] });
+  expect(scoreEvent({ ...last, reverse: true }, 1)).toEqual({
+    side: 0,
+    delta: 2,
+    after: ["2", "3"],
+  });
+  const old = travel(last);
+  expect(old.scores).toEqual(first.scores);
+  expect(travel(old, true).scores).toEqual(last.scores);
+  const branch = point(old, 1, 2);
+  expect(travel(branch, true)).toBe(branch);
+  expect(travel(travel(old)).scores).toEqual(["", ""]);
+  expect(last.scores).toEqual(["2", "3"]);
 });

@@ -51,7 +51,7 @@ Scheduled bookings support conflict review, cancellation with an optional note a
 
 ### Team builder
 
-- Open Teams from the pinned run sections or Overview. Preview the distribution and choose Random or Manual. Tap one name for moves, exclusion or a player lock. Tap a second name and confirm to swap. Tap the heading to lock the whole team.
+- Open Teams from the pinned run sections or Overview. Preview the distribution and choose Random or Manual. Tap one name for moves, exclusion or a player lock. Tap a second unlocked name to swap immediately or drag to another unlocked team. Undo and redo operate on the private preview. Save teams shares the new defaults. Tap the heading to lock the whole team.
 - Pine, Lake, Ridge, Peak, Dawn and River label the first six slots. Additional slots use their team number. Locks and exclusions belong to the local preview. Return or reassign all confirmed players before saving a shared draw.
 - Pickup on a saved short team opens an ordinary game draft with that team and the substitute search. Keep a draft already in progress. Always permit custom lineups and uneven sides.
 - M2 offers random Fisher–Yates generation and manual adjustment. Predictive balancing and its validation/fallback UI are deferred to M5.
@@ -115,7 +115,7 @@ The dedicated visual redesign follows core statistics in M4. Predictive intellig
 
 Open Run Mode from a run. Accept or change the matchup, tap a player to replace them or sit them out, or pick up a waiting player. Shared team edits remain available separately. Start game marks the point from which substitutions retain outgoing players for credit. Review everyone credited before saving. Sitting out and borrowing leave RSVPs intact.
 
-Use winner only, enter a final score or optionally keep score live with undo, adjustment and display-side swap. No target, margin or rotation is enforced. Next matchup reloads the saved teams. Rematch and keeping eligible finishing players are explicit choices. Historical corrections and archive/restore remain under Games.
+Use winner only, enter a final score or optionally keep score locally with undo, redo, adjustment, confirmed reset and display-side swap. Pull down for older points and swipe up for newer points. Tap the central event to return live. Spectator history returns after five seconds. Lock spectator controls and hold for two seconds to unlock, or activate by keyboard. No target, margin or rotation is enforced. Next matchup reloads the saved teams. Rematch and keeping eligible finishing players are explicit choices. Historical corrections and archive/restore remain under Games.
 
 Resume run opens the last active local gameplay view directly. Use Run to return to the overview. Without a recoverable game, the shortcut opens the in-progress run overview or stays hidden if none exists. A suggested side below the target size or shorter than its opponent offers + Pickup directly below the names. Cancel returns to the suggestion. Proceeding short is always allowed with a nonempty side.
 

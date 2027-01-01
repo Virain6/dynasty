@@ -11,6 +11,7 @@ import {
   Plus,
   Shuffle,
   Undo2,
+  Redo2,
   Settings2,
   Check,
 } from "lucide-react";
@@ -113,7 +114,22 @@ export function TeamBuilder({
   };
   const { teams, locks, dirty } = current;
   const [selected, pick] = useState("");
-  const [other, pair] = useState("");
+  const [future, redo] = useState<Draft[]>([]);
+  const drag = useRef<{ x: number; y: number; id: string } | null>(null);
+  const moved = useRef(false);
+  const [hover, over] = useState(-1);
+  function targetAt(x: number, y: number) {
+    const cell = document
+      .elementFromPoint(x, y)
+      ?.closest<HTMLElement>("[data-squad]");
+    if (!cell || !board.current?.contains(cell)) return -1;
+    const index = Number(cell.dataset.squad);
+    return locks.teams.includes(index) ? -1 : index;
+  }
+  function release() {
+    drag.current = null;
+    over(-1);
+  }
   const [notice, report] = useState("");
   const [fallback, show] = useState("");
   const out = current.out.filter((id) => pool.includes(id));
@@ -171,11 +187,12 @@ export function TeamBuilder({
   }, [teams, name, setup, locks]);
   function reset() {
     pick("");
-    pair("");
+    release();
     report("");
     show("");
   }
   function apply(patch: Partial<Draft>) {
+    redo([]);
     history((prev) => [...prev.slice(-39), { ...current, ...patch }]);
     reset();
   }
@@ -223,15 +240,28 @@ export function TeamBuilder({
   const attendance = "/runs/" + event.id + "?tab=Attendance";
   const games = "/runs/" + event.id + "?tab=Games";
   const undo = (
-    <button
-      disabled={!stack.length}
-      onClick={() => {
-        history(stack.slice(0, -1));
-        reset();
-      }}
-    >
-      <Undo2 size={19} /> Undo
-    </button>
+    <>
+      <button
+        disabled={!stack.length}
+        onClick={() => {
+          redo([...future, current]);
+          history(stack.slice(0, -1));
+          reset();
+        }}
+      >
+        <Undo2 size={19} /> Undo
+      </button>
+      <button
+        disabled={!future.length}
+        onClick={() => {
+          history([...stack, future.at(-1)!]);
+          redo(future.slice(0, -1));
+          reset();
+        }}
+      >
+        <Redo2 size={19} /> Redo
+      </button>
+    </>
   );
   return (
     <div className="generator">
@@ -250,15 +280,18 @@ export function TeamBuilder({
       )}
       {setup ? (
         <div className="draw-setup">
-          <div className="row">
-            <h2>Build teams</h2>
-            {!!teams.length && (
-              <button onClick={() => configure(false)}>Back to teams</button>
-            )}
+          <div className="team-intro">
+            <div className="row">
+              <h2>Team generator</h2>
+              {!!teams.length && (
+                <button onClick={() => configure(false)}>Back to teams</button>
+              )}
+            </div>
+            <p className="pool-total">
+              <b>{eligible.length} players</b>
+            </p>
+            <span>{event.location || event.title}</span>
           </div>
-          <p className="pool-total">
-            <b>{eligible.length}</b> eligible players
-          </p>
           <SectionTabs className="draw-modes">
             {["Random", "Manual"].map((v, i) => (
               <button
@@ -270,36 +303,59 @@ export function TeamBuilder({
               </button>
             ))}
           </SectionTabs>
-          <Step label="Players per team" min={1} value={target} set={size} />
-          <Step
-            label="Team count"
-            min={2}
-            value={count}
-            auto={parts.length}
-            set={number}
-          />
-          {count ? (
-            <button onClick={() => number("")}>
-              Auto count · currently split evenly
-            </button>
-          ) : (
-            <label className="even">
-              <input
-                type="checkbox"
-                checked={even}
-                onChange={(e) => balance(e.target.checked)}
-              />{" "}
-              Even distribution
-            </label>
-          )}
+          <div className="quick-size">
+            {[2, 3, 4, 5, 6].map((n) => (
+              <button
+                key={n}
+                aria-pressed={+target === n}
+                onClick={() => {
+                  size(String(n));
+                  number("");
+                }}
+              >
+                {n}v{n}
+              </button>
+            ))}
+          </div>
+          <details open={settings || undefined}>
+            <summary>
+              Adjust distribution · {target}v{target}
+            </summary>
+            <Step label="Players per team" min={1} value={target} set={size} />
+            <Step
+              label="Team count"
+              min={2}
+              value={count}
+              auto={parts.length}
+              set={number}
+            />
+            {count ? (
+              <button onClick={() => number("")}>
+                Auto count · currently split evenly
+              </button>
+            ) : (
+              <label className="even">
+                <input
+                  type="checkbox"
+                  checked={even}
+                  onChange={(e) => balance(e.target.checked)}
+                />{" "}
+                Even distribution
+              </label>
+            )}
+          </details>
           {parts.length ? (
             <>
-              <h3>Preview</h3>
+              <h3>Distribution · {count || even ? "Even" : "Fill first"}</h3>
               <div className="sizes">
                 {parts.map((n, i) => (
                   <div key={i}>
-                    <b>{n}</b>
                     {teamName(i)}
+                    <b>{n}</b>
+                    <span aria-hidden="true">
+                      {"●".repeat(Math.min(6, n))}
+                      {n > 6 ? "…" : ""}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -350,7 +406,7 @@ export function TeamBuilder({
               </label>
             ))}
           </details>
-          {!!stack.length && undo}
+          {(!!stack.length || !!future.length) && undo}
         </div>
       ) : (
         <>
@@ -440,7 +496,13 @@ export function TeamBuilder({
             style={{ "--columns": teams.length } as React.CSSProperties}
           >
             {teams.map((team, i) => (
-              <div key={i} className="squad">
+              <div
+                key={i}
+                className="squad"
+                data-squad={i}
+                data-drop={hover === i}
+                data-locked={locks.teams.includes(i)}
+              >
                 <button
                   className="team-title"
                   aria-label={
@@ -453,7 +515,7 @@ export function TeamBuilder({
                     })
                   }
                 >
-                  {teamName(i)}
+                  {teamName(i)} {team.length}
                   {locks.teams.includes(i) ? (
                     <Lock size={16} />
                   ) : (
@@ -464,8 +526,34 @@ export function TeamBuilder({
                   <button
                     className="team-player"
                     key={id}
-                    aria-pressed={selected === id || other === id}
-                    onClick={() => {
+                    aria-pressed={selected === id}
+                    data-fixed={locked(id)}
+                    onPointerDown={(e) => {
+                      moved.current = false;
+                      if (!e.isPrimary || e.button !== 0 || locked(id)) return;
+                      drag.current = { id, x: e.clientX, y: e.clientY };
+                      e.currentTarget.setPointerCapture(e.pointerId);
+                    }}
+                    onPointerMove={(e) => {
+                      const from = drag.current;
+                      if (!from || from.id !== id || !e.isPrimary) return;
+                      if (
+                        Math.hypot(e.clientX - from.x, e.clientY - from.y) > 9
+                      )
+                        moved.current = true;
+                      if (moved.current) over(targetAt(e.clientX, e.clientY));
+                    }}
+                    onPointerCancel={release}
+                    onPointerUp={(e) => {
+                      if (drag.current?.id === id && moved.current) {
+                        const to = targetAt(e.clientX, e.clientY);
+                        if (to >= 0 && to !== i && !locked(id))
+                          edit(changeTeams(teams, id, to));
+                      }
+                      release();
+                    }}
+                    onClick={(e) => {
+                      if (e.detail && moved.current) return;
                       if (id === selected) {
                         reset();
                         return;
@@ -476,7 +564,7 @@ export function TeamBuilder({
                         !locked(selected) &&
                         !locked(id)
                       ) {
-                        pair(id);
+                        edit(changeTeams(teams, selected, id));
                         return;
                       }
                       reset();
@@ -534,84 +622,59 @@ export function TeamBuilder({
           )}
           {selected ? (
             <div className="edit-team">
-              {other ? (
-                <>
-                  <p>
-                    Swap {name(selected)} and {name(other)}?
-                  </p>
-                  <div className="row">
-                    <button onClick={reset}>Cancel</button>
-                    <button
-                      className="action"
-                      onClick={() => edit(changeTeams(teams, selected, other))}
-                    >
-                      Swap
-                    </button>
-                  </div>
-                </>
+              <div className="row">
+                <b>{name(selected)}</b>
+                <button onClick={reset}>Cancel</button>
+              </div>
+              {assigned.includes(selected) && (
+                <button
+                  onClick={() =>
+                    apply({
+                      locks: {
+                        ...locks,
+                        players: toggle(locks.players, selected),
+                      },
+                    })
+                  }
+                >
+                  {locks.players.includes(selected)
+                    ? "Unlock player"
+                    : "Lock player"}
+                </button>
+              )}
+              {locked(selected) ? (
+                <p>Unlock the player and their team to edit.</p>
               ) : (
                 <>
-                  <div className="row">
-                    <b>{name(selected)}</b>
-                    <button onClick={reset}>Cancel</button>
-                  </div>
-                  {assigned.includes(selected) && (
-                    <button
-                      onClick={() =>
-                        apply({
-                          locks: {
-                            ...locks,
-                            players: toggle(locks.players, selected),
-                          },
-                        })
-                      }
-                    >
-                      {locks.players.includes(selected)
-                        ? "Unlock player"
-                        : "Lock player"}
-                    </button>
+                  {teams.map(
+                    (t, i) =>
+                      !t.includes(selected) &&
+                      !locks.teams.includes(i) && (
+                        <button
+                          key={i}
+                          onClick={() => edit(changeTeams(teams, selected, i))}
+                        >
+                          Move to {teamName(i)}
+                        </button>
+                      ),
                   )}
-                  {locked(selected) ? (
-                    <p>Unlock the player and their team to edit.</p>
-                  ) : (
+                  <button
+                    onClick={() =>
+                      edit(changeTeams([...teams, []], selected, teams.length))
+                    }
+                  >
+                    New team
+                  </button>
+                  {assigned.includes(selected) && (
                     <>
-                      {teams.map(
-                        (t, i) =>
-                          !t.includes(selected) &&
-                          !locks.teams.includes(i) && (
-                            <button
-                              key={i}
-                              onClick={() =>
-                                edit(changeTeams(teams, selected, i))
-                              }
-                            >
-                              Move to {teamName(i)}
-                            </button>
-                          ),
-                      )}
                       <button
-                        onClick={() =>
-                          edit(
-                            changeTeams([...teams, []], selected, teams.length),
-                          )
-                        }
+                        onClick={() => edit(changeTeams(teams, selected, -1))}
                       >
-                        New team
+                        Unassign
                       </button>
-                      {assigned.includes(selected) && (
-                        <>
-                          <button
-                            onClick={() =>
-                              edit(changeTeams(teams, selected, -1))
-                            }
-                          >
-                            Unassign
-                          </button>
-                          <button onClick={() => exclude(selected)}>
-                            Exclude temporarily
-                          </button>
-                        </>
-                      )}
+                      <button onClick={() => exclude(selected)}>
+                        Exclude temporarily
+                      </button>
                     </>
                   )}
                 </>
@@ -619,7 +682,7 @@ export function TeamBuilder({
             </div>
           ) : (
             <p className="caption">
-              Tap a player to move or lock. Tap two to swap.
+              Drag to move or tap two players to swap. Tap one to edit.
             </p>
           )}
           {teams.some((t) => t.length < +target) && (
@@ -638,6 +701,7 @@ export function TeamBuilder({
                   submit(
                     { op: "teams", teams, version: current.version },
                     () => {
+                      redo([]);
                       history([]);
                       reset();
                       report("Teams saved.");
@@ -649,6 +713,7 @@ export function TeamBuilder({
               </button>
               <button
                 onClick={() => {
+                  redo([]);
                   history([]);
                   reset();
                 }}
